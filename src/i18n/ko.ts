@@ -615,4 +615,11 @@ export const ko: Record<string, string> = {
   "You have changes that are not saved yet.": "아직 저장되지 않은 변경 사항이 있어요.",
   "Your look is saved to your account.": "내 모습이 계정에 저장되었어요.",
   "Create a free account to save your avatar and cabin.": "무료 계정을 만들면 아바타와 선실을 저장할 수 있어요.",
+  "You made it!": "해냈어요!",
+  "Journey complete": "여정 완료",
+  "Congratulations, you made it to {place}!": "축하해요, {place}에 도착했어요!",
+  "Every task, every kind word to yourself, every brave day carried your boat across {n} nautical miles. Be so proud of how far you have sailed.": "하나하나의 과제, 스스로에게 건넨 따뜻한 말, 용기 낸 모든 날이 당신의 배를 {n}해리나 나아가게 했어요. 여기까지 온 자신이 자랑스러워도 좋아요.",
+  "Start a new journey": "새 여정 시작하기",
+  "End my journey here": "여기서 여정 마치기",
+  "Stay a little longer": "조금 더 머물기",
 }

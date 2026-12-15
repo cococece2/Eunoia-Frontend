@@ -615,4 +615,11 @@ export const es: Record<string, string> = {
   "You have changes that are not saved yet.": "Tienes cambios sin guardar.",
   "Your look is saved to your account.": "Tu aspecto está guardado en tu cuenta.",
   "Create a free account to save your avatar and cabin.": "Crea una cuenta gratis para guardar tu avatar y tu camarote.",
+  "You made it!": "¡Lo lograste!",
+  "Journey complete": "Viaje completado",
+  "Congratulations, you made it to {place}!": "¡Felicidades, llegaste a {place}!",
+  "Every task, every kind word to yourself, every brave day carried your boat across {n} nautical miles. Be so proud of how far you have sailed.": "Cada tarea, cada palabra amable para ti y cada día valiente llevó tu barco a lo largo de {n} millas náuticas. Siéntete muy orgulloso/a de lo lejos que has navegado.",
+  "Start a new journey": "Empezar un nuevo viaje",
+  "End my journey here": "Terminar mi viaje aquí",
+  "Stay a little longer": "Quedarme un poco más",
 }

@@ -615,4 +615,11 @@ export const zh: Record<string, string> = {
   "You have changes that are not saved yet.": "你有尚未保存的更改。",
   "Your look is saved to your account.": "你的形象已保存到账号。",
   "Create a free account to save your avatar and cabin.": "创建免费账号即可保存你的头像和船舱。",
+  "You made it!": "你做到了！",
+  "Journey complete": "旅程完成",
+  "Congratulations, you made it to {place}!": "恭喜你，成功抵达{place}！",
+  "Every task, every kind word to yourself, every brave day carried your boat across {n} nautical miles. Be so proud of how far you have sailed.": "每一项任务、每一句对自己的温柔话语、每一个勇敢的日子，都带着你的小船航行了{n}海里。请为自己走了这么远而骄傲。",
+  "Start a new journey": "开始新的旅程",
+  "End my journey here": "在这里结束旅程",
+  "Stay a little longer": "再待一会儿",
 }

@@ -123,7 +123,7 @@ export function useAuth() {
     await supabase.from('profiles').update({ total_xp: xp, completed_quests: completed, quests_day: day }).eq('id', uid)
   }, [uid])
 
-  const saveVoyage = useCallback(async (destination: string, start: number) => {
+  const saveVoyage = useCallback(async (destination: string | null, start: number) => {
     if (!uid) return
     try { localStorage.setItem(`voyage-${uid}`, JSON.stringify({ destination, start })) } catch { /* private mode */ }
     if (!supabase) return

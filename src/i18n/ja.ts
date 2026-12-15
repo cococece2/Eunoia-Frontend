@@ -615,4 +615,11 @@ export const ja: Record<string, string> = {
   "You have changes that are not saved yet.": "まだ保存されていない変更があります。",
   "Your look is saved to your account.": "あなたの見た目はアカウントに保存されています。",
   "Create a free account to save your avatar and cabin.": "無料アカウントをつくると、アバターとキャビンを保存できます。",
+  "You made it!": "たどり着いた！",
+  "Journey complete": "旅の完了",
+  "Congratulations, you made it to {place}!": "おめでとう！{place}に到着しました！",
+  "Every task, every kind word to yourself, every brave day carried your boat across {n} nautical miles. Be so proud of how far you have sailed.": "ひとつひとつのタスク、自分へのやさしい言葉、勇気を出した日々が、あなたの船を{n}海里も運びました。ここまで来たことを、どうか誇りに思ってください。",
+  "Start a new journey": "新しい旅をはじめる",
+  "End my journey here": "ここで旅を終える",
+  "Stay a little longer": "もう少しここにいる",
 }

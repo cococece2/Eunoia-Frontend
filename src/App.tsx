@@ -72,6 +72,7 @@ import { MyLettersButton } from './MyLetters'
 import { NotificationsButton } from './Notifications'
 import { VoyagePanel, VoyageMap } from './Voyage'
 import { routeInfo, NM_PER_XP, daysAtSteadyPace } from './sailing'
+import Arrival from './Arrival'
 import CrewRooms from './CrewRooms'
 import WelcomeSection from './WelcomeSection'
 import GumballMachine from './GumballMachine'
@@ -1925,6 +1926,21 @@ function MainSite() {
     auth.saveVoyage(id, xpRef.current)
   }
 
+  // ── Arrival: the boat has sailed the whole route ──
+  const arriveKey = destination ? `arrived-${auth.user?.id ?? 'guest'}-${destination}-${voyageStart}` : ''
+  const [arriveSeen, setArriveSeen] = useState<string>('')
+  const destInfo = destination ? DESTINATIONS.find(d=>d.id===destination) : undefined
+  const route = destination ? routeInfo(destination) : null
+  const arrived = !!(destInfo && route && !visitor && (totalXP-voyageStart)*NM_PER_XP >= route.total - 0.001)
+  const arriveDismissed = (()=>{ if(!arriveKey) return true; if(arriveSeen===arriveKey) return true; try{ return localStorage.getItem(arriveKey)==='1' }catch{ return false } })()
+  function closeArrival() { setArriveSeen(arriveKey); try{ localStorage.setItem(arriveKey,'1') }catch{ /* private mode */ } }
+  function endJourney() {          // the voyage is over: the boat rests in the harbor, lifetime XP is kept
+    closeArrival(); setDestination(null); setVoyageStart(xpRef.current); auth.saveVoyage(null, xpRef.current)
+  }
+  function newJourney() {
+    endJourney(); setTimeout(()=>document.getElementById('destination')?.scrollIntoView({behavior:'smooth'}),150)
+  }
+
   function saveQuests(ids:string[], gained:number) {
     setDoneToday(ids.length)
     auth.saveProgress(xpRef.current+gained, ids, todayKey())
@@ -1940,6 +1956,10 @@ function MainSite() {
   return (
     <div style={{fontFamily:'Nunito,sans-serif'}}>
             <Nav active={activeSection} destination={destination} user={auth.user} onLogin={()=>setShowAuth(true)} onLogout={auth.signOut}/>
+      {arrived&&!arriveDismissed&&destInfo&&route&&(
+        <Arrival place={t(destInfo.label)} tagline={destInfo.tagline} accent={destInfo.accent} nm={route.total} days={daysAtSteadyPace(route)}
+          onNew={newJourney} onEnd={endJourney} onStay={closeArrival}/>
+      )}
       {showAuth&&!auth.user&&<AuthPage enabled={auth.enabled} reason={authReason} onClose={()=>{setShowAuth(false);setAuthReason('')}} signIn={auth.signIn} signUp={auth.signUp}/>}
       {journeyStarted&&(
         <div style={{position:'fixed',right:18,top:'50%',transform:'translateY(-50%)',zIndex:40,display:'flex',flexDirection:'column',gap:9}}>
