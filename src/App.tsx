@@ -115,15 +115,15 @@ function SmallFlag({ flag, size, fit = 'contain' }: { flag: ReactNode; size: num
 // ── Constants ─────────────────────────────────────────────────────────────────
 
 const DESTINATIONS = [
-  { id:'paris',       label:'Paris',        flag:<img src={EiffelTower} alt="Eiffel Tower" />, lon:2.35, lat:48.86,  tagline:'Where you rediscover the joy of being alive',    color:'#e8ecf2', accent:'#7a8fa8', seas:'North Atlantic', vibe:'Cafés and golden light' },
-  { id:'kyoto',       label:'Kyoto',        flag:<img src={Kyoto} alt="Kyoto"  />, lon:135.77, lat:35.01,  tagline:'Ancient gardens where stillness becomes strength', color:'#f0ece8', accent:'#9a8070', seas:'Pacific Ocean', vibe:'Cherry blossoms & peace' },
-  { id:'santorini',   label:'Santorini',    flag:<img src={Santorini} alt="Santorini" />, lon:25.43, lat:36.39,  tagline:'White cliffs, blue domes — sea meets sky',         color:'#e4ecf4', accent:'#6a8aaa', seas:'Mediterranean', vibe:'Sunsets and open sky' },
+  { id:'paris',       label:'Paris',        flag:<img src={EiffelTower} alt="Eiffel Tower" />, lon:2.35, lat:48.86,  tagline:'The City of Light that turns everyday moments into magic',    color:'#e8ecf2', accent:'#7a8fa8', seas:'North Atlantic', vibe:'Cafés and golden light' },
+  { id:'kyoto',       label:'Kyoto',        flag:<img src={Kyoto} alt="Kyoto"  />, lon:135.77, lat:35.01,  tagline:'Step into the timeless heart of Japan', color:'#f0ece8', accent:'#9a8070', seas:'Pacific Ocean', vibe:'Cherry blossoms & peace' },
+  { id:'santorini',   label:'Santorini',    flag:<img src={Santorini} alt="Santorini" />, lon:25.43, lat:36.39,  tagline:'Where White cliffs meet an endless blue',         color:'#e4ecf4', accent:'#6a8aaa', seas:'Mediterranean', vibe:'Sunsets and open sky' },
   { id:'bali',        label:'Bali',         flag:<img src={Bali} alt="Bali" />, lon:115.26, lat:-8.51,  tagline:'Island of healing where nature restores',          color:'#e8f0ea', accent:'#6a9070', seas:'Indian Ocean', vibe:'Rice terraces & warmth' },
-  { id:'canada',      label:'Canada',       flag:<img src={Canada} alt="Canada" />, lon:-94.17, lat:58.77,  tagline:'Where the dark sky dances with color',             color:'#eae8f2', accent:'#8080a8', seas:'Hudson Bay', vibe:'Northern lights & wild coasts' },
-  { id:'maldives',    label:'Maldives',     flag:<img src={Maldives} alt='Maldives' />, lon:73.51, lat:4.18,   tagline:'Crystal waters where peace lives',                 color:'#e2eef2', accent:'#5a8a98', seas:'Indian Ocean', vibe:'Turquoise & tranquility' },
-  { id:'machupicchu', label:'Machu Picchu', flag:<img src={MachuPicchu} alt='Machu Picchu' />, lon:-72.55, lat:-13.16, tagline:'Above the clouds — see how far you have come',     color:'#eeeae0', accent:'#8a7a50', seas:'Pacific Ocean', vibe:'Mist, mountains & wonder' },
+  { id:'canada',      label:'Canada',       flag:<img src={Canada} alt="Canada" />, lon:-94.17, lat:58.77,  tagline:'Where wild beauty meets warm hospitality',             color:'#eae8f2', accent:'#8080a8', seas:'Hudson Bay', vibe:'Northern lights & wild coasts' },
+  { id:'maldives',    label:'Maldives',     flag:<img src={Maldives} alt='Maldives' />, lon:73.51, lat:4.18,   tagline:'Your private slice of a turquoise paradise',                 color:'#e2eef2', accent:'#5a8a98', seas:'Indian Ocean', vibe:'Turquoise & tranquility' },
+  { id:'machupicchu', label:'Machu Picchu', flag:<img src={MachuPicchu} alt='Machu Picchu' />, lon:-72.55, lat:-13.16, tagline:'Above the clouds where you can see how far you have come',     color:'#eeeae0', accent:'#8a7a50', seas:'Pacific Ocean', vibe:'Mist, mountains & wonder' },
   { id:'hawaii',      label:'Hawaii',       flag:<img src={Hawaii} alt='Hawaii' />, lon:-157.83, lat:21.28, tagline:"Warm waves, green volcanoes and the spirit of aloha",     color:'#f0e8e8', accent:'#9a6868', seas:'Pacific Ocean', vibe:'Volcanoes & warm waves' },
-  { id:'rome',        label:'Rome',         flag:<img src={Rome} alt='Rome' />, lon:12.5, lat:41.9, tagline:"Where you travel back in time",     color:'#f0e8e8', accent:'#9a6868', seas:'Mediterranean', vibe:'Ancient streets & gelato' },
+  { id:'rome',        label:'Rome',         flag:<img src={Rome} alt='Rome' />, lon:12.5, lat:41.9, tagline:"Where ancient history meets timeless elegance",     color:'#f0e8e8', accent:'#9a6868', seas:'Mediterranean', vibe:'Ancient streets & gelato' },
   { id:'antarctica',  label:'Antarctica',   flag:<img src={Antarctica} alt='Antarctica' />, lon:-63.49, lat:-64.82, tagline:"Where the wisps of snow tickle your face",     color:'#f0e8e8', accent:'#9a6868', seas:'Southern Ocean', vibe:'Ice, silence & penguins' },
 ]
 
@@ -1613,7 +1613,7 @@ function LighthouseSection() {
               <span style={{fontSize:36}}><img src={Siren} alt="Siren" style={{ width: '60px', height: '36px', verticalAlign: 'middle' }} /></span>
               <div style={{flex:1}}>
                 <div style={{fontWeight:800,fontSize:17,color:'#c84040',marginBottom:6}}>{t("In a medical emergency, call 911 immediately")}</div>
-                <div style={{fontSize:14,color:'#7a5050',lineHeight:1.6}}>{t("If you or someone you know is in immediate physical danger — including medical complications from an eating disorder — do not wait. Call emergency services right away.")}</div>
+                <div style={{fontSize:14,color:'#7a5050',lineHeight:1.6}}>{t("If you or someone you know is in immediate physical danger, including medical complications from an eating disorder, do not wait. Call emergency services right away.")}</div>
               </div>
               <a href="tel:911" style={{background:'#c84040',color:'white',padding:'12px 28px',borderRadius:50,textDecoration:'none',fontWeight:800,fontSize:16,flexShrink:0,letterSpacing:'.05em'}}>{t("Call 911")}</a>
             </div>
