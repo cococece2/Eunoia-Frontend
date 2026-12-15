@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState, type CSSProperties } from 'react'
+import { Icon, Emo } from './icons'
 import { createPortal } from 'react-dom'
 import { supabase } from './lib/supabase'
 import { useI18n } from './i18n'
@@ -49,9 +50,9 @@ export function useMyLetters(uid: string | undefined) {
 }
 
 const STATUS: Record<LetterStatus, { label: string; color: string; bg: string; icon: string }> = {
-  pending:  { label: 'Waiting to be read', color: '#7a6a40', bg: 'rgba(196,154,66,.14)',  icon: '⏳' },
-  approved: { label: 'Floating out to sea', color: '#3e6a55', bg: 'rgba(106,138,120,.16)', icon: '🍾' },
-  rejected: { label: 'Not shared',          color: '#8a5a5a', bg: 'rgba(138,90,90,.10)',   icon: '✉️' },
+  pending:  { label: 'Waiting to be read', color: '#7a6a40', bg: 'rgba(196,154,66,.14)',  icon: 'thought' },
+  approved: { label: 'Floating out to sea', color: '#3e6a55', bg: 'rgba(106,138,120,.16)', icon: 'heartLetter' },
+  rejected: { label: 'Not shared',          color: '#8a5a5a', bg: 'rgba(138,90,90,.10)',   icon: 'letter' },
 }
 
 function fmtDate(iso: string) {
@@ -66,7 +67,7 @@ function LetterItem({ letter, isNew }: { letter: MyLetter; isNew: boolean }) {
   return (
     <li style={{ listStyle: 'none', background: isNew ? 'rgba(255,255,255,.85)' : 'rgba(255,255,255,.55)', border: `1.5px solid ${isNew ? 'rgba(154,179,202,.6)' : 'rgba(154,179,202,.22)'}`, borderRadius: 16, padding: '14px 16px' }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', marginBottom: 8 }}>
-        <span style={{ background: s.bg, color: s.color, borderRadius: 50, padding: '3px 10px', fontSize: 12, fontWeight: 700 }}>{s.icon} {t(s.label)}</span>
+        <span style={{ background: s.bg, color: s.color, borderRadius: 50, padding: '3px 10px', fontSize: 12, fontWeight: 700 }}><Icon name={s.icon} /> {t(s.label)}</span>
         {isNew && <span style={{ background: '#c0504d', color: 'white', borderRadius: 50, padding: '2px 8px', fontSize: 10.5, fontWeight: 800, letterSpacing: '.06em', textTransform: 'uppercase' }}>{t("New")}</span>}
         <span style={{ marginLeft: 'auto', fontSize: 11.5, color: '#8a9aaa' }}>{fmtDate(letter.created_at)}</span>
       </div>
@@ -152,7 +153,7 @@ export function MyLettersButton({ uid, style }: { uid: string; style: CSSPropert
   return (
     <div style={{ position: 'relative' }}>
       <button onClick={openPanel} style={{ ...style, position: 'relative' }} aria-label={unseen ? t("My letters ({n} new)", { n: unseen }) : t("My letters")}>
-        ✉ {t("My letters")}
+        <Icon name="letter" em={1.3} /> {t("My letters")}
         {unseen > 0 && (
           <span style={{ position: 'absolute', top: -6, right: -6, minWidth: 18, height: 18, borderRadius: 9, background: '#c0504d', color: 'white', fontSize: 10.5, fontWeight: 800, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '0 5px', boxShadow: '0 2px 6px rgba(0,0,0,.2)' }}>{unseen}</span>
         )}
@@ -160,7 +161,7 @@ export function MyLettersButton({ uid, style }: { uid: string; style: CSSPropert
       {showNudge && (
         <div role="status" className="animate-fade-in-up" style={{ position: 'absolute', top: 'calc(100% + 10px)', right: 0, width: 250, background: 'white', color: '#2c4a5c', borderRadius: 14, padding: '12px 14px', fontSize: 13, lineHeight: 1.5, boxShadow: '0 12px 30px rgba(44,74,92,.2)', border: '1px solid rgba(154,179,202,.3)', textTransform: 'none', letterSpacing: 0 }}>
           <button onClick={() => setNudgeDismissed(true)} aria-label={t("Close")} style={{ position: 'absolute', top: 4, right: 8, background: 'none', border: 'none', color: '#8aa4b0', cursor: 'pointer', fontSize: 14 }}>✕</button>
-          <div style={{ fontWeight: 700, marginBottom: 4, paddingRight: 14 }}>{approved > 0 ? t("🍾 Your letter is floating out to sea!") : t("✉️ A letter of yours has been read")}</div>
+          <div style={{ fontWeight: 700, marginBottom: 4, paddingRight: 14 }}><Emo>{approved > 0 ? t("🍾 Your letter is floating out to sea!") : t("✉️ A letter of yours has been read")}</Emo></div>
           <button onClick={openPanel} style={{ background: 'none', border: 'none', padding: 0, color: '#5a7a92', fontWeight: 700, cursor: 'pointer', fontSize: 12.5, fontFamily: 'Nunito,sans-serif' }}>{t("See my letters →")}</button>
         </div>
       )}

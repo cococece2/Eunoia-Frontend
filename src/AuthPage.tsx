@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Icon } from './icons'
 import Anchor from './imports/Anchor.png'
 import type { AuthResult } from './useAuth'
 import { useI18n } from './i18n'
@@ -64,7 +65,7 @@ export default function AuthPage({ enabled, onClose, signIn, signUp, reason }: P
         <div style={{ textAlign: 'center', marginBottom: 22 }}>
           <img src={Anchor} alt="" style={{ width: 34, height: 34, objectFit: 'contain', marginBottom: 10 }} />
           {reason && (
-            <div role="status" style={{ marginBottom: 14, fontSize: 13.5, lineHeight: 1.55, color: '#5a4020', background: 'rgba(196,154,66,.12)', border: '1px solid rgba(196,154,66,.3)', borderRadius: 14, padding: '10px 14px' }}>🔒 {reason}</div>
+            <div role="status" style={{ marginBottom: 14, fontSize: 13.5, lineHeight: 1.55, color: '#5a4020', background: 'rgba(196,154,66,.12)', border: '1px solid rgba(196,154,66,.3)', borderRadius: 14, padding: '10px 14px' }}><Icon name="lock" /> {reason}</div>
           )}
           <h2 className="font-display" style={{ fontSize: 30, fontWeight: 400, color: '#2c4a5c', lineHeight: 1.2, margin: 0 }}>
             {mode === 'login' ? tr("Welcome <i>back</i>") : tr("Join the <i>crew</i>")}
@@ -97,7 +98,7 @@ export default function AuthPage({ enabled, onClose, signIn, signUp, reason }: P
               <div style={{ display: 'flex', gap: 8 }}>
                 <input id="sailor" value={name} onChange={e => setName(e.target.value)} maxLength={20} style={input} onFocus={focus} onBlur={blur} />
                 <button type="button" onClick={() => setName(suggestName())} title={t("Suggest another name")}
-                  style={{ border: '1.5px solid rgba(154,179,202,.28)', background: 'rgba(255,255,255,.8)', borderRadius: 14, padding: '0 14px', cursor: 'pointer', fontSize: 16 }}>🎲</button>
+                  style={{ border: '1.5px solid rgba(154,179,202,.28)', background: 'rgba(255,255,255,.8)', borderRadius: 14, padding: '0 14px', cursor: 'pointer', fontSize: 16 }}><Icon name="shimmer" em={1.3} /></button>
               </div>
               <div style={{ fontSize: 11.5, color: '#8a9aaa', marginTop: 6, lineHeight: 1.5 }}>{t("This is the only name the crew sees. Never your email or real name.")}</div>
             </div>

@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from 'react'
+import { Icon } from './icons'
 import { supabase } from './lib/supabase'
 import { useI18n } from './i18n'
 import ConnectCard from './Connect'
@@ -30,7 +31,7 @@ export default function CommentBox({ locked, onLocked, waves, decor }: { locked:
       {decor}
       <div style={{ position: 'relative', zIndex: 2, display: 'flex', flexWrap: 'wrap', gap: 24, justifyContent: 'center', alignItems: 'stretch', maxWidth: 1000, margin: '0 auto' }}>
       <div style={{ flex: '1 1 340px', maxWidth: 480, background: 'rgba(255,255,255,.78)', border: '1.5px solid rgba(154,179,202,.28)', borderRadius: 20, padding: '26px 24px', textAlign: 'center', backdropFilter: 'blur(8px)' }}>
-        <div style={{ fontSize: 30, marginBottom: 4 }} aria-hidden>💌</div>
+        <div style={{ marginBottom: 6 }}><Icon name="heartLetter" size={42} /></div>
         <h3 className="font-display" style={{ fontSize: 'clamp(22px,4vw,28px)', fontWeight: 400, color: '#2c4a5c', margin: '0 0 6px' }}>{t('Anonymous Comment Box')}</h3>
         <p style={{ fontSize: 14, color: '#6a8a98', lineHeight: 1.65, margin: '0 0 16px' }}>{t('Got an idea, a thought or something we could do better? Drop it in. Nobody can see who wrote it.')}</p>
         {sent ? (

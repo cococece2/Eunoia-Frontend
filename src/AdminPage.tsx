@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState, type CSSProperties } from 'react'
+import { Icon, Emo } from './icons'
 import { supabase } from './lib/supabase'
 import type { LetterStatus } from './MyLetters'
 import { RISKY, RISKY_MESSAGE } from './safety'
@@ -40,7 +41,7 @@ function Shell({ children, onSignOut, email }: { children: React.ReactNode; onSi
   return (
     <div style={{ minHeight: '100vh', background: BG, fontFamily: 'Nunito,sans-serif', color: '#2c4a5c' }}>
       <header style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap', padding: '16px clamp(16px,4vw,32px)', borderBottom: '1px solid rgba(154,179,202,.3)', background: 'rgba(223,234,235,.8)', backdropFilter: 'blur(10px)' }}>
-        <div className="font-display" style={{ fontSize: 18, fontWeight: 600 }}>⚓ Eunora <span style={{ fontFamily: 'Nunito,sans-serif', fontSize: 12, fontWeight: 800, letterSpacing: '.12em', textTransform: 'uppercase', color: '#6a8a98', marginLeft: 6 }}>Admin</span></div>
+        <div className="font-display" style={{ fontSize: 18, fontWeight: 600 }}><Icon name="anchor" em={1.2} /> Eunora <span style={{ fontFamily: 'Nunito,sans-serif', fontSize: 12, fontWeight: 800, letterSpacing: '.12em', textTransform: 'uppercase', color: '#6a8a98', marginLeft: 6 }}>Admin</span></div>
         <div style={{ marginLeft: 'auto', display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
           {email && <span style={{ fontSize: 12.5, color: '#6a8a98' }}>{email}</span>}
           <a href="#" style={{ ...btn(SOFT, '#3a5a72'), textDecoration: 'none' }}>← Back to site</a>
@@ -415,7 +416,7 @@ function FlaggedCard({ m, onDecide }: { m: Flagged; onDecide: (id: number, decis
   return (
     <article style={{ ...card, padding: '16px 20px' }}>
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', marginBottom: 10 }}>
-        <span style={{ fontSize: 12, fontWeight: 700, color: '#8a5a5a', background: 'rgba(138,90,90,.1)', borderRadius: 50, padding: '3px 10px' }}>🚩 {m.report_count} {m.report_count === 1 ? 'report' : 'reports'}</span>
+        <span style={{ fontSize: 12, fontWeight: 700, color: '#8a5a5a', background: 'rgba(138,90,90,.1)', borderRadius: 50, padding: '3px 10px' }}><Icon name="siren" /> {m.report_count} {m.report_count === 1 ? 'report' : 'reports'}</span>
         <span style={{ fontSize: 12, fontWeight: 700, color: m.hidden ? '#8a5a5a' : '#3e6a55', background: m.hidden ? 'rgba(138,90,90,.1)' : 'rgba(106,138,120,.16)', borderRadius: 50, padding: '3px 10px' }}>{m.hidden ? 'Hidden from the chat' : 'Visible in the chat'}</span>
         {m.reviewed_at && <span style={{ fontSize: 12, color: '#6a8a98' }}>{pending ? 'Reported again after your review' : `You ${m.review_status === 'hidden' ? 'hid it' : 'kept it'} · ${when(m.reviewed_at)}`}</span>}
         <span style={{ marginLeft: 'auto', fontSize: 12, color: '#8a9aaa' }}>last reported {when(m.last_reported)}</span>
@@ -487,7 +488,7 @@ function FlaggedMessages({ email, onSignOut, switcher }: { email?: string; onSig
       {rows === null
         ? <p style={{ color: '#6a8a98' }}>Loading…</p>
         : rows.length === 0
-          ? <div style={{ ...card, padding: '30px 20px', textAlign: 'center', color: '#6a8a98' }}>{pendingOnly ? 'Nothing to review. All clear. 🌊' : 'No messages have been reported yet.'}</div>
+          ? <div style={{ ...card, padding: '30px 20px', textAlign: 'center', color: '#6a8a98' }}><Emo>{pendingOnly ? 'Nothing to review. All clear. 🌊' : 'No messages have been reported yet.'}</Emo></div>
           : <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>{rows.map(m => <FlaggedCard key={m.message_id} m={m} onDecide={decide} />)}</div>}
     </Shell>
   )
@@ -510,14 +511,14 @@ function CrewRequestCard({ r, onDecide }: { r: CrewRequest; onDecide: (id: strin
   return (
     <article style={{ ...card, padding: '16px 20px' }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 8 }}>
-        <span style={{ fontSize: 30 }}>{r.emoji}</span>
+        <span style={{ fontSize: 30 }}><Emo em={1.1}>{r.emoji}</Emo></span>
         <div style={{ minWidth: 0 }}>
           <div style={{ fontWeight: 800, fontSize: 17, color: '#2c4a5c', wordBreak: 'break-word' }}>{r.name}</div>
           <div style={{ fontSize: 12.5, color: '#6a8a98' }}>Asked by <b>{r.creator_name ?? 'a sailor'}</b> · {new Date(r.created_at).toLocaleDateString()}</div>
         </div>
       </div>
       <p style={{ margin: '0 0 12px', fontSize: 14.5, lineHeight: 1.6, background: 'rgba(154,179,202,.12)', borderRadius: 12, padding: '10px 14px', wordBreak: 'break-word' }}>{r.description}</p>
-      {flagged && <div style={{ fontSize: 12.5, color: '#8a5a5a', marginBottom: 10 }}>⚠️ This mentions weight, food or diet words. Look closely before approving.</div>}
+      {flagged && <div style={{ fontSize: 12.5, color: '#8a5a5a', marginBottom: 10 }}><Icon name="caution" /> This mentions weight, food or diet words. Look closely before approving.</div>}
       <label style={{ display: 'block', fontSize: 12, fontWeight: 700, color: '#5a7a82', letterSpacing: '.06em', textTransform: 'uppercase' }}>
         Note to the sailor (optional)
         <textarea value={note} onChange={e => setNote(e.target.value)} maxLength={500} rows={2}
@@ -573,7 +574,7 @@ function CrewRequests({ email, onSignOut, switcher }: { email?: string; onSignOu
       {rows === null
         ? <p style={{ color: '#6a8a98' }}>Loading…</p>
         : rows.length === 0
-          ? <div style={{ ...card, padding: '30px 20px', textAlign: 'center', color: '#6a8a98' }}>No crews are waiting. 🌊</div>
+          ? <div style={{ ...card, padding: '30px 20px', textAlign: 'center', color: '#6a8a98' }}><Emo>No crews are waiting. 🌊</Emo></div>
           : <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>{rows.map(r => <CrewRequestCard key={r.id} r={r} onDecide={decide} />)}</div>}
     </Shell>
   )
@@ -861,7 +862,7 @@ function CommentBoxAdmin({ email, onSignOut, switcher }: { email?: string; onSig
       {rows === null
         ? <p style={{ color: '#6a8a98' }}>Loading…</p>
         : shown.length === 0
-          ? <div style={{ ...card, padding: '30px 20px', textAlign: 'center', color: '#6a8a98' }}>{filter === 'new' ? 'No new comments. 🌊' : 'No comments yet.'}</div>
+          ? <div style={{ ...card, padding: '30px 20px', textAlign: 'center', color: '#6a8a98' }}><Emo>{filter === 'new' ? 'No new comments. 🌊' : 'No comments yet.'}</Emo></div>
           : <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
               {shown.map(r => (
                 <article key={r.id} style={{ ...card, padding: '16px 18px' }}>

@@ -1,4 +1,5 @@
 import { createPortal } from 'react-dom'
+import { Icon, Emo } from './icons'
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { supabase } from './lib/supabase'
 import { useI18n } from './i18n'
@@ -60,7 +61,7 @@ const pillBtn = (on: boolean): React.CSSProperties => ({
   fontFamily: 'Nunito,sans-serif', whiteSpace: 'nowrap', transition: 'all .2s',
 })
 
-const CREW_EMOJIS = ['⚓', '🌊', '🐚', '🐬', '🐢', '🌅', '🌙', '⭐', '🎨', '🎵', '📚', '🌱', '🐾', '☕', '💙', '🫶']
+const CREW_EMOJIS = ['⚓', '🌊', '🐚', '🐬', '🐢', '🌅', '🔭', '⭐', '🐙', '🪸', '📚', '🌱', '🐾', '☕', '💙', '⛵']  // each one is shown as a picture (see icons.tsx)
 
 function NewCrewModal({ onClose, onDone }: { onClose: () => void; onDone: () => void }) {
   const { t } = useI18n()
@@ -111,7 +112,7 @@ function NewCrewModal({ onClose, onDone }: { onClose: () => void; onDone: () => 
         <button onClick={onClose} aria-label={t('Close')} style={{ position: 'absolute', top: 14, right: 16, background: 'none', border: 'none', fontSize: 20, color: '#8aa4b0', cursor: 'pointer' }}>✕</button>
         {sent ? (
           <div style={{ textAlign: 'center', padding: '10px 0' }}>
-            <div style={{ fontSize: 40 }}>{emoji}</div>
+            <div style={{ fontSize: 40 }}><Icon name={emoji} em={1.1} /></div>
             <h2 className="font-display" style={{ fontSize: 24, fontWeight: 400, color: '#2c4a5c', margin: '10px 0 8px' }}>{t('Thank you! Your crew is on its way.')}</h2>
             <p style={{ fontSize: 14, color: '#6a8a98', lineHeight: 1.65, margin: '0 0 18px' }}>{t('We check every new crew to keep everyone safe. You will get a notification when it is approved.')}</p>
             <button onClick={onClose} style={{ ...pillBtn(false), padding: '10px 28px', fontSize: 13 }}>{t('Done')}</button>
@@ -133,12 +134,12 @@ function NewCrewModal({ onClose, onDone }: { onClose: () => void; onDone: () => 
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
                 {CREW_EMOJIS.map(em => (
                   <button type="button" key={em} onClick={() => setEmoji(em)} aria-pressed={emoji === em}
-                    style={{ width: 38, height: 38, fontSize: 20, borderRadius: 12, cursor: 'pointer', background: emoji === em ? 'rgba(154,179,202,.35)' : 'rgba(255,255,255,.7)', border: emoji === em ? '2px solid #7a9ab0' : '1.5px solid rgba(154,179,202,.35)' }}>{em}</button>
+                    style={{ width: 38, height: 38, fontSize: 20, borderRadius: 12, cursor: 'pointer', background: emoji === em ? 'rgba(154,179,202,.35)' : 'rgba(255,255,255,.7)', border: emoji === em ? '2px solid #7a9ab0' : '1.5px solid rgba(154,179,202,.35)' }}><Icon name={em} size={24} /></button>
                 ))}
               </div>
             </div>
             <div style={{ fontSize: 12.5, color: '#5a4020', background: 'rgba(196,154,66,.1)', border: '1px solid rgba(196,154,66,.28)', borderRadius: 12, padding: '9px 12px', lineHeight: 1.55 }}>
-              📌 {t('Crews should be kind and safe. No numbers about weight, calories or sizes, and no diet tips.')}
+              <Icon name="info" /> {t('Crews should be kind and safe. No numbers about weight, calories or sizes, and no diet tips.')}
             </div>
             {error && <div role="alert" style={{ fontSize: 13, color: '#8a5a5a', background: 'rgba(138,90,90,.08)', borderRadius: 12, padding: '9px 14px' }}>{error}</div>}
             <button type="submit" disabled={busy} style={{ ...pillBtn(false), padding: '12px 24px', fontSize: 14, opacity: busy ? 0.6 : 1 }}>{busy ? t('Sending…') : t('Send for approval')}</button>
@@ -291,10 +292,10 @@ export default function CrewRooms({ user, onLogin, decor, waves }: Props) {
   // Shows @Name tags in bold, for sailors who have spoken in this room.
   function withTags(text: string) {
     const names = Array.from(new Set(msgs.map(m => m.sailor))).filter(n => text.includes('@' + n)).sort((a, b) => b.length - a.length)
-    if (names.length === 0) return text
+    if (names.length === 0) return <Emo>{text}</Emo>
     const esc = (x: string) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
     const re = new RegExp('(@(?:' + names.map(esc).join('|') + ')(?![A-Za-z0-9_]))', 'g')
-    return text.split(re).map((part, i) => (i % 2 === 1 ? <b key={i} style={{ color: '#5a6a9a' }}>{part}</b> : part))
+    return text.split(re).map((part, i) => (i % 2 === 1 ? <b key={i} style={{ color: '#5a6a9a' }}>{part}</b> : <Emo key={i}>{part}</Emo>))
   }
 
   async function report(m: Msg) {
@@ -342,7 +343,7 @@ export default function CrewRooms({ user, onLogin, decor, waves }: Props) {
                   onClick={() => { if (!room.pending) setActive(room) }} onKeyDown={e => { if (e.key === 'Enter' && !room.pending) setActive(room) }}
                   style={{ background: 'rgba(255,255,255,.72)', borderRadius: 20, padding: 24, backdropFilter: 'blur(8px)', cursor: 'pointer', display: 'flex', flexDirection: 'column', gap: 10 }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                    <span style={{ fontSize: 26 }}>{room.emoji}</span>
+                    <span style={{ fontSize: 26 }}><Emo em={1.15}>{room.emoji}</Emo></span>
                     <div style={{ fontWeight: 800, fontSize: 16, color: '#2c4a5c' }}>{t(room.name)}</div>
                   </div>
                   <div style={{ fontSize: 13, color: '#6a8a98', lineHeight: 1.6, flex: 1 }}>{t(room.description)}</div>
@@ -365,7 +366,7 @@ export default function CrewRooms({ user, onLogin, decor, waves }: Props) {
           <div style={{ background: 'rgba(255,255,255,.65)', border: '1.5px solid rgba(154,179,202,.22)', borderRadius: 24, overflow: 'hidden', backdropFilter: 'blur(12px)', boxShadow: '0 8px 40px rgba(44,74,92,.08)' }}>
             <div style={{ padding: '14px 20px', background: 'linear-gradient(90deg,rgba(224,216,208,.6),rgba(198,221,237,.6))', borderBottom: '1px solid rgba(154,179,202,.15)', display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
               <button onClick={() => setActive(null)} style={{ background: 'none', border: 'none', color: '#5a7a92', fontWeight: 700, fontSize: 13, cursor: 'pointer', fontFamily: 'Nunito,sans-serif', padding: 0 }}>{t("← All crews")}</button>
-              <span style={{ fontSize: 20 }}>{active.emoji}</span>
+              <span style={{ fontSize: 20 }}><Emo em={1.15}>{active.emoji}</Emo></span>
               <div style={{ flex: 1, minWidth: 140 }}>
                 <div style={{ fontSize: 14, fontWeight: 800, color: '#2c4a5c' }}>{t(active.name)}</div>
                 <div style={{ fontSize: 11, color: '#6a8a98' }}>{t("{n} sailors", { n: active.members })}</div>
@@ -374,17 +375,17 @@ export default function CrewRooms({ user, onLogin, decor, waves }: Props) {
             </div>
 
             <div style={{ margin: '14px 20px 0', padding: '10px 14px', borderRadius: 14, background: 'rgba(196,154,66,.1)', border: '1px solid rgba(196,154,66,.28)', fontSize: 12.5, color: '#5a4020', lineHeight: 1.55 }}>
-              📌 {t("Be kind, and keep numbers (weights, calories, sizes) out of the chat. If you are in danger, {crisis}. The Lighthouse section has more help.", { crisis: t("call or text 988 (US) or your local emergency number") })}
+              <Icon name="info" /> {t("Be kind, and keep numbers (weights, calories, sizes) out of the chat. If you are in danger, {crisis}. The Lighthouse section has more help.", { crisis: t("call or text 988 (US) or your local emergency number") })}
             </div>
 
             <div ref={listRef} style={{ height: 380, overflowY: 'auto', padding: '20px 20px 8px', display: 'flex', flexDirection: 'column', gap: 14 }}>
-              {msgs.length === 0 && <div style={{ margin: 'auto', color: '#8a9aaa', fontSize: 14, textAlign: 'center' }}>{t("It's quiet in here. Say hello 👋")}</div>}
+              {msgs.length === 0 && <div style={{ margin: 'auto', color: '#8a9aaa', fontSize: 14, textAlign: 'center' }}><Emo>{t("It's quiet in here. Say hello 👋")}</Emo></div>}
               {msgs.map(msg => {
                 const isMe = !!me && msg.userId === me.id
                 const color = colorFor(msg.sailor)
                 return (
                   <div key={msg.id} className="chat-msg" style={{ display: 'flex', flexDirection: isMe ? 'row-reverse' : 'row', gap: 10, alignItems: 'flex-start' }}>
-                    <div style={{ width: 34, height: 34, borderRadius: '50%', background: `linear-gradient(135deg,${color},rgba(198,221,237,.5))`, flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 14 }}>⚓</div>
+                    <div style={{ width: 34, height: 34, borderRadius: '50%', background: `linear-gradient(135deg,${color},rgba(198,221,237,.5))`, flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 14 }}><Icon name="anchor" em={1.2} /></div>
                     <div style={{ maxWidth: '72%' }}>
                       <div style={{ fontSize: 11, color, fontWeight: 700, marginBottom: 4, textAlign: isMe ? 'right' : 'left' }}>
                         {!isMe && me && inRoom
@@ -395,7 +396,7 @@ export default function CrewRooms({ user, onLogin, decor, waves }: Props) {
                         const parent = msgs.find(x => x.id === msg.replyTo)
                         return (
                           <div style={{ fontSize: 11.5, color: '#7a8a98', background: 'rgba(154,179,202,.14)', borderLeft: '3px solid rgba(154,179,202,.6)', borderRadius: 8, padding: '4px 8px', marginBottom: 4, maxWidth: '100%', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                            ↪ {parent ? `${parent.sailor}: ${parent.text}` : t("Replying to an earlier message")}
+                            ↪ {parent ? <Emo>{`${parent.sailor}: ${parent.text}`}</Emo> : t("Replying to an earlier message")}
                           </div>
                         )
                       })()}
@@ -438,14 +439,14 @@ export default function CrewRooms({ user, onLogin, decor, waves }: Props) {
                     style={{ flex: 1, background: 'rgba(255,255,255,.75)', border: '1.5px solid rgba(154,179,202,.22)', borderRadius: 50, padding: '10px 20px', fontSize: 14, color: '#2c4a5c', outline: 'none', fontFamily: 'Nunito,sans-serif', transition: 'border-color .2s' }}
                     onFocus={e => { e.target.style.borderColor = 'rgba(154,179,202,.55)' }} onBlur={e => { e.target.style.borderColor = 'rgba(154,179,202,.22)' }} />
                   <button onClick={send} disabled={!input.trim()}
-                    style={{ background: input.trim() ? 'linear-gradient(135deg,#9AB3CA,#7a9ab0)' : 'rgba(154,179,202,.18)', color: input.trim() ? 'white' : '#9aaab0', border: 'none', borderRadius: 50, padding: '10px 22px', fontSize: 14, fontWeight: 700, cursor: input.trim() ? 'pointer' : 'default', fontFamily: 'Nunito,sans-serif', transition: 'all .2s' }}>{t("Send ⛵")}</button>
+                    style={{ background: input.trim() ? 'linear-gradient(135deg,#9AB3CA,#7a9ab0)' : 'rgba(154,179,202,.18)', color: input.trim() ? 'white' : '#9aaab0', border: 'none', borderRadius: 50, padding: '10px 22px', fontSize: 14, fontWeight: 700, cursor: input.trim() ? 'pointer' : 'default', fontFamily: 'Nunito,sans-serif', transition: 'all .2s' }}><Emo>{t("Send ⛵")}</Emo></button>
                 </>
               )}
             </div>
           </div>
         )}
 
-        <p style={{ textAlign: 'center', fontSize: 12, color: '#8a9aaa', marginTop: 14, lineHeight: 1.6 }}>{t("Safe, anonymous peer support, not a substitute for professional help. Be kind 💙")}</p>
+        <p style={{ textAlign: 'center', fontSize: 12, color: '#8a9aaa', marginTop: 14, lineHeight: 1.6 }}><Emo>{t("Safe, anonymous peer support, not a substitute for professional help. Be kind 💙")}</Emo></p>
       </div>
       {waves}
     </section>

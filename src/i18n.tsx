@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useMemo, useState, type CSSProperties, type ReactNode } from 'react'
+import { Icon } from './icons'
 import { ja } from './i18n/ja'
 import { es } from './i18n/es'
 import { fr } from './i18n/fr'
@@ -98,7 +99,7 @@ export function LanguageToggle({ style }: { style?: CSSProperties }) {
   const { lang, setLang, t } = useI18n()
   return (
     <label style={{ display: 'inline-flex', alignItems: 'center', gap: 6, ...style }}>
-      <span aria-hidden="true">🌐</span>
+      <Icon name="global" em={1.25} />
       <select
         value={lang}
         onChange={e => setLang(e.target.value as Lang)}

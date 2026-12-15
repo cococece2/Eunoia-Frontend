@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState, type ReactNode } from 'react'
+import { Icon } from './icons'
 import { supabase } from './lib/supabase'
 import { useI18n } from './i18n'
 
@@ -121,7 +122,7 @@ function Thoughts() {
         <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
           <span style={{ fontSize: 12.5, color: '#6a8a98', marginRight: 4 }}>{t('How are you feeling?')}</span>
           {MOODS.map(m => (
-            <button type="button" key={m} onClick={() => setMood(mood === m ? null : m)} aria-pressed={mood === m} style={{ fontSize: 20, background: mood === m ? 'rgba(154,179,202,.35)' : 'transparent', border: '1.5px solid ' + (mood === m ? '#7a9ab0' : 'transparent'), borderRadius: 12, padding: '2px 6px', cursor: 'pointer' }}>{m}</button>
+            <button type="button" key={m} onClick={() => setMood(mood === m ? null : m)} aria-pressed={mood === m} style={{ fontSize: 20, background: mood === m ? 'rgba(154,179,202,.35)' : 'transparent', border: '1.5px solid ' + (mood === m ? '#7a9ab0' : 'transparent'), borderRadius: 12, padding: '4px 6px', cursor: 'pointer', lineHeight: 0 }}><Icon name={m} size={26} /></button>
           ))}
           <button type="submit" style={{ ...primary, marginLeft: 'auto' }}>{t('Save entry')}</button>
         </div>
@@ -133,7 +134,7 @@ function Thoughts() {
           : rows.map(r => (
             <li key={r.id} className="thought-item" style={{ listStyle: 'none', background: 'rgba(255,255,255,.85)', border: '1.5px solid rgba(154,179,202,.28)', borderRadius: 16, padding: '14px 16px' }}>
               <div style={{ fontSize: 12, color: '#8a9aaa', marginBottom: 6, display: 'flex', gap: 8, alignItems: 'center' }}>
-                {r.mood && <span style={{ fontSize: 16 }}>{r.mood}</span>}<span>{when(r.created_at)}</span>
+                {r.mood && <Icon name={r.mood} size={20} />}<span>{when(r.created_at)}</span>
                 <button onClick={() => remove(r.id)} style={{ ...linkBtn, marginLeft: 'auto' }}>{t('Delete')}</button>
               </div>
               <div style={{ fontSize: 14.5, color: '#2c3a46', lineHeight: 1.6, whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>{r.body}</div>
@@ -147,14 +148,14 @@ function Thoughts() {
 export default function Notebook({ locked, onLocked, waves, decor }: { locked: boolean; onLocked: () => void; waves?: ReactNode; decor?: ReactNode }) {
   const { t } = useI18n()
   const [tab, setTab] = useState<Tab>('plan')
-  const tabs: [Tab, string][] = [['plan', '🗓️ ' + t('Planner')], ['thoughts', '✍️ ' + t('Journal')]]
+  const tabs: [Tab, string, string][] = [['plan', 'map', t('Planner')], ['thoughts', 'journal', t('Journal')]]
 
   return (
     <section id="notebook" style={{ position: 'relative', background: 'linear-gradient(180deg,#f8f3ee 0%,#e6edef 50%,#C6DDED 100%)', padding: '100px 24px 150px', overflow: 'hidden' }}>
       {decor}
     <div style={{ position: 'relative', zIndex: 2, maxWidth: 560, margin: '0 auto', ...card }}>
       <h3 className="font-display" style={{ fontSize: 'clamp(24px,4vw,32px)', fontWeight: 400, color: '#2c4a5c', margin: '0 0 6px', textAlign: 'center' }}>{t('My Notebook')}</h3>
-      <p style={{ fontSize: 14, color: '#6a8a98', lineHeight: 1.65, textAlign: 'center', margin: '0 auto 18px', maxWidth: 480 }}>🔒 {t('Plan your day and write down your thoughts. Only you can see your notebook.')}</p>
+      <p style={{ fontSize: 14, color: '#6a8a98', lineHeight: 1.65, textAlign: 'center', margin: '0 auto 18px', maxWidth: 480 }}><Icon name="lock" /> {t('Plan your day and write down your thoughts. Only you can see your notebook.')}</p>
       {locked ? (
         <div style={{ textAlign: 'center', padding: '10px 0 6px' }}>
           <p style={{ fontSize: 14.5, color: '#5a4020', lineHeight: 1.6, margin: '0 0 14px' }}>{t('Create a free account to plan your day and keep a private journal.')}</p>
@@ -163,8 +164,8 @@ export default function Notebook({ locked, onLocked, waves, decor }: { locked: b
       ) : (
         <>
           <div role="tablist" style={{ display: 'flex', gap: 6, flexWrap: 'wrap', justifyContent: 'center', marginBottom: 18 }}>
-            {tabs.map(([id, label]) => (
-              <button key={id} role="tab" aria-selected={tab === id} onClick={() => setTab(id)} style={{ background: tab === id ? 'linear-gradient(135deg,#9AB3CA,#7a9ab0)' : 'rgba(255,255,255,.85)', color: tab === id ? 'white' : '#3a5a72', border: '1.5px solid rgba(154,179,202,.5)', borderRadius: 50, padding: '9px 18px', fontSize: 13.5, fontWeight: 800, cursor: 'pointer', fontFamily: 'Nunito,sans-serif' }}>{label}</button>
+            {tabs.map(([id, icon, label]) => (
+              <button key={id} role="tab" aria-selected={tab === id} onClick={() => setTab(id)} style={{ background: tab === id ? 'linear-gradient(135deg,#9AB3CA,#7a9ab0)' : 'rgba(255,255,255,.85)', color: tab === id ? 'white' : '#3a5a72', border: '1.5px solid rgba(154,179,202,.5)', borderRadius: 50, padding: '9px 18px', fontSize: 13.5, fontWeight: 800, cursor: 'pointer', fontFamily: 'Nunito,sans-serif' }}><Icon name={icon} em={1.3} /> {label}</button>
             ))}
           </div>
           {tab === 'plan' && <Planner />}

@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef, useCallback, isValidElement, cloneElement, type ReactNode, type ReactElement, type CSSProperties } from 'react'
 import EiffelTower from './imports/Tower.png';
 import Kyoto from './imports/CherryBlossom.png';
+import { Icon, Emo } from './icons'
 import Santorini from './imports/Santorini.png'
 import Bali from './imports/Flower.png';
 import Canada from './imports/Canada.png';
@@ -448,7 +449,7 @@ function ScrollModal({ letter, onClose }: { letter:typeof LETTERS[0]; onClose:()
         <div className="scroll-body">
           <button onClick={onClose} style={{position:'absolute',top:22,right:20,background:'rgba(58,42,26,.08)',border:'none',color:'#6a5030',width:30,height:30,borderRadius:'50%',cursor:'pointer',fontSize:17,display:'flex',alignItems:'center',justifyContent:'center'}}>×</button>
           <div style={{display:'flex',alignItems:'center',gap:12,marginBottom:20}}>
-            <div style={{width:36,height:36,borderRadius:'50%',background:'radial-gradient(circle at 40% 35%,#c00,#600)',boxShadow:'0 2px 8px rgba(0,0,0,.25)',display:'flex',alignItems:'center',justifyContent:'center',fontSize:16,flexShrink:0}}>✉</div>
+            <div style={{width:36,height:36,borderRadius:'50%',background:'radial-gradient(circle at 40% 35%,#c00,#600)',boxShadow:'0 2px 8px rgba(0,0,0,.25)',display:'flex',alignItems:'center',justifyContent:'center',fontSize:16,flexShrink:0}}><Icon name="heartLetter" size={20}/></div>
             <div>
               <div className="font-display" style={{color:'#3a2a1a',fontWeight:600,fontSize:18}}>{t("A letter from {name}",{name:letter.name})}</div>
               <div style={{fontSize:11,color:'#9a8060',letterSpacing:'.08em',textTransform:'uppercase',marginTop:2}}>{t("Found washed ashore")}</div>
@@ -937,14 +938,14 @@ function SailorSection({ totalXP, look, onSaveLook, locked, onLocked }:{ totalXP
           <div style={{fontSize:12,letterSpacing:'.2em',color:'#c49a42',textTransform:'uppercase',fontWeight:700,marginBottom:14}}>{t("Your Sailor & Ship")}</div>
           <h2 className="font-display" style={{fontSize:'clamp(28px,5vw,50px)',fontWeight:400,color:'#2c4a5c',marginBottom:16,lineHeight:1.2}}>{t("Customize Your")} <em style={{fontStyle:'italic'}}>{t("Journey")}</em></h2>
           <p style={{fontSize:16,color:'#6a8a98',lineHeight:1.7,maxWidth:540,margin:'0 auto'}}>
-            {t("Unlock rewards, decorate your cabin, and collect companions as you progress. Everything is safe and cozy! ♡")}
+            <Emo>{t("Unlock rewards, decorate your cabin, and collect companions as you progress. Everything is safe and cozy! ♡")}</Emo>
           </p>
         </div>
 
         {/* Save bar */}
         <div style={{display:'flex',alignItems:'center',justifyContent:'center',gap:14,flexWrap:'wrap',marginBottom:22}}>
           <button onClick={saveLook} disabled={saveState==='saving'||(!locked&&!dirty)} style={{background:(!locked&&!dirty)?'rgba(154,179,202,.3)':'linear-gradient(135deg,#9AB3CA,#7a9ab0)',color:(!locked&&!dirty)?'#5a7a92':'white',border:'none',borderRadius:50,padding:'11px 28px',fontSize:14,fontWeight:800,cursor:(!locked&&!dirty)?'default':'pointer',fontFamily:'Nunito,sans-serif'}}>
-            {saveState==='saving' ? '…' : (!locked&&!dirty&&savedJson) ? '✓ '+t('Saved') : '💾 '+t('Save my sailor and cabin')}
+            {saveState==='saving' ? '…' : (!locked&&!dirty&&savedJson) ? '✓ '+t('Saved') : t('Save my sailor and cabin')}
           </button>
           <span role="status" style={{fontSize:13,color:saveState==='error'?'#8a5a5a':'#6a8a98'}}>
             {saveState==='error' ? t('Could not save. Please try again.') : locked ? t('Create a free account to save your look.') : dirty ? t('You have changes that are not saved yet.') : savedJson ? t('Your look is saved to your account.') : ''}
@@ -984,7 +985,7 @@ function SailorSection({ totalXP, look, onSaveLook, locked, onLocked }:{ totalXP
                         style={{display:'flex',alignItems:'center',gap:10,padding:'10px 12px',borderRadius:12,border:`1.5px solid ${selected?'#9AB3CA':unlocked?'rgba(154,179,202,.2)':'rgba(154,179,202,.12)'}`,background:selected?'rgba(154,179,202,.18)':unlocked?'rgba(255,255,255,.7)':'rgba(240,235,230,.5)',cursor:unlocked?'pointer':'not-allowed',opacity:unlocked?1:.7,transition:'all .2s',fontFamily:'Nunito,sans-serif',textAlign:'left'}}>
                         {item.color ? <div style={{width:18,height:18,borderRadius:'50%',background:item.color,border:'1.5px solid rgba(0,0,0,.08)',flexShrink:0}}/> : <span style={{fontSize:14,flexShrink:0,display:'flex',alignItems:'center',justifyContent:'center',width:isValidElement(item.emoji)?30:20}}>{withSize(item.emoji||'✦',30)}</span>}
                         <div style={{flex:1,minWidth:0}}>
-                          <div style={{fontSize:12,fontWeight:700,color:selected?'#2c4a5c':'#4a6a82',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{t(item.label)}</div>
+                          <div style={{fontSize:12,fontWeight:700,color:selected?'#2c4a5c':'#4a6a82',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}><Emo>{t(item.label)}</Emo></div>
                           {!unlocked&&<div style={{fontSize:10,color:'#c49a42',fontWeight:600,display:'flex',alignItems:'center',gap:4}}>
                           <ArtIcon src={Lock} alt="Lock" canvas={[502,274]} bbox={[177,37,324,237]} size={16} />
                            {item.cost} 
@@ -1204,7 +1205,7 @@ function VisitorNote({ text, onLogin }:{text:string;onLogin:()=>void}) {
   const { t } = useI18n()
   return (
     <div role="note" style={{maxWidth:560,margin:'0 auto 32px',display:'flex',alignItems:'center',justifyContent:'center',gap:12,flexWrap:'wrap',background:'rgba(196,154,66,.12)',border:'1px solid rgba(196,154,66,.3)',borderRadius:18,padding:'12px 18px'}}>
-      <span style={{fontSize:14,color:'#5a4020',lineHeight:1.5,textAlign:'left',flex:'1 1 240px'}}>🔒 {text}</span>
+      <span style={{fontSize:14,color:'#5a4020',lineHeight:1.5,textAlign:'left',flex:'1 1 240px'}}><Icon name="lock"/> {text}</span>
       <button onClick={onLogin} style={{background:'linear-gradient(135deg,#9AB3CA,#7a9ab0)',color:'white',border:'none',borderRadius:50,padding:'9px 20px',fontSize:13,fontWeight:800,cursor:'pointer',fontFamily:'Nunito,sans-serif'}}>{t("Log in or sign up")}</button>
     </div>
   )
@@ -1383,7 +1384,7 @@ function StormSection() {
           ))}
         </div>
         <div style={{background:'rgba(198,221,237,.07)',border:'1px solid rgba(198,221,237,.18)',borderLeft:'3px solid #9AB3CA',borderRadius:16,padding:'22px 28px'}}>
-          <p style={{fontSize:16,color:'#5a7a92',lineHeight:1.85,margin:0,fontStyle:'italic'}}>{t("You do not have to have everything figured out to ask for help. You just have to take the next small step. There are people waiting to sail alongside you. ❤︎")}</p>
+          <p style={{fontSize:16,color:'#5a7a92',lineHeight:1.85,margin:0,fontStyle:'italic'}}><Emo>{t("You do not have to have everything figured out to ask for help. You just have to take the next small step. There are people waiting to sail alongside you. ❤︎")}</Emo></p>
         </div>
       </div>
       <Waves h={110} c1="#3a6272" c2="#4a7282" c3="#5a8292"/>
@@ -1524,7 +1525,7 @@ function CrewChatSection({ myName, myColor }:{myName:string;myColor:string}) {
                 <div style={{width:34,height:34,borderRadius:'50%',background:`linear-gradient(135deg,${msg.color},rgba(198,221,237,.5))`,flexShrink:0,display:'flex',alignItems:'center',justifyContent:'center',fontSize:14}}><img src={AnchorImage} alt="Anchor Image" style={{ width: '30px', height: '18px' }} /></div>
                 <div style={{maxWidth:'72%'}}>
                   <div style={{fontSize:11,color:msg.color,fontWeight:700,marginBottom:4,textAlign:msg.isMe?'right':'left'}}>{msg.sailor}</div>
-                  <div style={{background:msg.isMe?`${msg.color}18`:'rgba(255,255,255,.7)',border:msg.isMe?`1px solid ${msg.color}30`:'1px solid rgba(154,179,202,.2)',borderRadius:msg.isMe?'18px 18px 4px 18px':'18px 18px 18px 4px',padding:'10px 14px',fontSize:14,color:'#2c4a5c',lineHeight:1.55}}>{msg.text}</div>
+                  <div style={{background:msg.isMe?`${msg.color}18`:'rgba(255,255,255,.7)',border:msg.isMe?`1px solid ${msg.color}30`:'1px solid rgba(154,179,202,.2)',borderRadius:msg.isMe?'18px 18px 4px 18px':'18px 18px 18px 4px',padding:'10px 14px',fontSize:14,color:'#2c4a5c',lineHeight:1.55}}><Emo>{msg.text}</Emo></div>
                   <div style={{fontSize:10,color:'#9aaab0',marginTop:4,textAlign:msg.isMe?'right':'left'}}>{msg.time}</div>
                 </div>
               </div>
@@ -1544,7 +1545,7 @@ function CrewChatSection({ myName, myColor }:{myName:string;myColor:string}) {
             <button onClick={send} disabled={!input.trim()} style={{background:input.trim()?'linear-gradient(135deg,#9AB3CA,#7a9ab0)':'rgba(154,179,202,.18)',color:input.trim()?'white':'#9aaab0',border:'none',borderRadius:50,padding:'10px 22px',fontSize:14,fontWeight:700,cursor:input.trim()?'pointer':'default',fontFamily:'Nunito,sans-serif',transition:'all .2s'}}>Send <img src={Boat} alt="Boat Icon" style={{ width: '16px', height: '16px', verticalAlign: 'middle', marginLeft: '6px' }} /></button>
           </div>
         </div>
-        <p style={{textAlign:'center',fontSize:12,color:'#8a9aaa',marginTop:14,lineHeight:1.6}}>Safe, anonymous peer support — not a substitute for professional help. Be kind ♡</p>
+        <p style={{textAlign:'center',fontSize:12,color:'#8a9aaa',marginTop:14,lineHeight:1.6}}><Emo>Safe, anonymous peer support — not a substitute for professional help. Be kind ♡</Emo></p>
       </div>
       <Waves h={110} c1="#dfeaeb" c2="#C6DDED" c3="#9AB3CA"/>
     </section>
@@ -1832,7 +1833,7 @@ function Footer() {
           <a key={href} href={href} className="nav-link">{t(label)}</a>
         ))}
       </div>
-      <div style={{fontSize:12,color:'#8a9aaa'}}>{t("Made with care for anyone navigating the storm. ❤︎")}</div>
+      <div style={{fontSize:12,color:'#8a9aaa'}}><Emo>{t("Made with care for anyone navigating the storm. ❤︎")}</Emo></div>
     </footer>
   )
 }
@@ -1846,7 +1847,7 @@ function Nav({ active, destination, user, onLogin, onLogout }:{active:string;des
   return (
     <nav style={{position:'fixed',top:0,left:0,right:0,zIndex:50,padding:'14px 28px',display:'flex',alignItems:'center',justifyContent:'space-between',background:scrolled?'rgba(223,234,235,.92)':'transparent',backdropFilter:scrolled?'blur(14px)':'none',borderBottom:scrolled?'1px solid rgba(154,179,202,.18)':'none',transition:'all .3s'}}>
       <div className="font-display" style={{color:scrolled?'#2c4a5c':'white',fontSize:17,fontWeight:600,display:'flex',alignItems:'center',gap:8}}>
-        <span style={{color:scrolled?'#9AB3CA':'rgba(255,255,255,.8)'}}>⚓</span> Eunora
+        <span style={{color:scrolled?'#9AB3CA':'rgba(255,255,255,.8)'}}><Icon name="anchor" em={1.15}/></span> Eunora
         {dest&&<span style={{display:'inline-flex',alignItems:'center',gap:6,fontSize:12,fontFamily:'Nunito,sans-serif',fontStyle:'normal',fontWeight:400,color:scrolled?'#7a9ab0':'rgba(255,255,255,.75)'}}><span>→</span><SmallFlag flag={dest.flag} size={28}/><span>{t(dest.label)}</span></span>}
       </div>
       <div style={{display:'flex',gap:18,alignItems:'center'}}>
