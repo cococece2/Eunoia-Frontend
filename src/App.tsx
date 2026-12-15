@@ -196,10 +196,10 @@ const LETTERS = [
 
 const RESOURCES = [
   {name:'Alliance for Eating Disorders', desc:"Eating disorder helpline for support and referrals. Mon–Fri 9am–7pm ET.", contact:'1-866-662-1235',   link:'https://www.allianceforeatingdisorders.com', icon: <img src={Phone} alt="Phone" style={{ width: '50px', height: '30px', verticalAlign: 'middle' }} />},
-  {name:'Crisis Text Line',      desc:"Text HOME to 741741 anytime — free & confidential.",     contact:'Text HOME to 741741',link:'https://www.crisistextline.org', icon: <img src={ChatBubble} alt="ChatBubble" style={{ width: '50px', height: '30px', verticalAlign: 'middle' }} />,},
+  {name:'Crisis Text Line',      desc:"Text HOME to 741741 anytime. Free & confidential.",     contact:'Text HOME to 741741',link:'https://www.crisistextline.org', icon: <img src={ChatBubble} alt="ChatBubble" style={{ width: '50px', height: '30px', verticalAlign: 'middle' }} />,},
   {name:'Beat Eating Disorders', desc:"UK charity with helplines and youth community support.", contact:'0808 801 0677',     link:'https://www.beateatingdisorders.org.uk', icon: <img src={SeaShell} alt="Seashell" style={{ width: '50px', height: '30px', verticalAlign: 'middle' }} />,},
   {name:'Eating Disorder Hope',  desc:"Treatment finders, resources, and recovery stories.",   contact:'Online resources',  link:'https://www.eatingdisorderhope.com', icon: <img src={Star} alt="Star" style={{ width: '50px', height: '30px', verticalAlign: 'middle' }} />,},
-  {name:'NAMI HelpLine',         desc:"National Alliance on Mental Illness — free support.",    contact:'1-800-950-6264',    link:'https://www.nami.org/help', icon: <img src={Dolphin} alt="Dolphin" style={{ width: '50px', height: '30px', verticalAlign: 'middle'}} />,},
+  {name:'NAMI HelpLine',         desc:"National Alliance on Mental Illness. Free support.",    contact:'1-800-950-6264',    link:'https://www.nami.org/help', icon: <img src={Dolphin} alt="Dolphin" style={{ width: '50px', height: '30px', verticalAlign: 'middle'}} />,},
   {name:'Teen Line',             desc:"Teen-to-teen helpline staffed by trained volunteers.",   contact:'1-800-852-8336',    link:'https://teenlineonline.org', icon: <img src={CuteWave} alt="CuteWave" style={{ width: '50px', height: '30px', verticalAlign: 'middle' }} />,},
 ]
 
@@ -1627,7 +1627,7 @@ function LighthouseSection() {
             <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(300px,1fr))',gap:16}}>
               {[
                 {name:'Alliance for Eating Disorders', sub:'Eating Disorders',   phone:'1-866-662-1235',       text:null,       icon: <img src={Phone} alt="Phone" style={{ width: '40px', height: '20px', verticalAlign: 'middle'}} />, color:'#7a9ab0', desc:"Eating disorder helpline for support and referrals. Mon–Fri 9am–7pm ET."},
-                {name:'Crisis Text Line',     sub:'Any Crisis',         phone:null,                   text:'HOME to 741741',       icon: <img src={ChatBubble} alt="Chat Bubble" style={{ width:  '40px', height: '20px', verticalAlign: 'middle'}} />, color:'#6a8a9a', desc:"Free, 24/7, confidential text support for any type of crisis — staffed by trained counselors."},
+                {name:'Crisis Text Line',     sub:'Any Crisis',         phone:null,                   text:'HOME to 741741',       icon: <img src={ChatBubble} alt="Chat Bubble" style={{ width:  '40px', height: '20px', verticalAlign: 'middle'}} />, color:'#6a8a9a', desc:"Free, 24/7, confidential text support for any type of crisis. Staffed by trained counselors."},
                 {name:'Teen Line',            sub:'Teens for Teens',    phone:'1-800-852-8336',       text:'TEEN to 839863',       icon: <img src={Floaty} alt="Floaty" style={{ width:  '40px', height: '20px', verticalAlign: 'middle'}} />,  color:'#8a7a9a', desc:"Staffed by trained teen volunteers. Open evenings 6–10 PM PT. You will speak with someone your age."},
                 {name:'NAMI HelpLine',        sub:'Mental Health',      phone:'1-800-950-6264',       text:'NAMI to 741741',       icon: <img src={SeaShell} alt="Seashell" style={{ width:'40px', height: '20px', verticalAlign: 'middle'}} />,  color:'#8a8a7a', desc:"Mon–Fri 10am–10pm ET. Free information, referrals, and support for mental health conditions."},
                 {name:'Childhelp Hotline',    sub:'Youth Crisis',       phone:'1-800-422-4453',       text:null,                   icon: <img src={Starfish} alt="Starfish" style={{ width:'40px', height: '20px', verticalAlign: 'middle'}} />,  color:'#9a8070', desc:"24/7 crisis intervention for children and teens. Also helps connect with local resources."},
@@ -1809,7 +1809,7 @@ function ShoreSection({ destination }:{destination:string|null}) {
           {dest?<><em style={{fontStyle:'italic',color:'#5a7a92'}}>{t(dest.label)}</em> {t("is waiting.")}</>:<>{t("There's a")} <em style={{fontStyle:'italic',color:'#5a7a92'}}>{t("bright and beautiful")}</em> {t("place waiting for you.")}</>}
         </h2>
         <p style={{fontSize:17,color:'#6a8a98',lineHeight:1.8,marginBottom:48}}>
-          {dest?t("{tagline}. Recovery is your voyage there — every single step counts.",{tagline:t(dest.tagline)}):t("Others have reached it. You can too.")}
+          {dest?t("{tagline}. Recovery is your voyage there. Every single step counts.",{tagline:t(dest.tagline)}):t("Others have reached it. You can too.")}
         </p>
         <div style={{display:'flex',gap:16,justifyContent:'center',flexWrap:'wrap'}}>
           <a href="#letters"    style={{background:'linear-gradient(135deg,#9AB3CA,#7a9ab0)',color:'white',padding:'14px 30px',borderRadius:50,textDecoration:'none',fontWeight:700,fontSize:15}}>{t("Read survivor letters")}</a>
