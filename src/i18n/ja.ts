@@ -608,4 +608,11 @@ export const ja: Record<string, string> = {
   "Coming soon": "近日公開",
   "Stay connected": "つながろう",
   "Support Eunora, follow along or just say hello.": "Eunoraを応援したり、フォローしたり、気軽にあいさつしてね。",
+  "Saved": "保存しました",
+  "Save my sailor and cabin": "セーラーとキャビンを保存",
+  "Could not save. Please try again.": "保存できませんでした。もう一度お試しください。",
+  "Create a free account to save your look.": "無料アカウントをつくると、見た目を保存できます。",
+  "You have changes that are not saved yet.": "まだ保存されていない変更があります。",
+  "Your look is saved to your account.": "あなたの見た目はアカウントに保存されています。",
+  "Create a free account to save your avatar and cabin.": "無料アカウントをつくると、アバターとキャビンを保存できます。",
 }

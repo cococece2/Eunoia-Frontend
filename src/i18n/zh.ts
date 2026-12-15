@@ -608,4 +608,11 @@ export const zh: Record<string, string> = {
   "Coming soon": "即将推出",
   "Stay connected": "保持联系",
   "Support Eunora, follow along or just say hello.": "支持 Eunora、关注我们，或者只是打个招呼。",
+  "Saved": "已保存",
+  "Save my sailor and cabin": "保存我的水手和船舱",
+  "Could not save. Please try again.": "无法保存，请再试一次。",
+  "Create a free account to save your look.": "创建免费账号即可保存你的形象。",
+  "You have changes that are not saved yet.": "你有尚未保存的更改。",
+  "Your look is saved to your account.": "你的形象已保存到账号。",
+  "Create a free account to save your avatar and cabin.": "创建免费账号即可保存你的头像和船舱。",
 }

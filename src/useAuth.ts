@@ -14,6 +14,9 @@ export type Profile = {
 // Where the boat is sailing: the chosen destination, and the lifetime XP the voyage began at.
 export type Voyage = { destination: string | null; start: number }
 
+// A saved avatar (hat, jacket, ...) and which cabin decorations are placed.
+export type SailLook = { avatar: Record<string, string>; placed: string[] }
+
 export type AuthResult = { error?: string; needsConfirm?: boolean }
 
 // Today's date on the person's own device, as YYYY-MM-DD. Daily quests reset when this changes.
@@ -30,6 +33,7 @@ export function useAuth() {
   const [session, setSession] = useState<AuthSession | null>(null)
   const [profile, setProfile] = useState<Profile | null>(null)
   const [voyage, setVoyage] = useState<Voyage | null>(null)
+  const [look, setLook] = useState<SailLook | null>(null)
 
   useEffect(() => {
     const sb = supabase
@@ -74,6 +78,26 @@ export function useAuth() {
     return () => { cancelled = true }
   }, [uid])
 
+  // The saved avatar is loaded on its own too, so login keeps working before 12-avatar.sql has been run.
+  useEffect(() => {
+    const sb = supabase
+    if (!sb || !uid) { setLook(null); return }
+    let cancelled = false
+    const local = (): SailLook | null => {
+      try { const v = JSON.parse(localStorage.getItem(`look-${uid}`) ?? 'null'); return v && v.avatar && Array.isArray(v.placed) ? v : null } catch { return null }
+    }
+    sb.from('profiles')
+      .select('sailor_look')
+      .eq('id', uid)
+      .single()
+      .then(({ data, error }: { data: { sailor_look: SailLook | null } | null; error: unknown }) => {
+        if (cancelled) return
+        const v = !error && data?.sailor_look
+        setLook(v && v.avatar && Array.isArray(v.placed) ? v : local())
+      })
+    return () => { cancelled = true }
+  }, [uid])
+
   const signIn = useCallback(async (email: string, password: string): Promise<AuthResult> => {
     if (!supabase) return { error: 'Login is not connected yet.' }
     const { error } = await supabase.auth.signInWithPassword({ email, password })
@@ -106,8 +130,19 @@ export function useAuth() {
     await supabase.from('profiles').update({ destination, voyage_start_xp: start }).eq('id', uid)   // ignored if the columns are not there yet
   }, [uid])
 
+  /** Saves the avatar + cabin. Returns an error message, or null when it worked. */
+  const saveLook = useCallback(async (value: SailLook): Promise<string | null> => {
+    if (!uid) return 'Please log in first.'
+    try { localStorage.setItem(`look-${uid}`, JSON.stringify(value)) } catch { /* private mode */ }
+    if (!supabase) return null
+    const { error } = await supabase.from('profiles').update({ sailor_look: value }).eq('id', uid)
+    return error ? error.message : null
+  }, [uid])
+
   return {
     enabled: !!supabase,
+    look,
+    saveLook,
     voyage,
     saveVoyage,
     profile,

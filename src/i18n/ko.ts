@@ -608,4 +608,11 @@ export const ko: Record<string, string> = {
   "Coming soon": "곧 공개돼요",
   "Stay connected": "연결하기",
   "Support Eunora, follow along or just say hello.": "Eunora를 응원하고, 팔로우하고, 그냥 인사를 건네 보세요.",
+  "Saved": "저장됨",
+  "Save my sailor and cabin": "내 선원과 선실 저장하기",
+  "Could not save. Please try again.": "저장하지 못했어요. 다시 시도해 주세요.",
+  "Create a free account to save your look.": "무료 계정을 만들면 내 모습을 저장할 수 있어요.",
+  "You have changes that are not saved yet.": "아직 저장되지 않은 변경 사항이 있어요.",
+  "Your look is saved to your account.": "내 모습이 계정에 저장되었어요.",
+  "Create a free account to save your avatar and cabin.": "무료 계정을 만들면 아바타와 선실을 저장할 수 있어요.",
 }

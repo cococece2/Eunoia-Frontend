@@ -63,7 +63,7 @@ import Paw from './imports/Paw.png'
 import Thought from './imports/Thought.png'
 import OldPhone from './imports/OldPhone.png'
 import Text from './imports/Text.png'
-import { useAuth, todayKey } from './useAuth'
+import { useAuth, todayKey, type SailLook } from './useAuth'
 import { useUserLetters, WriteLetterButton } from './UserLetters'
 import { pickDaily, useDailyExtras, type Quest } from './dailyQuests'
 import AuthPage from './AuthPage'
@@ -871,12 +871,40 @@ function CabinInteriorSVG({ placed }: { placed:string[] }) {
 
 type AvatarState = { hat:string; jacket:string; accessory:string; aura:string; companion:string }
 
-function SailorSection({ totalXP }:{ totalXP:number }) {
+function SailorSection({ totalXP, look, onSaveLook, locked, onLocked }:{ totalXP:number; look?:SailLook|null; onSaveLook:(l:SailLook)=>Promise<string|null>; locked:boolean; onLocked:()=>void }) {
   const { t } = useI18n()
   const [avatar, setAvatar] = useState<AvatarState>({ hat:'sailor', jacket:'stripes', accessory:'none', aura:'sparkle', companion:'none' })
   const [activeCategory, setActiveCategory] = useState<keyof typeof AVATAR_OPTIONS>('hats')
   const [placedItems, setPlacedItems] = useState<string[]>(['couch','shelf','teaset'])
   const [purchasedExtras, setPurchasedExtras] = useState<string[]>([])
+  const [saveState, setSaveState] = useState<'idle'|'saving'|'saved'|'error'>('idle')
+  const [savedJson, setSavedJson] = useState<string|null>(null)
+  const snapshot = JSON.stringify({ avatar, placed: placedItems })
+  const dirty = savedJson !== snapshot
+
+  // A saved look comes back when someone logs in (only options that really exist are accepted)
+  useEffect(()=>{
+    if(!look){ setSavedJson(null); return }
+    const ok = (key:keyof typeof AVATAR_OPTIONS, v:unknown) => typeof v==='string' && AVATAR_OPTIONS[key].some((o:{id:string})=>o.id===v)
+    const next:AvatarState = {
+      hat: ok('hats',look.avatar.hat) ? look.avatar.hat : 'sailor',
+      jacket: ok('jackets',look.avatar.jacket) ? look.avatar.jacket : 'stripes',
+      accessory: ok('accessories',look.avatar.accessory) ? look.avatar.accessory : 'none',
+      aura: ok('auras',look.avatar.aura) ? look.avatar.aura : 'sparkle',
+      companion: ok('companions',look.avatar.companion) ? look.avatar.companion : 'none',
+    }
+    const placed = look.placed.filter(id=>CABIN_DECOR.some(d=>d.id===id))
+    setAvatar(next); setPlacedItems(placed)
+    setSavedJson(JSON.stringify({ avatar: next, placed }))
+  },[look])
+
+  async function saveLook() {
+    if(locked){ onLocked(); return }
+    setSaveState('saving')
+    const err = await onSaveLook({ avatar: avatar as unknown as Record<string,string>, placed: placedItems })
+    if(err){ setSaveState('error'); return }
+    setSavedJson(snapshot); setSaveState('saved')
+  }
 
   const goldAnchors = totalXP
   const lv = xpLevel(totalXP)
@@ -911,6 +939,16 @@ function SailorSection({ totalXP }:{ totalXP:number }) {
           <p style={{fontSize:16,color:'#6a8a98',lineHeight:1.7,maxWidth:540,margin:'0 auto'}}>
             {t("Unlock rewards, decorate your cabin, and collect companions as you progress. Everything is safe and cozy! ♡")}
           </p>
+        </div>
+
+        {/* Save bar */}
+        <div style={{display:'flex',alignItems:'center',justifyContent:'center',gap:14,flexWrap:'wrap',marginBottom:22}}>
+          <button onClick={saveLook} disabled={saveState==='saving'||(!locked&&!dirty)} style={{background:(!locked&&!dirty)?'rgba(154,179,202,.3)':'linear-gradient(135deg,#9AB3CA,#7a9ab0)',color:(!locked&&!dirty)?'#5a7a92':'white',border:'none',borderRadius:50,padding:'11px 28px',fontSize:14,fontWeight:800,cursor:(!locked&&!dirty)?'default':'pointer',fontFamily:'Nunito,sans-serif'}}>
+            {saveState==='saving' ? '…' : (!locked&&!dirty&&savedJson) ? '✓ '+t('Saved') : '💾 '+t('Save my sailor and cabin')}
+          </button>
+          <span role="status" style={{fontSize:13,color:saveState==='error'?'#8a5a5a':'#6a8a98'}}>
+            {saveState==='error' ? t('Could not save. Please try again.') : locked ? t('Create a free account to save your look.') : dirty ? t('You have changes that are not saved yet.') : savedJson ? t('Your look is saved to your account.') : ''}
+          </span>
         </div>
 
         <div style={{display:'grid',gridTemplateColumns:'1fr 320px',gap:20,marginBottom:20}}>
@@ -1917,7 +1955,7 @@ function MainSite() {
       <StormSection/>
           <BottlesSection user={auth.user} onLogin={()=>setShowAuth(true)}/>
             <CrewRooms user={auth.user} onLogin={()=>setShowAuth(true)} decor={<OceanLife/>} waves={<Waves h={110} c1="#dfeaeb" c2="#C6DDED" c3="#9AB3CA"/>}/>
-      <SailorSection totalXP={totalXP}/>
+      <SailorSection totalXP={totalXP} look={auth.look} onSaveLook={auth.saveLook} locked={visitor} onLocked={()=>askLogin(t('Create a free account to save your avatar and cabin.'))}/>
       <Notebook decor={<NotebookDecor/>} locked={visitor} onLocked={()=>askLogin(t('Create a free account to plan your day and keep a private journal.'))} waves={<Waves h={110} c1="#9AB3CA" c2="#7a9ab0" c3="#5a7a92"/>}/>
       <CommentBox decor={<CommentDecor/>} locked={visitor} onLocked={()=>askLogin(t('Create a free account to send a comment.'))} waves={<Waves h={100} c1="#dfeaeb" c2="#C6DDED" c3="#9AB3CA"/>}/>
       <LighthouseSection/>

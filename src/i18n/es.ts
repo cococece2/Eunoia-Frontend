@@ -608,4 +608,11 @@ export const es: Record<string, string> = {
   "Coming soon": "Próximamente",
   "Stay connected": "Mantente en contacto",
   "Support Eunora, follow along or just say hello.": "Apoya a Eunora, síguenos o simplemente saluda.",
+  "Saved": "Guardado",
+  "Save my sailor and cabin": "Guardar mi marinero y mi camarote",
+  "Could not save. Please try again.": "No se pudo guardar. Inténtalo de nuevo.",
+  "Create a free account to save your look.": "Crea una cuenta gratis para guardar tu aspecto.",
+  "You have changes that are not saved yet.": "Tienes cambios sin guardar.",
+  "Your look is saved to your account.": "Tu aspecto está guardado en tu cuenta.",
+  "Create a free account to save your avatar and cabin.": "Crea una cuenta gratis para guardar tu avatar y tu camarote.",
 }

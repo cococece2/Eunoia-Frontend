@@ -608,4 +608,11 @@ export const fr: Record<string, string> = {
   "Coming soon": "Bientôt disponible",
   "Stay connected": "Restons en contact",
   "Support Eunora, follow along or just say hello.": "Soutiens Eunora, suis-nous ou dis simplement bonjour.",
+  "Saved": "Enregistré",
+  "Save my sailor and cabin": "Enregistrer mon marin et ma cabine",
+  "Could not save. Please try again.": "Impossible d'enregistrer. Réessaie.",
+  "Create a free account to save your look.": "Crée un compte gratuit pour enregistrer ton look.",
+  "You have changes that are not saved yet.": "Tu as des changements non enregistrés.",
+  "Your look is saved to your account.": "Ton look est enregistré sur ton compte.",
+  "Create a free account to save your avatar and cabin.": "Crée un compte gratuit pour enregistrer ton avatar et ta cabine.",
 }
