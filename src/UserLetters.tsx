@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Icon, Emo } from './icons'
 import { supabase } from './lib/supabase'
 import { useI18n } from './i18n'
 
@@ -92,7 +93,7 @@ function WriteLetterModal({ user, onClose }: { user: { id: string; sailor: strin
 
           {done ? (
             <div style={{ textAlign: 'center', padding: '30px 6px' }}>
-              <div style={{ fontSize: 42, marginBottom: 12 }}>🍾</div>
+              <div style={{ marginBottom: 12 }}><Icon name="heartLetter" size={52} /></div>
               <div className="font-display" style={{ color: '#3a2a1a', fontWeight: 600, fontSize: 22, marginBottom: 10 }}>{t("Your bottle is sealed")}</div>
               <p style={{ color: '#5a4020', lineHeight: 1.75, fontSize: 14.5, fontFamily: 'Georgia,serif', margin: '0 0 22px' }}>
                 {supabase ? t("A person reads every letter before it floats out to sea, so it may take a little while to appear. Thank you for sharing your story. It could be exactly what someone needs.") : t("Preview mode: letters are only saved once login is connected.")}
@@ -149,7 +150,7 @@ export function WriteLetterButton({ user, onLogin }: { user: { id: string; sailo
     <>
       <button onClick={() => (user || !supabase ? setOpen(true) : onLogin())}
         style={{ background: 'rgba(255,255,255,.55)', color: '#3a5a72', border: '1.5px solid rgba(154,179,202,.5)', borderRadius: 50, padding: '12px 28px', fontSize: 14, fontWeight: 700, cursor: 'pointer', fontFamily: 'Nunito,sans-serif', backdropFilter: 'blur(8px)', transition: 'all .2s' }}>
-        {t("✉️ Write your own letter")}
+        <Icon name="letter" size={26}/> {t("Write your own letter")}
       </button>
       {open && <WriteLetterModal user={user} onClose={() => setOpen(false)} />}
     </>

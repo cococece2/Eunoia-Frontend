@@ -37,6 +37,7 @@ import ThoughtImg from './imports/Thought.png'
 import turtleImg from './imports/turtle.png'
 import Wave2Img from './imports/Wave2.png'
 import coralImg from './imports/coral.png'
+import TrophyImg from './imports/Trophy.png'
 import LanternImg from './imports/Lantern.png'
 
 // ── Pictures instead of emojis ───────────────────────────────────────────────
@@ -48,6 +49,7 @@ import LanternImg from './imports/Lantern.png'
 type Pic = { src: string; w: number; h: number; box: [number, number, number, number] }
 
 const PICS: Record<string, Pic> = {
+  trophy: { src: TrophyImg, w: 502, h: 274, box: [172, 38, 329, 236] },
   anchor: { src: AnchorImg, w: 498, h: 272, box: [165, 31, 332, 240] },
   bell: { src: BellImg, w: 537, h: 293, box: [174, 40, 362, 253] },
   blueHeart: { src: BlueHeartImg, w: 502, h: 274, box: [159, 57, 342, 217] },

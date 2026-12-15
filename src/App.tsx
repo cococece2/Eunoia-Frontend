@@ -50,7 +50,6 @@ import Wave2 from './imports/Wave2.png'
 import Lock from './imports/Lock.png'
 import AnchorImage from './imports/AnchorImage.png'
 import SeaweedImage from './imports/seaweed.png'
-import Trophy from './imports/Trophy.png'
 import Party from './imports/Party.png'
 import Sunset from './imports/Sunset.png'
 import Flashlight from './imports/Flashlight.png'
@@ -1049,7 +1048,7 @@ function SailorSection({ totalXP, look, onSaveLook, locked, onLocked }:{ totalXP
                 </div>
               )}
               {!nextReward && goldAnchors > 0 && (
-                <div style={{background:'rgba(196,154,66,.08)',border:'1px solid rgba(196,154,66,.3)',borderRadius:12,padding:'12px',fontSize:13,color:'#8a6020',fontWeight:600,textAlign:'center'}}> <img src={Trophy} alt="Trophy Icon" style={{ width: '16px', height: '16px', verticalAlign: 'middle', marginRight: '6px' }} />
+                <div style={{background:'rgba(196,154,66,.08)',border:'1px solid rgba(196,154,66,.3)',borderRadius:12,padding:'12px',fontSize:13,color:'#8a6020',fontWeight:600,textAlign:'center'}}> <Icon name="trophy" size={30} label="Trophy"/>
                  {t("All items unlocked — you are a Captain!")}</div>
               )}
             </div>
@@ -1180,10 +1179,10 @@ function DestinationSection({ selected, onSelect, progressXp, loggedIn, locked=f
               <VoyageMap dest={selDest} sailedNm={sailedNm} all={voyageDests}/>
               <div style={{padding:'16px 24px',background:'rgba(248,243,238,.9)',borderTop:'1px solid rgba(154,179,202,.2)',display:'flex',flexWrap:'wrap'}}>
                 {(()=>{ const d=DESTINATIONS.find(x=>x.id===selDest.id)!; return [
-                  {icon:<img src={Map} alt="" style={{width:'16px',height:'16px',verticalAlign:'middle'}}/>,label:t('Distance'),val:t('{n} nm',{n:nf(info.total)})},
-                  {icon:<img src={Boat} alt="" style={{width:'16px',height:'16px',verticalAlign:'middle'}}/>,label:t('Sailing time'),val:t('about {n} days',{n:daysAtSteadyPace(info)})},
-                  {icon:<img src={Shimmer} alt="" style={{width:'16px',height:'16px',verticalAlign:'middle'}}/>,label:t('Seas'),val:t(d.seas)},
-                  {icon:<img src={Wave2} alt="" style={{width:'16px',height:'16px',verticalAlign:'middle'}}/>,label:t('Vibe'),val:t(d.vibe)},
+                  {icon:<Icon name="map" size={18}/>,label:t('Distance'),val:t('{n} nm',{n:nf(info.total)})},
+                  {icon:<Icon name="boat" size={18}/>,label:t('Sailing time'),val:t('about {n} days',{n:daysAtSteadyPace(info)})},
+                  {icon:<Icon name="shimmer" size={18}/>,label:t('Seas'),val:t(d.seas)},
+                  {icon:<Icon name="wave2" size={18}/>,label:t('Vibe'),val:t(d.vibe)},
                 ] })().map((st,i)=>(
                   <div key={i} style={{flex:'1 1 130px',padding:'6px 16px',borderRight:i<3?'1px solid rgba(154,179,202,.18)':'none'}}>
                     <div style={{fontSize:12,color:'#6a8a98',marginBottom:3}}>{st.icon} {st.label}</div>

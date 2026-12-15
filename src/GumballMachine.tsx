@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import Trophy from './imports/Trophy.png'
+import { Icon } from './icons'
 import { useI18n } from './i18n'
 import { useBonusChallenges, type Challenge } from './bonusChallenges'
 
@@ -170,7 +170,7 @@ export default function GumballMachine() {
                 <div style={{ fontSize: 12, color: '#c49a42', fontWeight: 800, letterSpacing: '.08em', textTransform: 'uppercase', marginBottom: 4 }}>{t('Your bonus quest')}</div>
                 <div style={{ fontSize: 15, color: '#2c4a5c', lineHeight: 1.55 }}>{quest ? (quest.translations?.[lang] || t(quest.body)) : ''}</div>
               </div>
-              <img src={Trophy} alt="" style={{ width: 28, height: 28, flexShrink: 0 }} />
+              <span style={{flexShrink:0,display:"inline-flex"}}><Icon name="trophy" size={44}/></span>
             </div>
           )}
         </div>
