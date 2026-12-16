@@ -137,7 +137,7 @@ const QUEST_CATS = [
   { id:'crew',   label:'Crew Connection',  icon: <img src={ChatBubble} alt="ChatBubble" style={{ width: '60px', height: '30px', verticalAlign: 'middle' }} />, color:'#8a7a9a', desc:'No sailor sails alone.',
     quests:[{id:'c1',text:'Send one kind or honest message to someone you trust',xp:20},{id:'c2',text:'Read a survivor letter from the message bottles',xp:15},{id:'c3',text:"Post a message in the ship's crew chat",xp:15}] },
   { id:'nourish',label:'Nourishment Quest',  icon: <img src={Leaf} alt="Leaf" style={{ width: '60px', height: '30px', verticalAlign: 'middle' }} />, color:'#6a8a78', desc:'Gentle fuel for your voyage.',
-    quests:[{id:'n1',text:'Have one full meal sitting down without distractions',xp:30},{id:'n2',text:'Drink 6 glasses of water today',xp:15},{id:'n3',text:'Try something new to eat — even one small bite counts',xp:25}] },
+    quests:[{id:'n1',text:'Have one full meal sitting down without distractions',xp:30},{id:'n2',text:'Have a drink you enjoy and notice how it feels',xp:15},{id:'n3',text:'Try something new to eat — even one small bite counts',xp:25}] },
   { id:'harbor', label:'Calm Harbor', icon: <ArtIcon src={Lantern} alt="Lantern" canvas={[502,274]} bbox={[188,11,313,263]} size={30} />, color:'#7a86a8', desc:'A safe place to rest and soften.',
     quests:[{id:'h1',text:'Take a warm shower or wash your face slowly, and notice how it feels',xp:15},{id:'h2',text:'Put your phone away for a few minutes and do one calm thing',xp:15},{id:'h3',text:'Get into something cozy and rest, with no goals for the next few minutes',xp:10}] },
   { id:'treasure', label:'Treasure Hunt', icon: <ArtIcon src={Map} alt="Map" canvas={[537,293]} bbox={[148,51,388,246]} size={30} />, color:'#a08a5a', desc:'Find the small joys along the way.',
@@ -404,6 +404,7 @@ function BottleBodySVG({ color, id, open=false }: { color:string; id:number; ope
 type BottlePhase = 'idle'|'popping'|'open'
 
 function BottleCard({ letter, onClick }: { letter:typeof LETTERS[0]; onClick:()=>void }) {
+  const { t } = useI18n()
   const [phase, setPhase] = useState<BottlePhase>('idle')
   const [corkGone, setCorkGone] = useState(false)
   function handleClick() {
@@ -424,7 +425,7 @@ function BottleCard({ letter, onClick }: { letter:typeof LETTERS[0]; onClick:()=
         <div style={{position:'absolute',top:24,left:0}}><BottleBodySVG color={letter.glassColor} id={letter.id} open={corkGone}/></div>
       </div>
       <div style={{marginTop:10,fontSize:13,color:'#2c4a5c',fontWeight:700}}>{letter.name}</div>
-      <div style={{fontSize:11,color:'#6a8a98',marginTop:4,maxWidth:130,lineHeight:1.4}}>{letter.preview}</div>
+      <div style={{fontSize:11,color:'#6a8a98',marginTop:4,maxWidth:130,lineHeight:1.4}}>{t(letter.preview)}</div>
     </div>
   )
 }
@@ -456,7 +457,7 @@ function ScrollModal({ letter, onClose }: { letter:typeof LETTERS[0]; onClose:()
             </div>
           </div>
           <svg viewBox="0 0 480 12" style={{width:'100%',marginBottom:18,opacity:.4}}><path d="M0,6 C60,0 120,12 180,6 C240,0 300,12 360,6 C420,0 480,12 480,6" stroke="#9a8060" strokeWidth="1.5" fill="none"/></svg>
-          {phase==='open' && <div className="scroll-text-reveal" style={{color:'#3a2a1a',lineHeight:1.95,fontSize:14.5,whiteSpace:'pre-line',maxHeight:'52vh',overflowY:'auto',fontFamily:'Georgia,serif'}}>{letter.text}</div>}
+          {phase==='open' && <div className="scroll-text-reveal" style={{color:'#3a2a1a',lineHeight:1.95,fontSize:14.5,whiteSpace:'pre-line',maxHeight:'52vh',overflowY:'auto',fontFamily:'Georgia,serif'}}>{t(letter.text)}</div>}
           {phase!=='open' && <div style={{height:200}}/>}
           {phase==='open' && <div style={{marginTop:22,paddingTop:16,borderTop:'1px dashed rgba(154,128,80,.3)',fontSize:13,color:'#9a8060',fontStyle:'italic',textAlign:'center'}}>{t("You are never sailing alone.")} <img src={AnchorImage} alt="Anchor Icon" style={{ width: '16px', height: '16px', verticalAlign: 'middle' }} /></div>}
         </div>
@@ -1158,7 +1159,7 @@ function DestinationSection({ selected, onSelect, progressXp, loggedIn, locked=f
         <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(188px,1fr))',gap:14,marginBottom:48}}>
           {DESTINATIONS.map(d=>(
             <div key={d.id} className={`dest-card ${selected===d.id?'chosen':''}`} style={{background:selected===d.id?d.color:'rgba(248,243,238,.75)',borderRadius:20,padding:'22px 18px',textAlign:'center',backdropFilter:'blur(8px)'}} onClick={()=>pick(d.id)} role="button" tabIndex={0} onKeyDown={e=>{if(e.key==='Enter')onSelect(d.id)}}>
-              <div style={{fontSize:34,marginBottom:10}}>{d.flag}</div>
+              <div style={{height:104,display:'flex',alignItems:'center',justifyContent:'center',marginBottom:10}}><SmallFlag flag={d.flag} size={96} fit="contain"/></div>
               <div style={{fontWeight:700,fontSize:15,color:'#2c4a5c',marginBottom:6}}>{t(d.label)}</div>
               <div style={{fontSize:12,color:'#6a8a98',lineHeight:1.5}}>{t(d.tagline)}</div>
               {selected===d.id&&<div style={{marginTop:10,fontSize:11,fontWeight:700,color:d.accent,letterSpacing:'.1em',textTransform:'uppercase'}}>
@@ -1373,7 +1374,7 @@ function StormSection() {
         <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(200px,1fr))',gap:20,marginBottom:52}}>
 
 
-          {[{stat:'8 in 100',label:'teens suffer from an eating disorder',icon:<img src={Wave} alt="Wave" style={STAT_ICON} />},{stat:'8 in 10',label:'people recover with the right support',icon: <img src={Anchor} alt="Anchor" style={STAT_ICON} />},{stat:'Right now',label:'is the right time to reach out',icon: <img src={Sunset} alt="Sunset" style={STAT_ICON} />}].map(it=>(
+          {[{stat:'Millions',label:'of young people live with an eating disorder. You are not alone',icon:<img src={Wave} alt="Wave" style={STAT_ICON} />},{stat:'Treatable',label:'with the right support, full recovery is possible',icon: <img src={Anchor} alt="Anchor" style={STAT_ICON} />},{stat:'Right now',label:'is the right time to reach out',icon: <img src={Sunset} alt="Sunset" style={STAT_ICON} />}].map(it=>(
             <div key={it.stat} style={{background:'#fff',border:'1px solid rgba(198,221,237,.18)',borderRadius:16,padding:'26px 20px',textAlign:'center'}}>
               
               
@@ -1483,6 +1484,7 @@ function BottlesSection({ user, onLogin }:{user:{id:string;sailor:string}|null;o
 }
 
 function CrewChatSection({ myName, myColor }:{myName:string;myColor:string}) {
+  const { t } = useI18n()
   const [msgs, setMsgs] = useState(SEED_MSGS)
   const [input, setInput] = useState('')
   const [typing, setTyping] = useState(false)
@@ -1517,7 +1519,7 @@ function CrewChatSection({ myName, myColor }:{myName:string;myColor:string}) {
         <div style={{background:'rgba(255,255,255,.65)',border:'1.5px solid rgba(154,179,202,.22)',borderRadius:24,overflow:'hidden',backdropFilter:'blur(12px)',boxShadow:'0 8px 40px rgba(44,74,92,.08)'}}>
           <div style={{padding:'14px 20px',background:'linear-gradient(90deg,rgba(224,216,208,.6),rgba(198,221,237,.6))',borderBottom:'1px solid rgba(154,179,202,.15)',display:'flex',alignItems:'center',gap:10}}>
             <div style={{width:8,height:8,borderRadius:'50%',background:'#6a8a78',boxShadow:'0 0 8px #6a8a78'}}/>
-            <span style={{fontSize:13,fontWeight:700,color:'#2c4a5c',letterSpacing:'.05em'}}>{"Ship's Crew Chat"}</span>
+            <span style={{fontSize:13,fontWeight:700,color:'#2c4a5c',letterSpacing:'.05em'}}>{t("Ship's Crew Chat")}</span>
           </div>
           <div style={{height:380,overflowY:'auto',padding:'20px 20px 8px',display:'flex',flexDirection:'column',gap:14}}>
             {msgs.map(msg=>(
@@ -1525,7 +1527,7 @@ function CrewChatSection({ myName, myColor }:{myName:string;myColor:string}) {
                 <div style={{width:34,height:34,borderRadius:'50%',background:`linear-gradient(135deg,${msg.color},rgba(198,221,237,.5))`,flexShrink:0,display:'flex',alignItems:'center',justifyContent:'center',fontSize:14}}><img src={AnchorImage} alt="Anchor Image" style={{ width: '30px', height: '18px' }} /></div>
                 <div style={{maxWidth:'72%'}}>
                   <div style={{fontSize:11,color:msg.color,fontWeight:700,marginBottom:4,textAlign:msg.isMe?'right':'left'}}>{msg.sailor}</div>
-                  <div style={{background:msg.isMe?`${msg.color}18`:'rgba(255,255,255,.7)',border:msg.isMe?`1px solid ${msg.color}30`:'1px solid rgba(154,179,202,.2)',borderRadius:msg.isMe?'18px 18px 4px 18px':'18px 18px 18px 4px',padding:'10px 14px',fontSize:14,color:'#2c4a5c',lineHeight:1.55}}><Emo>{msg.text}</Emo></div>
+                  <div style={{background:msg.isMe?`${msg.color}18`:'rgba(255,255,255,.7)',border:msg.isMe?`1px solid ${msg.color}30`:'1px solid rgba(154,179,202,.2)',borderRadius:msg.isMe?'18px 18px 4px 18px':'18px 18px 18px 4px',padding:'10px 14px',fontSize:14,color:'#2c4a5c',lineHeight:1.55}}><Emo>{t(msg.text)}</Emo></div>
                   <div style={{fontSize:10,color:'#9aaab0',marginTop:4,textAlign:msg.isMe?'right':'left'}}>{msg.time}</div>
                 </div>
               </div>
@@ -1629,7 +1631,7 @@ function LighthouseSection() {
                 {name:'Alliance for Eating Disorders', sub:'Eating Disorders',   phone:'1-866-662-1235',       text:null,       icon: <img src={Phone} alt="Phone" style={{ width: '40px', height: '20px', verticalAlign: 'middle'}} />, color:'#7a9ab0', desc:"Eating disorder helpline for support and referrals. Mon–Fri 9am–7pm ET."},
                 {name:'Crisis Text Line',     sub:'Any Crisis',         phone:null,                   text:'HOME to 741741',       icon: <img src={ChatBubble} alt="Chat Bubble" style={{ width:  '40px', height: '20px', verticalAlign: 'middle'}} />, color:'#6a8a9a', desc:"Free, 24/7, confidential text support for any type of crisis. Staffed by trained counselors."},
                 {name:'Teen Line',            sub:'Teens for Teens',    phone:'1-800-852-8336',       text:'TEEN to 839863',       icon: <img src={Floaty} alt="Floaty" style={{ width:  '40px', height: '20px', verticalAlign: 'middle'}} />,  color:'#8a7a9a', desc:"Staffed by trained teen volunteers. Open evenings 6–10 PM PT. You will speak with someone your age."},
-                {name:'NAMI HelpLine',        sub:'Mental Health',      phone:'1-800-950-6264',       text:'NAMI to 741741',       icon: <img src={SeaShell} alt="Seashell" style={{ width:'40px', height: '20px', verticalAlign: 'middle'}} />,  color:'#8a8a7a', desc:"Mon–Fri 10am–10pm ET. Free information, referrals, and support for mental health conditions."},
+                {name:'NAMI HelpLine',        sub:'Mental Health',      phone:'1-800-950-6264',       text:'HelpLine to 62640',       icon: <img src={SeaShell} alt="Seashell" style={{ width:'40px', height: '20px', verticalAlign: 'middle'}} />,  color:'#8a8a7a', desc:"Mon–Fri 10am–10pm ET. Free information, referrals, and support for mental health conditions."},
                 {name:'Childhelp Hotline',    sub:'Youth Crisis',       phone:'1-800-422-4453',       text:null,                   icon: <img src={Starfish} alt="Starfish" style={{ width:'40px', height: '20px', verticalAlign: 'middle'}} />,  color:'#9a8070', desc:"24/7 crisis intervention for children and teens. Also helps connect with local resources."},
                 {name:'988 Suicide & Crisis', sub:'Mental Health Crisis',phone:'988',                  text:'988',                 icon: <img src={Coral} alt="Coral" style={{ width:'40px', height: '20px', verticalAlign: 'middle'}} />,  color:'#6a8a78', desc:"The Suicide and Crisis Lifeline is available 24/7 for anyone in emotional distress or suicidal crisis."},
               ].map((h,i)=>(
@@ -1641,7 +1643,7 @@ function LighthouseSection() {
                   <p style={{fontSize:13,color:'#6a8a98',lineHeight:1.55,marginBottom:14}}>{t(h.desc)}</p>
                   <div style={{display:'flex',gap:8,flexWrap:'wrap'}}>
                     {h.phone&&<a href={`tel:${h.phone.replace(/\D/g,'')}`} style={{display:'inline-flex',alignItems:'center',gap:6,background:`${h.color}18`,color:'#2c4a5c',padding:'8px 16px',borderRadius:50,fontSize:13,fontWeight:700,textDecoration:'none',border:`1px solid ${h.color}35`}}><img src={OldPhone} alt="Phone Icon" style={{ width: '36px', height: '20px', verticalAlign: 'middle', flexShrink: 0, }} /> {h.phone}</a>}
-                    {h.text&&<div style={{display:'inline-flex',alignItems:'center',gap:6,background:'rgba(248,243,238,.8)',color:'#2c4a5c',padding:'8px 16px',borderRadius:50,fontSize:13,fontWeight:600,border:'1px solid rgba(154,179,202,.2)'}}><img src={Text} alt="Text" style={{ width: '36px', height: '20px', verticalAlign: 'middle', flexShrink: 0, }} /> {t("Text:")} {h.text}</div>}
+                    {h.text&&<div style={{display:'inline-flex',alignItems:'center',gap:6,background:'rgba(248,243,238,.8)',color:'#2c4a5c',padding:'8px 16px',borderRadius:50,fontSize:13,fontWeight:600,border:'1px solid rgba(154,179,202,.2)'}}><img src={Text} alt="Text" style={{ width: '36px', height: '20px', verticalAlign: 'middle', flexShrink: 0, }} /> {t("Text:")} {t(h.text)}</div>}
                   </div>
                 </div>
               ))}
@@ -1666,12 +1668,12 @@ function LighthouseSection() {
                     <div style={{display:'flex',alignItems:'flex-start',gap:14,marginBottom:12}}>
                       <div style={{width:42,height:42,borderRadius:12,background:`${info.color}18`,display:'flex',alignItems:'center',justifyContent:'center',fontSize:22,flexShrink:0}}>{info.icon}</div>
                       <div style={{flex:1}}>
-                        <div style={{fontWeight:800,fontSize:15,color:'#2c4a5c',marginBottom:4}}>{info.title}</div>
+                        <div style={{fontWeight:800,fontSize:15,color:'#2c4a5c',marginBottom:4}}>{t(info.title)}</div>
                         <div style={{fontSize:11,color:info.color,fontWeight:700,letterSpacing:'.08em',textTransform:'uppercase'}}>{t("Source:")} {info.source}</div>
                       </div>
                       <div style={{color:'#9AB3CA',fontSize:18,transition:'transform .3s',transform:expanded===info.id?'rotate(90deg)':'none',flexShrink:0}}>›</div>
                     </div>
-                    <p style={{fontSize:14,color:'#5a7a82',lineHeight:1.65,margin:0}}>{info.body}</p>
+                    <p style={{fontSize:14,color:'#5a7a82',lineHeight:1.65,margin:0}}>{t(info.body)}</p>
                   </div>
                   {expanded===info.id&&(
                     <div style={{padding:'0 24px 22px',borderTop:'1px solid rgba(154,179,202,.15)',paddingTop:18}}>
@@ -1679,7 +1681,7 @@ function LighthouseSection() {
                         {info.points.map((p,i)=>(
                           <li key={i} style={{display:'flex',gap:10,alignItems:'flex-start'}}>
                             <div style={{width:6,height:6,borderRadius:'50%',background:info.color,marginTop:7,flexShrink:0}}/>
-                            <span style={{fontSize:14,color:'#3a5a72',lineHeight:1.5}}>{p}</span>
+                            <span style={{fontSize:14,color:'#3a5a72',lineHeight:1.5}}>{t(p)}</span>
                           </li>
                         ))}
                       </ul>
