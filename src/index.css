@@ -373,7 +373,7 @@ body {
 .arrive-piece { position:absolute; top:0; border-radius:2px; animation: arrive-fall linear infinite; }
 
 /* ── Phones: keep the whole menu reachable by swiping it sideways ── */
-@media (max-width: 760px) {
+@media (max-width: 900px) {
   nav { padding: 10px 12px !important; gap: 10px; }
   .nav-left { flex-shrink: 0; }
   .nav-dest-label { display: none; }
@@ -386,7 +386,7 @@ body {
   .sailor-grid { grid-template-columns: minmax(0, 1fr) !important; }
   .avatar-grid { grid-template-columns: minmax(0, 1fr) !important; justify-items: center; }
   .avatar-grid > * { min-width: 0; max-width: 100%; }
-  .hero-ship, .deco-side { display: none !important; }
+  .deco-side { display: none !important; }
 }
 
 @media (max-width: 760px) {
@@ -395,3 +395,13 @@ body {
   .emerg-banner { flex-direction: column; align-items: flex-start !important; gap: 12px !important; padding: 20px !important; }
   .emerg-banner > div { flex: none !important; width: 100%; }
 }
+
+/* Hero boat: sits to the side on wide screens, hidden when it would cover the text */
+.hero-ship { left: 13% !important; transform: none !important; bottom: 20% !important; }
+@media (max-width: 1100px), (max-height: 760px) { .hero-ship { display: none !important; } }
+/* Easier to tap */
+.nav-link { padding: 8px 4px; }
+.nav-left { margin-right: 10px; }
+footer a { display: inline-block; padding: 6px 2px; }
+
+@media (max-height: 800px) { .scroll-hint { display: none !important; } }

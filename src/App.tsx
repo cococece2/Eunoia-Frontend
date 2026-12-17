@@ -1147,7 +1147,7 @@ function HeroSection({ onEnter, destination }:{onEnter:()=>void; destination:str
         </button>
       </div>
       <Waves h={130} c1="#C6DDED" c2="#9AB3CA" c3="#7a9ab0"/>
-      <div style={{position:'absolute',bottom:148,left:'50%',transform:'translateX(-50%)',color:'rgba(255,255,255,.55)',fontSize:11,letterSpacing:'.18em',textTransform:'uppercase',textAlign:'center',animation:'bob 2.5s ease-in-out infinite'}}>{t("↓ scroll to sail on")}</div>
+      <div className="scroll-hint" style={{position:'absolute',bottom:148,left:'50%',transform:'translateX(-50%)',color:'rgba(255,255,255,.55)',fontSize:11,letterSpacing:'.18em',textTransform:'uppercase',textAlign:'center',animation:'bob 2.5s ease-in-out infinite'}}>{t("↓ scroll to sail on")}</div>
     </section>
   )
 }
