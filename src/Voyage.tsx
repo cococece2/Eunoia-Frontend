@@ -287,7 +287,7 @@ export function VoyageMap({ dest, sailedNm, all }: { dest: VoyageDest | null; sa
       <g transform={`scale(${MAP_W / (360 * UNITS)})`}>
         <path d={landAll} fill={LAND} fillRule="evenodd" stroke={LAND_EDGE} strokeWidth="1" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
       </g>
-      {OCEANS.map((o, i) => <text key={i} x={mx(o.lon)} y={my(o.lat)} fill="rgba(44,74,92,.45)" fontSize="11" fontFamily="Nunito,sans-serif" fontStyle="italic" textAnchor="middle">{o.text}</text>)}
+      {OCEANS.map((o, i) => <text key={i} x={mx(o.lon)} y={my(o.lat)} fill="rgba(44,74,92,.45)" fontSize="11" fontFamily="Quicksand,sans-serif" fontStyle="italic" textAnchor="middle">{o.text}</text>)}
 
       {all.map(d => d.id === dest?.id ? null : (
         <g key={d.id}><circle cx={mx(d.lon)} cy={my(d.lat)} r="4" fill={d.accent} stroke="#fff" strokeWidth="1.5" opacity=".9"><title>{t(d.label)}</title></circle></g>
@@ -298,11 +298,11 @@ export function VoyageMap({ dest, sailedNm, all }: { dest: VoyageDest | null; sa
           <polyline points={pts(info.pts)} fill="none" stroke="#9a7060" strokeWidth="2" strokeDasharray="1 5" strokeLinecap="round" strokeLinejoin="round" />
           <polyline points={pts(sailedPoints(info, sailed))} fill="none" stroke="#c49a42" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
           <circle cx={mx(start[0])} cy={my(start[1])} r="5" fill="#fff" stroke="#c49a42" strokeWidth="2.5" />
-          <text x={mx(start[0])} y={my(start[1]) - 9} textAnchor="middle" fontSize="10" fontWeight="700" fontFamily="Nunito,sans-serif" fill="#2c4a5c">{t('Harbor of Beginnings')}</text>
+          <text x={mx(start[0])} y={my(start[1]) - 9} textAnchor="middle" fontSize="10" fontWeight="700" fontFamily="Quicksand,sans-serif" fill="#2c4a5c">{t('Harbor of Beginnings')}</text>
           <g>
             <circle cx={mx(dest.lon)} cy={my(dest.lat)} r="16" fill={dest.accent} opacity=".16" />
             <circle cx={mx(dest.lon)} cy={my(dest.lat)} r="7" fill={dest.accent} stroke="#fff" strokeWidth="2" />
-            <text x={mx(dest.lon)} y={my(dest.lat) + 22} textAnchor="middle" fontSize="12" fontWeight="800" fontFamily="Nunito,sans-serif" fill="#2c4a5c" stroke="rgba(255,255,255,.8)" strokeWidth="3" paintOrder="stroke">{t(dest.label)}</text>
+            <text x={mx(dest.lon)} y={my(dest.lat) + 22} textAnchor="middle" fontSize="12" fontWeight="800" fontFamily="Quicksand,sans-serif" fill="#2c4a5c" stroke="rgba(255,255,255,.8)" strokeWidth="3" paintOrder="stroke">{t(dest.label)}</text>
           </g>
           <g transform={`translate(${mx(boat[0])} ${my(boat[1])}) rotate(${heading}) scale(.2) translate(-40 -60)`}>
             <circle cx="40" cy="60" r="62" fill="rgba(255,255,255,.55)" />

@@ -177,7 +177,7 @@ export function NotificationsButton({ uid, style }: { uid: string; style: CSSPro
         <div role="status" className="animate-fade-in-up" style={{ position: 'absolute', top: 'calc(100% + 10px)', right: 0, width: 240, background: 'white', color: '#2c4a5c', borderRadius: 14, padding: '12px 14px', fontSize: 13, lineHeight: 1.5, boxShadow: '0 12px 30px rgba(44,74,92,.2)', border: '1px solid rgba(154,179,202,.3)', textTransform: 'none', letterSpacing: 0 }}>
           <button onClick={() => setNudgeDismissed(true)} aria-label={t('Close')} style={{ position: 'absolute', top: 4, right: 8, background: 'none', border: 'none', color: '#8aa4b0', cursor: 'pointer', fontSize: 14 }}>✕</button>
           <div style={{ fontWeight: 700, marginBottom: 4, paddingRight: 14 }}>{t('🔔 You have new notifications')}</div>
-          <button onClick={openPanel} style={{ background: 'none', border: 'none', padding: 0, color: '#5a7a92', fontWeight: 700, cursor: 'pointer', fontSize: 12.5, fontFamily: 'Nunito,sans-serif' }}>{t('See them →')}</button>
+          <button onClick={openPanel} style={{ background: 'none', border: 'none', padding: 0, color: '#5a7a92', fontWeight: 700, cursor: 'pointer', fontSize: 12.5, fontFamily: 'Quicksand,sans-serif' }}>{t('See them →')}</button>
         </div>
       )}
       {open && createPortal(<NotificationsPanel items={items} newIds={newIds} onClose={() => { setOpen(false); setNewIds(new Set()) }} />, document.body)}

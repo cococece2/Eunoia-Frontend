@@ -22,8 +22,8 @@ type Session = { user: { id: string; email?: string } } | null
 
 const BG = 'linear-gradient(180deg,#dfeaeb 0%,#C6DDED 55%,#9AB3CA 100%)'
 const card: CSSProperties = { background: 'linear-gradient(180deg,#f8f3ee 0%,#eef3f2 100%)', borderRadius: 20, border: '1.5px solid rgba(154,179,202,.28)', boxShadow: '0 14px 40px rgba(44,74,92,.12)' }
-const input: CSSProperties = { width: '100%', background: 'rgba(255,255,255,.85)', border: '1.5px solid rgba(154,179,202,.3)', borderRadius: 12, padding: '11px 14px', fontSize: 14, color: '#2c4a5c', outline: 'none', fontFamily: 'Nunito,sans-serif' }
-const btn = (bg: string, color = 'white'): CSSProperties => ({ background: bg, color, border: 'none', borderRadius: 50, padding: '9px 18px', fontSize: 13, fontWeight: 700, cursor: 'pointer', fontFamily: 'Nunito,sans-serif' })
+const input: CSSProperties = { width: '100%', background: 'rgba(255,255,255,.85)', border: '1.5px solid rgba(154,179,202,.3)', borderRadius: 12, padding: '11px 14px', fontSize: 14, color: '#2c4a5c', outline: 'none', fontFamily: 'Quicksand,sans-serif' }
+const btn = (bg: string, color = 'white'): CSSProperties => ({ background: bg, color, border: 'none', borderRadius: 50, padding: '9px 18px', fontSize: 13, fontWeight: 700, cursor: 'pointer', fontFamily: 'Quicksand,sans-serif' })
 const GOOD = 'linear-gradient(135deg,#7aa58e,#5d8a72)'
 const BAD = 'linear-gradient(135deg,#c08080,#a06060)'
 const SOFT = 'rgba(154,179,202,.2)'
@@ -39,9 +39,9 @@ const when = (iso: string | null) => (iso ? new Date(iso).toLocaleString(undefin
 
 function Shell({ children, onSignOut, email }: { children: React.ReactNode; onSignOut?: () => void; email?: string }) {
   return (
-    <div style={{ minHeight: '100vh', background: BG, fontFamily: 'Nunito,sans-serif', color: '#2c4a5c' }}>
+    <div style={{ minHeight: '100vh', background: BG, fontFamily: 'Quicksand,sans-serif', color: '#2c4a5c' }}>
       <header style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap', padding: '16px clamp(16px,4vw,32px)', borderBottom: '1px solid rgba(154,179,202,.3)', background: 'rgba(223,234,235,.8)', backdropFilter: 'blur(10px)' }}>
-        <div className="font-display" style={{ fontSize: 18, fontWeight: 600 }}><Icon name="anchor" em={1.2} /> Eunora <span style={{ fontFamily: 'Nunito,sans-serif', fontSize: 12, fontWeight: 800, letterSpacing: '.12em', textTransform: 'uppercase', color: '#6a8a98', marginLeft: 6 }}>Admin</span></div>
+        <div className="font-display" style={{ fontSize: 18, fontWeight: 600 }}><Icon name="anchor" em={1.2} /> Eunora <span style={{ fontFamily: 'Quicksand,sans-serif', fontSize: 12, fontWeight: 800, letterSpacing: '.12em', textTransform: 'uppercase', color: '#6a8a98', marginLeft: 6 }}>Admin</span></div>
         <div style={{ marginLeft: 'auto', display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
           {email && <span style={{ fontSize: 12.5, color: '#6a8a98' }}>{email}</span>}
           <a href="#" style={{ ...btn(SOFT, '#3a5a72'), textDecoration: 'none' }}>← Back to site</a>
@@ -106,7 +106,7 @@ function LetterCard({ letter, onReview }: { letter: AdminLetter; onReview: (id: 
         {letter.reviewed_at && <span style={{ fontSize: 12, color: '#8a9aaa' }}>· reviewed {when(letter.reviewed_at)}</span>}
         <span style={{ marginLeft: 'auto', fontSize: 12, color: '#8a9aaa' }}>{letter.body.length} chars</span>
       </div>
-      <p style={{ margin: 0, fontFamily: 'Georgia,serif', fontSize: 14.5, lineHeight: 1.75, color: '#3a2a1a', whiteSpace: 'pre-line', background: 'rgba(255,255,255,.6)', borderRadius: 12, padding: '12px 14px' }}>{letter.body}</p>
+      <p style={{ margin: 0, fontFamily: "'Playfair Display',Georgia,serif", fontSize: 14.5, lineHeight: 1.75, color: '#3a2a1a', whiteSpace: 'pre-line', background: 'rgba(255,255,255,.6)', borderRadius: 12, padding: '12px 14px' }}>{letter.body}</p>
       {letter.review_note && <div style={{ marginTop: 10, fontSize: 13, color: '#4a5a6a' }}><b>Note sent to writer:</b> {letter.review_note}</div>}
 
       {noteOpen && (

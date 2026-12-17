@@ -58,7 +58,7 @@ const pillBtn = (on: boolean): React.CSSProperties => ({
   color: on ? '#4a6a58' : 'white',
   border: on ? '1px solid rgba(106,138,120,.3)' : '1px solid transparent',
   borderRadius: 50, padding: '7px 16px', fontSize: 12, fontWeight: 700, cursor: 'pointer',
-  fontFamily: 'Nunito,sans-serif', whiteSpace: 'nowrap', transition: 'all .2s',
+  fontFamily: 'Quicksand,sans-serif', whiteSpace: 'nowrap', transition: 'all .2s',
 })
 
 const CREW_EMOJIS = ['⚓', '🌊', '🐚', '🐬', '🐢', '🌅', '🔭', '⭐', '🐙', '🪸', '📚', '🌱', '🐾', '☕', '💙', '⛵']  // each one is shown as a picture (see icons.tsx)
@@ -103,7 +103,7 @@ function NewCrewModal({ onClose, onDone }: { onClose: () => void; onDone: () => 
     onDone()
   }
 
-  const field: React.CSSProperties = { width: '100%', boxSizing: 'border-box', border: '1.5px solid rgba(154,179,202,.5)', borderRadius: 14, padding: '10px 14px', fontSize: 14, fontFamily: 'Nunito,sans-serif', background: 'rgba(255,255,255,.9)', color: '#2c4a5c', outline: 'none' }
+  const field: React.CSSProperties = { width: '100%', boxSizing: 'border-box', border: '1.5px solid rgba(154,179,202,.5)', borderRadius: 14, padding: '10px 14px', fontSize: 14, fontFamily: 'Quicksand,sans-serif', background: 'rgba(255,255,255,.9)', color: '#2c4a5c', outline: 'none' }
   const lbl: React.CSSProperties = { display: 'block', fontSize: 12, fontWeight: 800, color: '#5a7a82', letterSpacing: '.06em', textTransform: 'uppercase', marginBottom: 6 }
   return (
     <div className="scroll-modal-wrap" onMouseDown={e => { if (e.target === e.currentTarget) onClose() }}>
@@ -365,7 +365,7 @@ export default function CrewRooms({ user, onLogin, decor, waves }: Props) {
         ) : (
           <div style={{ background: 'rgba(255,255,255,.65)', border: '1.5px solid rgba(154,179,202,.22)', borderRadius: 24, overflow: 'hidden', backdropFilter: 'blur(12px)', boxShadow: '0 8px 40px rgba(44,74,92,.08)' }}>
             <div style={{ padding: '14px 20px', background: 'linear-gradient(90deg,rgba(224,216,208,.6),rgba(198,221,237,.6))', borderBottom: '1px solid rgba(154,179,202,.15)', display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
-              <button onClick={() => setActive(null)} style={{ background: 'none', border: 'none', color: '#5a7a92', fontWeight: 700, fontSize: 13, cursor: 'pointer', fontFamily: 'Nunito,sans-serif', padding: 0 }}>{t("← All crews")}</button>
+              <button onClick={() => setActive(null)} style={{ background: 'none', border: 'none', color: '#5a7a92', fontWeight: 700, fontSize: 13, cursor: 'pointer', fontFamily: 'Quicksand,sans-serif', padding: 0 }}>{t("← All crews")}</button>
               <span style={{ fontSize: 20 }}><Emo em={1.15}>{active.emoji}</Emo></span>
               <div style={{ flex: 1, minWidth: 140 }}>
                 <div style={{ fontSize: 14, fontWeight: 800, color: '#2c4a5c' }}>{t(active.name)}</div>
@@ -389,7 +389,7 @@ export default function CrewRooms({ user, onLogin, decor, waves }: Props) {
                     <div style={{ maxWidth: '72%' }}>
                       <div style={{ fontSize: 11, color, fontWeight: 700, marginBottom: 4, textAlign: isMe ? 'right' : 'left' }}>
                         {!isMe && me && inRoom
-                          ? <button onClick={() => tag(msg.sailor)} title={t("Tag this sailor")} style={{ background: 'none', border: 'none', padding: 0, color, fontWeight: 700, fontSize: 11, cursor: 'pointer', fontFamily: 'Nunito,sans-serif' }}>{msg.sailor}</button>
+                          ? <button onClick={() => tag(msg.sailor)} title={t("Tag this sailor")} style={{ background: 'none', border: 'none', padding: 0, color, fontWeight: 700, fontSize: 11, cursor: 'pointer', fontFamily: 'Quicksand,sans-serif' }}>{msg.sailor}</button>
                           : msg.sailor}
                       </div>
                       {msg.replyTo && (() => {
@@ -403,10 +403,10 @@ export default function CrewRooms({ user, onLogin, decor, waves }: Props) {
                       <div style={{ background: isMe ? `${color}18` : 'rgba(255,255,255,.7)', border: isMe ? `1px solid ${color}30` : '1px solid rgba(154,179,202,.2)', borderRadius: isMe ? '18px 18px 4px 18px' : '18px 18px 18px 4px', padding: '10px 14px', fontSize: 14, color: '#2c4a5c', lineHeight: 1.55, wordBreak: 'break-word' }}>{withTags(msg.text)}</div>
                       <div style={{ fontSize: 10, color: '#9aaab0', marginTop: 4, textAlign: isMe ? 'right' : 'left', display: 'flex', gap: 10, justifyContent: isMe ? 'flex-end' : 'flex-start' }}>
                         <span>{msg.time}</span>
-                        {!isMe && me && inRoom && <button onClick={() => startReply(msg)} style={{ background: 'none', border: 'none', padding: 0, fontSize: 10, color: '#7a9ab0', cursor: 'pointer', textDecoration: 'underline', fontFamily: 'Nunito,sans-serif' }}>{t("Reply")}</button>}
+                        {!isMe && me && inRoom && <button onClick={() => startReply(msg)} style={{ background: 'none', border: 'none', padding: 0, fontSize: 10, color: '#7a9ab0', cursor: 'pointer', textDecoration: 'underline', fontFamily: 'Quicksand,sans-serif' }}>{t("Reply")}</button>}
                         {!isMe && me && (reported.has(msg.id)
                           ? <span>{t("Reported. Thank you.")}</span>
-                          : <button onClick={() => report(msg)} style={{ background: 'none', border: 'none', padding: 0, fontSize: 10, color: '#9aaab0', cursor: 'pointer', textDecoration: 'underline', fontFamily: 'Nunito,sans-serif' }}>{t("Report")}</button>)}
+                          : <button onClick={() => report(msg)} style={{ background: 'none', border: 'none', padding: 0, fontSize: 10, color: '#9aaab0', cursor: 'pointer', textDecoration: 'underline', fontFamily: 'Quicksand,sans-serif' }}>{t("Report")}</button>)}
                       </div>
                     </div>
                   </div>
@@ -436,10 +436,10 @@ export default function CrewRooms({ user, onLogin, decor, waves }: Props) {
               ) : (
                 <>
                   <input ref={inputRef} value={input} onChange={e => setInput(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') send() }} placeholder={t("Send a message to your crew…")} maxLength={280}
-                    style={{ flex: 1, background: 'rgba(255,255,255,.75)', border: '1.5px solid rgba(154,179,202,.22)', borderRadius: 50, padding: '10px 20px', fontSize: 14, color: '#2c4a5c', outline: 'none', fontFamily: 'Nunito,sans-serif', transition: 'border-color .2s' }}
+                    style={{ flex: 1, background: 'rgba(255,255,255,.75)', border: '1.5px solid rgba(154,179,202,.22)', borderRadius: 50, padding: '10px 20px', fontSize: 14, color: '#2c4a5c', outline: 'none', fontFamily: 'Quicksand,sans-serif', transition: 'border-color .2s' }}
                     onFocus={e => { e.target.style.borderColor = 'rgba(154,179,202,.55)' }} onBlur={e => { e.target.style.borderColor = 'rgba(154,179,202,.22)' }} />
                   <button onClick={send} disabled={!input.trim()}
-                    style={{ background: input.trim() ? 'linear-gradient(135deg,#9AB3CA,#7a9ab0)' : 'rgba(154,179,202,.18)', color: input.trim() ? 'white' : '#9aaab0', border: 'none', borderRadius: 50, padding: '10px 22px', fontSize: 14, fontWeight: 700, cursor: input.trim() ? 'pointer' : 'default', fontFamily: 'Nunito,sans-serif', transition: 'all .2s' }}><Emo>{t("Send ⛵")}</Emo></button>
+                    style={{ background: input.trim() ? 'linear-gradient(135deg,#9AB3CA,#7a9ab0)' : 'rgba(154,179,202,.18)', color: input.trim() ? 'white' : '#9aaab0', border: 'none', borderRadius: 50, padding: '10px 22px', fontSize: 14, fontWeight: 700, cursor: input.trim() ? 'pointer' : 'default', fontFamily: 'Quicksand,sans-serif', transition: 'all .2s' }}><Emo>{t("Send ⛵")}</Emo></button>
                 </>
               )}
             </div>

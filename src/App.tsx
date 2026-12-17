@@ -457,7 +457,7 @@ function ScrollModal({ letter, onClose }: { letter:typeof LETTERS[0]; onClose:()
             </div>
           </div>
           <svg viewBox="0 0 480 12" style={{width:'100%',marginBottom:18,opacity:.4}}><path d="M0,6 C60,0 120,12 180,6 C240,0 300,12 360,6 C420,0 480,12 480,6" stroke="#9a8060" strokeWidth="1.5" fill="none"/></svg>
-          {phase==='open' && <div className="scroll-text-reveal" style={{color:'#3a2a1a',lineHeight:1.95,fontSize:14.5,whiteSpace:'pre-line',maxHeight:'52vh',overflowY:'auto',fontFamily:'Georgia,serif'}}>{t(letter.text)}</div>}
+          {phase==='open' && <div className="scroll-text-reveal" style={{color:'#3a2a1a',lineHeight:1.95,fontSize:14.5,whiteSpace:'pre-line',maxHeight:'52vh',overflowY:'auto',fontFamily:"'Playfair Display',Georgia,serif"}}>{t(letter.text)}</div>}
           {phase!=='open' && <div style={{height:200}}/>}
           {phase==='open' && <div style={{marginTop:22,paddingTop:16,borderTop:'1px dashed rgba(154,128,80,.3)',fontSize:13,color:'#9a8060',fontStyle:'italic',textAlign:'center'}}>{t("You are never sailing alone.")} <img src={AnchorImage} alt="Anchor Icon" style={{ width: '16px', height: '16px', verticalAlign: 'middle' }} /></div>}
         </div>
@@ -863,7 +863,7 @@ function CabinInteriorSVG({ placed }: { placed:string[] }) {
         <rect x="9" y="44" width="10" height="5" rx="2" fill="#8a6020"/>
       </g>}
       {/* empty hint */}
-      {placed.length===0&&<text x="230" y="105" textAnchor="middle" fill="rgba(140,100,50,.32)" fontSize="14" fontFamily="Nunito,sans-serif">Decorate your cabin — unlock items below!</text>}
+      {placed.length===0&&<text x="230" y="105" textAnchor="middle" fill="rgba(140,100,50,.32)" fontSize="14" fontFamily="Quicksand,sans-serif">Decorate your cabin — unlock items below!</text>}
       <rect x="0" y="190" width="460" height="10" fill="rgba(0,0,0,.07)"/>
     </svg>
   )
@@ -945,7 +945,7 @@ function SailorSection({ totalXP, look, onSaveLook, locked, onLocked }:{ totalXP
 
         {/* Save bar */}
         <div style={{display:'flex',alignItems:'center',justifyContent:'center',gap:14,flexWrap:'wrap',marginBottom:22}}>
-          <button onClick={saveLook} disabled={saveState==='saving'||(!locked&&!dirty)} style={{background:(!locked&&!dirty)?'rgba(154,179,202,.3)':'linear-gradient(135deg,#9AB3CA,#7a9ab0)',color:(!locked&&!dirty)?'#5a7a92':'white',border:'none',borderRadius:50,padding:'11px 28px',fontSize:14,fontWeight:800,cursor:(!locked&&!dirty)?'default':'pointer',fontFamily:'Nunito,sans-serif'}}>
+          <button onClick={saveLook} disabled={saveState==='saving'||(!locked&&!dirty)} style={{background:(!locked&&!dirty)?'rgba(154,179,202,.3)':'linear-gradient(135deg,#9AB3CA,#7a9ab0)',color:(!locked&&!dirty)?'#5a7a92':'white',border:'none',borderRadius:50,padding:'11px 28px',fontSize:14,fontWeight:800,cursor:(!locked&&!dirty)?'default':'pointer',fontFamily:'Quicksand,sans-serif'}}>
             {saveState==='saving' ? '…' : (!locked&&!dirty&&savedJson) ? '✓ '+t('Saved') : t('Save my sailor and cabin')}
           </button>
           <span role="status" style={{fontSize:13,color:saveState==='error'?'#8a5a5a':'#6a8a98'}}>
@@ -970,7 +970,7 @@ function SailorSection({ totalXP, look, onSaveLook, locked, onLocked }:{ totalXP
                 {/* Category tabs */}
                 <div style={{display:'flex',flexWrap:'wrap',gap:6,marginBottom:14}}>
                   {(Object.keys(AVATAR_OPTIONS) as Array<keyof typeof AVATAR_OPTIONS>).map(cat=>(
-                    <button key={cat} onClick={()=>setActiveCategory(cat)} style={{padding:'6px 14px',borderRadius:50,fontSize:12,fontWeight:700,border:`1.5px solid ${activeCategory===cat?'#9AB3CA':'rgba(154,179,202,.25)'}`,background:activeCategory===cat?'rgba(154,179,202,.18)':'transparent',color:activeCategory===cat?'#3a5a72':'#6a8a98',cursor:'pointer',transition:'all .2s',fontFamily:'Nunito,sans-serif'}}>
+                    <button key={cat} onClick={()=>setActiveCategory(cat)} style={{padding:'6px 14px',borderRadius:50,fontSize:12,fontWeight:700,border:`1.5px solid ${activeCategory===cat?'#9AB3CA':'rgba(154,179,202,.25)'}`,background:activeCategory===cat?'rgba(154,179,202,.18)':'transparent',color:activeCategory===cat?'#3a5a72':'#6a8a98',cursor:'pointer',transition:'all .2s',fontFamily:'Quicksand,sans-serif'}}>
                       {t(catLabel[cat])}
                     </button>
                   ))}
@@ -983,7 +983,7 @@ function SailorSection({ totalXP, look, onSaveLook, locked, onLocked }:{ totalXP
                     const selected = avatar[stateKey] === item.id
                     return (
                       <button key={item.id} onClick={()=>{ if(unlocked) setAvatar(a=>({...a,[stateKey]:item.id})); else tryUnlock(item.id,item.cost,item.baseUnlocked) }}
-                        style={{display:'flex',alignItems:'center',gap:10,padding:'10px 12px',borderRadius:12,border:`1.5px solid ${selected?'#9AB3CA':unlocked?'rgba(154,179,202,.2)':'rgba(154,179,202,.12)'}`,background:selected?'rgba(154,179,202,.18)':unlocked?'rgba(255,255,255,.7)':'rgba(240,235,230,.5)',cursor:unlocked?'pointer':'not-allowed',opacity:unlocked?1:.7,transition:'all .2s',fontFamily:'Nunito,sans-serif',textAlign:'left'}}>
+                        style={{display:'flex',alignItems:'center',gap:10,padding:'10px 12px',borderRadius:12,border:`1.5px solid ${selected?'#9AB3CA':unlocked?'rgba(154,179,202,.2)':'rgba(154,179,202,.12)'}`,background:selected?'rgba(154,179,202,.18)':unlocked?'rgba(255,255,255,.7)':'rgba(240,235,230,.5)',cursor:unlocked?'pointer':'not-allowed',opacity:unlocked?1:.7,transition:'all .2s',fontFamily:'Quicksand,sans-serif',textAlign:'left'}}>
                         {item.color ? <div style={{width:18,height:18,borderRadius:'50%',background:item.color,border:'1.5px solid rgba(0,0,0,.08)',flexShrink:0}}/> : <span style={{fontSize:14,flexShrink:0,display:'flex',alignItems:'center',justifyContent:'center',width:isValidElement(item.emoji)?30:20}}>{withSize(item.emoji||'✦',30)}</span>}
                         <div style={{flex:1,minWidth:0}}>
                           <div style={{fontSize:12,fontWeight:700,color:selected?'#2c4a5c':'#4a6a82',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}><Emo>{t(item.label)}</Emo></div>
@@ -1073,7 +1073,7 @@ function SailorSection({ totalXP, look, onSaveLook, locked, onLocked }:{ totalXP
                 <button key={item.id} onClick={()=>{
                   if(!unlocked){ tryUnlock(item.id,item.cost,item.baseUnlocked); return }
                   setPlacedItems(p=>isPlaced?p.filter(x=>x!==item.id):[...p,item.id])
-                }} style={{display:'flex',alignItems:'center',gap:10,padding:'10px 14px',borderRadius:12,border:`1.5px solid ${isPlaced?'#9AB3CA':unlocked?'rgba(154,179,202,.2)':'rgba(154,179,202,.12)'}`,background:isPlaced?'rgba(154,179,202,.15)':unlocked?'rgba(255,255,255,.8)':'rgba(240,235,230,.6)',cursor:unlocked?'pointer':'not-allowed',opacity:unlocked?1:.65,transition:'all .2s',fontFamily:'Nunito,sans-serif',textAlign:'left'}}>
+                }} style={{display:'flex',alignItems:'center',gap:10,padding:'10px 14px',borderRadius:12,border:`1.5px solid ${isPlaced?'#9AB3CA':unlocked?'rgba(154,179,202,.2)':'rgba(154,179,202,.12)'}`,background:isPlaced?'rgba(154,179,202,.15)':unlocked?'rgba(255,255,255,.8)':'rgba(240,235,230,.6)',cursor:unlocked?'pointer':'not-allowed',opacity:unlocked?1:.65,transition:'all .2s',fontFamily:'Quicksand,sans-serif',textAlign:'left'}}>
                   <span style={{fontSize:18}}>{item.emoji}</span>
                   <div style={{flex:1}}>
                     <div style={{fontSize:13,fontWeight:700,color:isPlaced?'#2c4a5c':'#4a6a82'}}>{t(item.label)}</div>
@@ -1121,7 +1121,7 @@ function HeroSection({ onEnter, destination }:{onEnter:()=>void; destination:str
         <p style={{fontSize:18,color:'rgba(255,255,255,.85)',lineHeight:1.75,marginBottom:40,maxWidth:480,margin:'0 auto 40px'}}>
           {t("A safe haven for teens navigating anorexia and recovery. Choose your favorite destination, read warm letters from survivors, join your crew, find your lighthouse, and sail towards what makes you feel whole.")}
         </p>
-        <button onClick={()=>{setEntered(true);setTimeout(onEnter,500)}} style={{background:entered?'rgba(255,255,255,.18)':'rgba(255,255,255,.26)',color:'white',border:'1px solid rgba(255,255,255,.5)',borderRadius:50,padding:'16px 40px',fontSize:16,fontWeight:700,cursor:'pointer',letterSpacing:'.05em',transition:'all .3s',fontFamily:'Nunito,sans-serif',backdropFilter:'blur(8px)', display:'inline-flex', alignItems: 'center', justifyContent:'center', gap:8}}>
+        <button onClick={()=>{setEntered(true);setTimeout(onEnter,500)}} style={{background:entered?'rgba(255,255,255,.18)':'rgba(255,255,255,.26)',color:'white',border:'1px solid rgba(255,255,255,.5)',borderRadius:50,padding:'16px 40px',fontSize:16,fontWeight:700,cursor:'pointer',letterSpacing:'.05em',transition:'all .3s',fontFamily:'Quicksand,sans-serif',backdropFilter:'blur(8px)', display:'inline-flex', alignItems: 'center', justifyContent:'center', gap:8}}>
           {entered?t("Setting sail…"):<><img src={Anchor} alt="Anchor" style={{ width: '1.8em', height: '1.1em', verticalAlign: 'middle', flexShrink: 0 }} /> {t("Begin the Journey")}</>}
         </button>
       </div>
@@ -1207,7 +1207,7 @@ function VisitorNote({ text, onLogin }:{text:string;onLogin:()=>void}) {
   return (
     <div role="note" style={{maxWidth:560,margin:'0 auto 32px',display:'flex',alignItems:'center',justifyContent:'center',gap:12,flexWrap:'wrap',background:'rgba(196,154,66,.12)',border:'1px solid rgba(196,154,66,.3)',borderRadius:18,padding:'12px 18px'}}>
       <span style={{fontSize:14,color:'#5a4020',lineHeight:1.5,textAlign:'left',flex:'1 1 240px'}}><Icon name="lock"/> {text}</span>
-      <button onClick={onLogin} style={{background:'linear-gradient(135deg,#9AB3CA,#7a9ab0)',color:'white',border:'none',borderRadius:50,padding:'9px 20px',fontSize:13,fontWeight:800,cursor:'pointer',fontFamily:'Nunito,sans-serif'}}>{t("Log in or sign up")}</button>
+      <button onClick={onLogin} style={{background:'linear-gradient(135deg,#9AB3CA,#7a9ab0)',color:'white',border:'none',borderRadius:50,padding:'9px 20px',fontSize:13,fontWeight:800,cursor:'pointer',fontFamily:'Quicksand,sans-serif'}}>{t("Log in or sign up")}</button>
     </div>
   )
 }
@@ -1543,8 +1543,8 @@ function CrewChatSection({ myName, myColor }:{myName:string;myColor:string}) {
             <div ref={bottomRef}/>
           </div>
           <div style={{padding:'14px 16px',borderTop:'1px solid rgba(154,179,202,.12)',display:'flex',gap:10,background:'rgba(248,243,238,.4)'}}>
-            <input value={input} onChange={e=>setInput(e.target.value)} onKeyDown={e=>{if(e.key==='Enter')send()}} placeholder="Send a message to your crew…" maxLength={280} style={{flex:1,background:'rgba(255,255,255,.75)',border:'1.5px solid rgba(154,179,202,.22)',borderRadius:50,padding:'10px 20px',fontSize:14,color:'#2c4a5c',outline:'none',fontFamily:'Nunito,sans-serif',transition:'border-color .2s'}} onFocus={e=>{e.target.style.borderColor='rgba(154,179,202,.55)'}} onBlur={e=>{e.target.style.borderColor='rgba(154,179,202,.22)'}}/>
-            <button onClick={send} disabled={!input.trim()} style={{background:input.trim()?'linear-gradient(135deg,#9AB3CA,#7a9ab0)':'rgba(154,179,202,.18)',color:input.trim()?'white':'#9aaab0',border:'none',borderRadius:50,padding:'10px 22px',fontSize:14,fontWeight:700,cursor:input.trim()?'pointer':'default',fontFamily:'Nunito,sans-serif',transition:'all .2s'}}>Send <img src={Boat} alt="Boat Icon" style={{ width: '16px', height: '16px', verticalAlign: 'middle', marginLeft: '6px' }} /></button>
+            <input value={input} onChange={e=>setInput(e.target.value)} onKeyDown={e=>{if(e.key==='Enter')send()}} placeholder="Send a message to your crew…" maxLength={280} style={{flex:1,background:'rgba(255,255,255,.75)',border:'1.5px solid rgba(154,179,202,.22)',borderRadius:50,padding:'10px 20px',fontSize:14,color:'#2c4a5c',outline:'none',fontFamily:'Quicksand,sans-serif',transition:'border-color .2s'}} onFocus={e=>{e.target.style.borderColor='rgba(154,179,202,.55)'}} onBlur={e=>{e.target.style.borderColor='rgba(154,179,202,.22)'}}/>
+            <button onClick={send} disabled={!input.trim()} style={{background:input.trim()?'linear-gradient(135deg,#9AB3CA,#7a9ab0)':'rgba(154,179,202,.18)',color:input.trim()?'white':'#9aaab0',border:'none',borderRadius:50,padding:'10px 22px',fontSize:14,fontWeight:700,cursor:input.trim()?'pointer':'default',fontFamily:'Quicksand,sans-serif',transition:'all .2s'}}>Send <img src={Boat} alt="Boat Icon" style={{ width: '16px', height: '16px', verticalAlign: 'middle', marginLeft: '6px' }} /></button>
           </div>
         </div>
         <p style={{textAlign:'center',fontSize:12,color:'#8a9aaa',marginTop:14,lineHeight:1.6}}><Emo>Safe, anonymous peer support — not a substitute for professional help. Be kind ♡</Emo></p>
@@ -1600,7 +1600,7 @@ function LighthouseSection() {
         {/* Tab nav */}
         <div style={{display:'flex',gap:8,marginBottom:32,flexWrap:'wrap'}}>
           {tabs.map(tb=>(
-            <button key={tb.id} onClick={()=>setTab(tb.id)} style={{display:'flex',alignItems:'center',gap:8,padding:'10px 22px',borderRadius:50,fontWeight:700,fontSize:14,border:`1.5px solid ${tab===tb.id?'#9AB3CA':'rgba(154,179,202,.25)'}`,background:tab===tb.id?'rgba(154,179,202,.22)':'rgba(255,255,255,.6)',color:tab===tb.id?'#2c4a5c':'#6a8a98',cursor:'pointer',transition:'all .2s',fontFamily:'Nunito,sans-serif',backdropFilter:'blur(8px)'}}>
+            <button key={tb.id} onClick={()=>setTab(tb.id)} style={{display:'flex',alignItems:'center',gap:8,padding:'10px 22px',borderRadius:50,fontWeight:700,fontSize:14,border:`1.5px solid ${tab===tb.id?'#9AB3CA':'rgba(154,179,202,.25)'}`,background:tab===tb.id?'rgba(154,179,202,.22)':'rgba(255,255,255,.6)',color:tab===tb.id?'#2c4a5c':'#6a8a98',cursor:'pointer',transition:'all .2s',fontFamily:'Quicksand,sans-serif',backdropFilter:'blur(8px)'}}>
               <span style={{fontSize:16}}>{tb.icon}</span>{tb.label}
               {tb.id==='helplines'&&<span style={{background:'#c84040',color:'white',borderRadius:50,padding:'1px 7px',fontSize:10,fontWeight:800}}>{t("URGENT")}</span>}
             </button>
@@ -1715,7 +1715,7 @@ function LighthouseSection() {
                       </div>
                       <div style={{display:'flex',gap:8,flexWrap:'wrap'}}>
                         {QUIZ_LABELS.map((label,li)=>(
-                          <button key={li} onClick={()=>setAnswers(a=>({...a,[qi]:li}))} style={{flex:'1 1 80px',padding:'8px 10px',borderRadius:12,fontSize:12,fontWeight:600,border:`1.5px solid ${answers[qi]===li?'#9AB3CA':'rgba(154,179,202,.22)'}`,background:answers[qi]===li?'rgba(154,179,202,.22)':'rgba(255,255,255,.7)',color:answers[qi]===li?'#2c4a5c':'#6a8a98',cursor:'pointer',transition:'all .2s',fontFamily:'Nunito,sans-serif'}}>
+                          <button key={li} onClick={()=>setAnswers(a=>({...a,[qi]:li}))} style={{flex:'1 1 80px',padding:'8px 10px',borderRadius:12,fontSize:12,fontWeight:600,border:`1.5px solid ${answers[qi]===li?'#9AB3CA':'rgba(154,179,202,.22)'}`,background:answers[qi]===li?'rgba(154,179,202,.22)':'rgba(255,255,255,.7)',color:answers[qi]===li?'#2c4a5c':'#6a8a98',cursor:'pointer',transition:'all .2s',fontFamily:'Quicksand,sans-serif'}}>
                             {t(label)}
                           </button>
                         ))}
@@ -1733,7 +1733,7 @@ function LighthouseSection() {
                     <div style={{height:'100%',borderRadius:6,background:'linear-gradient(90deg,#9AB3CA,#7a9ab0)',width:`${(Object.keys(answers).length/QUIZ_QUESTIONS.length)*100}%`,transition:'width .4s ease'}}/>
                   </div>
                 </div>
-                <button onClick={()=>{ if(allAnswered) setQuizDone(true) }} disabled={!allAnswered} style={{width:'100%',padding:'14px',borderRadius:50,fontWeight:800,fontSize:15,border:'none',background:allAnswered?'linear-gradient(135deg,#9AB3CA,#7a9ab0)':'rgba(154,179,202,.2)',color:allAnswered?'white':'#9aaab0',cursor:allAnswered?'pointer':'default',fontFamily:'Nunito,sans-serif',transition:'all .3s',letterSpacing:'.04em'}}>
+                <button onClick={()=>{ if(allAnswered) setQuizDone(true) }} disabled={!allAnswered} style={{width:'100%',padding:'14px',borderRadius:50,fontWeight:800,fontSize:15,border:'none',background:allAnswered?'linear-gradient(135deg,#9AB3CA,#7a9ab0)':'rgba(154,179,202,.2)',color:allAnswered?'white':'#9aaab0',cursor:allAnswered?'pointer':'default',fontFamily:'Quicksand,sans-serif',transition:'all .3s',letterSpacing:'.04em'}}>
                   {t("See my results")}
                 </button>
               </>
@@ -1753,8 +1753,8 @@ function LighthouseSection() {
                         <strong>{t("Reminder:")}</strong> {t("This check-in cannot diagnose any eating disorder or mental health condition. It is simply a way to notice patterns. Whatever your result, please speak with a healthcare professional if you have any concerns about your health.")}
                       </div>
                       <div style={{display:'flex',gap:12,flexWrap:'wrap'}}>
-                        <button onClick={()=>{ setAnswers({}); setQuizDone(false) }} style={{flex:1,padding:'12px',borderRadius:50,fontWeight:700,fontSize:14,border:'1.5px solid rgba(154,179,202,.3)',background:'rgba(255,255,255,.7)',color:'#4a6a82',cursor:'pointer',fontFamily:'Nunito,sans-serif'}}>{t("Retake quiz")}</button>
-                        <button onClick={()=>setTab('helplines')} style={{flex:2,padding:'12px',borderRadius:50,fontWeight:700,fontSize:14,border:'none',background:'linear-gradient(135deg,#9AB3CA,#7a9ab0)',color:'white',cursor:'pointer',fontFamily:'Nunito,sans-serif'}}>{t("See helplines & resources")}</button>
+                        <button onClick={()=>{ setAnswers({}); setQuizDone(false) }} style={{flex:1,padding:'12px',borderRadius:50,fontWeight:700,fontSize:14,border:'1.5px solid rgba(154,179,202,.3)',background:'rgba(255,255,255,.7)',color:'#4a6a82',cursor:'pointer',fontFamily:'Quicksand,sans-serif'}}>{t("Retake quiz")}</button>
+                        <button onClick={()=>setTab('helplines')} style={{flex:2,padding:'12px',borderRadius:50,fontWeight:700,fontSize:14,border:'none',background:'linear-gradient(135deg,#9AB3CA,#7a9ab0)',color:'white',cursor:'pointer',fontFamily:'Quicksand,sans-serif'}}>{t("See helplines & resources")}</button>
                       </div>
                     </div>
                   )
@@ -1843,14 +1843,14 @@ function Footer() {
 function Nav({ active, destination, user, onLogin, onLogout }:{active:string;destination:string|null;user:{id:string;sailor:string}|null;onLogin:()=>void;onLogout:()=>void}) {
   const { t } = useI18n()
   const [scrolled, setScrolled] = useState(false)
-    const pill: React.CSSProperties = {background:scrolled?'rgba(154,179,202,.18)':'rgba(255,255,255,.2)',color:scrolled?'#3a5a72':'white',padding:'7px 18px',borderRadius:50,fontSize:12,fontWeight:700,border:scrolled?'1px solid rgba(154,179,202,.3)':'1px solid rgba(255,255,255,.38)',letterSpacing:'.06em',textTransform:'uppercase',backdropFilter:'blur(4px)',cursor:'pointer',fontFamily:'Nunito,sans-serif'}
+    const pill: React.CSSProperties = {background:scrolled?'rgba(154,179,202,.18)':'rgba(255,255,255,.2)',color:scrolled?'#3a5a72':'white',padding:'7px 18px',borderRadius:50,fontSize:12,fontWeight:700,border:scrolled?'1px solid rgba(154,179,202,.3)':'1px solid rgba(255,255,255,.38)',letterSpacing:'.06em',textTransform:'uppercase',backdropFilter:'blur(4px)',cursor:'pointer',fontFamily:'Quicksand,sans-serif'}
   const dest = DESTINATIONS.find(d=>d.id===destination)
   useEffect(()=>{ const h=()=>setScrolled(window.scrollY>60); window.addEventListener('scroll',h); return ()=>window.removeEventListener('scroll',h) },[])
   return (
     <nav style={{position:'fixed',top:0,left:0,right:0,zIndex:50,padding:'14px 28px',display:'flex',alignItems:'center',justifyContent:'space-between',background:scrolled?'rgba(223,234,235,.92)':'transparent',backdropFilter:scrolled?'blur(14px)':'none',borderBottom:scrolled?'1px solid rgba(154,179,202,.18)':'none',transition:'all .3s'}}>
       <div className="font-display" style={{color:scrolled?'#2c4a5c':'white',fontSize:17,fontWeight:600,display:'flex',alignItems:'center',gap:8}}>
         <span style={{color:scrolled?'#9AB3CA':'rgba(255,255,255,.8)'}}><Icon name="anchor" em={1.15}/></span> Eunora
-        {dest&&<span style={{display:'inline-flex',alignItems:'center',gap:6,fontSize:12,fontFamily:'Nunito,sans-serif',fontStyle:'normal',fontWeight:400,color:scrolled?'#7a9ab0':'rgba(255,255,255,.75)'}}><span>→</span><SmallFlag flag={dest.flag} size={28}/><span>{t(dest.label)}</span></span>}
+        {dest&&<span style={{display:'inline-flex',alignItems:'center',gap:6,fontSize:12,fontFamily:'Quicksand,sans-serif',fontStyle:'normal',fontWeight:400,color:scrolled?'#7a9ab0':'rgba(255,255,255,.75)'}}><span>→</span><SmallFlag flag={dest.flag} size={28}/><span>{t(dest.label)}</span></span>}
       </div>
       <div style={{display:'flex',gap:18,alignItems:'center'}}>
         {[['#destination','Map'],['#quests','Quests'],['#sailor','Sailor'],['#letters','Letters']].map(([href,label])=>(
@@ -1956,7 +1956,7 @@ function MainSite() {
   },[])
 
   return (
-    <div style={{fontFamily:'Nunito,sans-serif'}}>
+    <div style={{fontFamily:'Quicksand,sans-serif'}}>
             <Nav active={activeSection} destination={destination} user={auth.user} onLogin={()=>setShowAuth(true)} onLogout={auth.signOut}/>
       {arrived&&!arriveDismissed&&destInfo&&route&&(
         <Arrival place={t(destInfo.label)} tagline={destInfo.tagline} accent={destInfo.accent} nm={route.total} days={daysAtSteadyPace(route)}

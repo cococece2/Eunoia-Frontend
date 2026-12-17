@@ -43,13 +43,13 @@ export function ReflectionModal({ questText, prompt, onSubmit, onCancel }: { que
           {t(prompt)}
           <textarea autoFocus value={answer} onChange={e => { setAnswer(e.target.value); setError('') }} maxLength={600} rows={4}
             placeholder={t('Write a few words here…')}
-            style={{ width: '100%', boxSizing: 'border-box', marginTop: 10, border: '1.5px solid rgba(154,179,202,.5)', borderRadius: 14, padding: '12px 14px', fontSize: 15, fontFamily: 'Nunito,sans-serif', fontWeight: 400, background: 'rgba(255,255,255,.92)', color: '#2c4a5c', outline: 'none', resize: 'vertical' }} />
+            style={{ width: '100%', boxSizing: 'border-box', marginTop: 10, border: '1.5px solid rgba(154,179,202,.5)', borderRadius: 14, padding: '12px 14px', fontSize: 15, fontFamily: 'Quicksand,sans-serif', fontWeight: 400, background: 'rgba(255,255,255,.92)', color: '#2c4a5c', outline: 'none', resize: 'vertical' }} />
         </label>
         <div style={{ fontSize: 12.5, color: '#6a8a98', lineHeight: 1.55 }}><Icon name="lock" /> {t('Only you can see this. It is kept in your private journal.')}</div>
         {error && <div role="alert" style={{ fontSize: 13, color: '#8a5a5a', background: 'rgba(138,90,90,.08)', borderRadius: 12, padding: '9px 14px' }}>{error}</div>}
         <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-          <button type="submit" style={{ background: 'linear-gradient(135deg,#9AB3CA,#7a9ab0)', color: 'white', border: 'none', borderRadius: 50, padding: '12px 28px', fontSize: 14, fontWeight: 800, cursor: 'pointer', fontFamily: 'Nunito,sans-serif' }}>{t('Finish task')}</button>
-          <button type="button" onClick={onCancel} style={{ background: 'rgba(255,255,255,.8)', color: '#3a5a72', border: '1.5px solid rgba(154,179,202,.5)', borderRadius: 50, padding: '12px 22px', fontSize: 14, fontWeight: 700, cursor: 'pointer', fontFamily: 'Nunito,sans-serif' }}>{t('Not now')}</button>
+          <button type="submit" style={{ background: 'linear-gradient(135deg,#9AB3CA,#7a9ab0)', color: 'white', border: 'none', borderRadius: 50, padding: '12px 28px', fontSize: 14, fontWeight: 800, cursor: 'pointer', fontFamily: 'Quicksand,sans-serif' }}>{t('Finish task')}</button>
+          <button type="button" onClick={onCancel} style={{ background: 'rgba(255,255,255,.8)', color: '#3a5a72', border: '1.5px solid rgba(154,179,202,.5)', borderRadius: 50, padding: '12px 22px', fontSize: 14, fontWeight: 700, cursor: 'pointer', fontFamily: 'Quicksand,sans-serif' }}>{t('Not now')}</button>
         </div>
       </form>
     </div>,
@@ -85,7 +85,7 @@ export function ReflectionList() {
           <li key={r.id} style={{ listStyle: 'none', background: 'rgba(255,255,255,.7)', border: '1.5px solid rgba(154,179,202,.28)', borderRadius: 16, padding: '14px 16px' }}>
             <div style={{ fontSize: 12, color: '#8a9aaa', marginBottom: 6, display: 'flex', gap: 8 }}>
               <span>{when(r.created_at)}</span>
-              <button onClick={() => remove(r.id)} style={{ marginLeft: 'auto', background: 'none', border: 'none', color: '#a08080', fontSize: 12, cursor: 'pointer', textDecoration: 'underline', fontFamily: 'Nunito,sans-serif' }}>{t('Delete')}</button>
+              <button onClick={() => remove(r.id)} style={{ marginLeft: 'auto', background: 'none', border: 'none', color: '#a08080', fontSize: 12, cursor: 'pointer', textDecoration: 'underline', fontFamily: 'Quicksand,sans-serif' }}>{t('Delete')}</button>
             </div>
             <div style={{ fontSize: 12.5, color: '#5a7a92', fontWeight: 700, lineHeight: 1.45, marginBottom: 6 }}>{r.quest_text}</div>
             <div style={{ fontSize: 14.5, color: '#2c3a46', lineHeight: 1.6, whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>{r.answer}</div>
@@ -124,7 +124,7 @@ export function JournalButton({ style }: { style?: CSSProperties }) {
   if (!supabase) return null
   return (
     <>
-      <button onClick={() => setOpen(true)} style={{ background: 'rgba(255,255,255,.85)', color: '#3a5a72', border: '1.5px solid rgba(154,179,202,.5)', borderRadius: 50, padding: '9px 20px', fontSize: 13, fontWeight: 800, cursor: 'pointer', fontFamily: 'Nunito,sans-serif', ...style }}><Icon name="journal" em={1.3} /> {t('My journal')}</button>
+      <button onClick={() => setOpen(true)} style={{ background: 'rgba(255,255,255,.85)', color: '#3a5a72', border: '1.5px solid rgba(154,179,202,.5)', borderRadius: 50, padding: '9px 20px', fontSize: 13, fontWeight: 800, cursor: 'pointer', fontFamily: 'Quicksand,sans-serif', ...style }}><Icon name="journal" em={1.3} /> {t('My journal')}</button>
       {open && <JournalModal onClose={() => setOpen(false)} />}
     </>
   )

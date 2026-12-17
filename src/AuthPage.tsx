@@ -18,7 +18,7 @@ type Props = {
 const input: React.CSSProperties = {
   width: '100%', background: 'rgba(255,255,255,.8)', border: '1.5px solid rgba(154,179,202,.28)',
   borderRadius: 14, padding: '12px 16px', fontSize: 14, color: '#2c4a5c', outline: 'none',
-  fontFamily: 'Nunito,sans-serif', transition: 'border-color .2s',
+  fontFamily: 'Quicksand,sans-serif', transition: 'border-color .2s',
 }
 const label: React.CSSProperties = { fontSize: 12, fontWeight: 700, color: '#5a7a82', letterSpacing: '.06em', textTransform: 'uppercase', marginBottom: 6, display: 'block' }
 
@@ -78,7 +78,7 @@ export default function AuthPage({ enabled, onClose, signIn, signUp, reason }: P
         <div style={{ display: 'flex', background: 'rgba(154,179,202,.16)', borderRadius: 50, padding: 4, marginBottom: 20 }}>
           {(['login', 'join'] as const).map(m => (
             <button key={m} type="button" onClick={() => { setMode(m); setError(''); setNotice('') }}
-              style={{ flex: 1, border: 'none', borderRadius: 50, padding: '9px 0', fontSize: 13, fontWeight: 700, cursor: 'pointer', fontFamily: 'Nunito,sans-serif', transition: 'all .2s',
+              style={{ flex: 1, border: 'none', borderRadius: 50, padding: '9px 0', fontSize: 13, fontWeight: 700, cursor: 'pointer', fontFamily: 'Quicksand,sans-serif', transition: 'all .2s',
                 background: mode === m ? 'white' : 'transparent', color: mode === m ? '#2c4a5c' : '#6a8a98', boxShadow: mode === m ? '0 2px 8px rgba(44,74,92,.1)' : 'none' }}>
               {m === 'login' ? t("Log in") : t("Sign up")}
             </button>
@@ -116,7 +116,7 @@ export default function AuthPage({ enabled, onClose, signIn, signUp, reason }: P
           {notice && <div style={{ fontSize: 13, color: '#4a6a58', background: 'rgba(106,138,120,.12)', borderRadius: 12, padding: '9px 14px', lineHeight: 1.5 }}>{notice}</div>}
 
           <button type="submit" disabled={busy || !enabled}
-            style={{ marginTop: 4, background: busy || !enabled ? 'rgba(154,179,202,.3)' : 'linear-gradient(135deg,#9AB3CA,#7a9ab0)', color: 'white', border: 'none', borderRadius: 50, padding: '14px 0', fontSize: 15, fontWeight: 700, letterSpacing: '.04em', cursor: busy || !enabled ? 'default' : 'pointer', fontFamily: 'Nunito,sans-serif', transition: 'all .2s' }}>
+            style={{ marginTop: 4, background: busy || !enabled ? 'rgba(154,179,202,.3)' : 'linear-gradient(135deg,#9AB3CA,#7a9ab0)', color: 'white', border: 'none', borderRadius: 50, padding: '14px 0', fontSize: 15, fontWeight: 700, letterSpacing: '.04em', cursor: busy || !enabled ? 'default' : 'pointer', fontFamily: 'Quicksand,sans-serif', transition: 'all .2s' }}>
             {busy ? t("Setting sail…") : mode === 'login' ? t("Log in") : t("Join the crew")}
           </button>
         </form>

@@ -71,11 +71,11 @@ function LetterItem({ letter, isNew }: { letter: MyLetter; isNew: boolean }) {
         {isNew && <span style={{ background: '#c0504d', color: 'white', borderRadius: 50, padding: '2px 8px', fontSize: 10.5, fontWeight: 800, letterSpacing: '.06em', textTransform: 'uppercase' }}>{t("New")}</span>}
         <span style={{ marginLeft: 'auto', fontSize: 11.5, color: '#8a9aaa' }}>{fmtDate(letter.created_at)}</span>
       </div>
-      <p style={{ margin: 0, fontFamily: 'Georgia,serif', fontSize: 13.5, lineHeight: 1.65, color: '#3a2a1a', whiteSpace: 'pre-line' }}>
+      <p style={{ margin: 0, fontFamily: "'Playfair Display',Georgia,serif", fontSize: 13.5, lineHeight: 1.65, color: '#3a2a1a', whiteSpace: 'pre-line' }}>
         {expanded || !long ? letter.body : letter.body.slice(0, 180).trim() + '…'}
       </p>
       {long && (
-        <button onClick={() => setExpanded(e => !e)} style={{ background: 'none', border: 'none', padding: 0, marginTop: 6, color: '#5a7a92', fontSize: 12, fontWeight: 700, cursor: 'pointer', fontFamily: 'Nunito,sans-serif' }}>
+        <button onClick={() => setExpanded(e => !e)} style={{ background: 'none', border: 'none', padding: 0, marginTop: 6, color: '#5a7a92', fontSize: 12, fontWeight: 700, cursor: 'pointer', fontFamily: 'Quicksand,sans-serif' }}>
           {expanded ? t("Show less") : t("Read all")}
         </button>
       )}
@@ -162,7 +162,7 @@ export function MyLettersButton({ uid, style }: { uid: string; style: CSSPropert
         <div role="status" className="animate-fade-in-up" style={{ position: 'absolute', top: 'calc(100% + 10px)', right: 0, width: 250, background: 'white', color: '#2c4a5c', borderRadius: 14, padding: '12px 14px', fontSize: 13, lineHeight: 1.5, boxShadow: '0 12px 30px rgba(44,74,92,.2)', border: '1px solid rgba(154,179,202,.3)', textTransform: 'none', letterSpacing: 0 }}>
           <button onClick={() => setNudgeDismissed(true)} aria-label={t("Close")} style={{ position: 'absolute', top: 4, right: 8, background: 'none', border: 'none', color: '#8aa4b0', cursor: 'pointer', fontSize: 14 }}>✕</button>
           <div style={{ fontWeight: 700, marginBottom: 4, paddingRight: 14 }}><Emo>{approved > 0 ? t("🍾 Your letter is floating out to sea!") : t("✉️ A letter of yours has been read")}</Emo></div>
-          <button onClick={openPanel} style={{ background: 'none', border: 'none', padding: 0, color: '#5a7a92', fontWeight: 700, cursor: 'pointer', fontSize: 12.5, fontFamily: 'Nunito,sans-serif' }}>{t("See my letters →")}</button>
+          <button onClick={openPanel} style={{ background: 'none', border: 'none', padding: 0, color: '#5a7a92', fontWeight: 700, cursor: 'pointer', fontSize: 12.5, fontFamily: 'Quicksand,sans-serif' }}>{t("See my letters →")}</button>
         </div>
       )}
       {open && createPortal(<MyLettersPanel letters={letters} newIds={newIds} onClose={() => { setOpen(false); setNewIds(new Set()) }} />, document.body)}

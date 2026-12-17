@@ -17,7 +17,7 @@ export default function Arrival({ place, tagline, accent, nm, days, onNew, onEnd
     id: i, left: Math.random() * 100, w: 7 + Math.random() * 8, color: COLORS[i % COLORS.length],
     delay: -Math.random() * 6, dur: 4 + Math.random() * 4, rot: Math.random() * 360,
   })), [])
-  const btn = { borderRadius: 50, padding: '13px 26px', fontSize: 14, fontWeight: 700, cursor: 'pointer', fontFamily: 'Nunito,sans-serif' } as const
+  const btn = { borderRadius: 50, padding: '13px 26px', fontSize: 14, fontWeight: 700, cursor: 'pointer', fontFamily: 'Quicksand,sans-serif' } as const
   return (
     <div role="dialog" aria-modal="true" aria-label={t('You made it!')}
       style={{ position: 'fixed', inset: 0, zIndex: 300, background: 'rgba(44,74,92,.62)', backdropFilter: 'blur(5px)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20, overflow: 'hidden' }}>

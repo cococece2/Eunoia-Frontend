@@ -15,9 +15,9 @@ const dayKey = (d: Date) => d.toLocaleDateString('en-CA')
 const shift = (key: string, by: number) => { const d = new Date(key + 'T12:00:00'); d.setDate(d.getDate() + by); return dayKey(d) }
 
 const card = { background: 'rgba(255,255,255,.72)', borderRadius: 20, padding: '24px', border: '1.5px solid rgba(154,179,202,.28)', backdropFilter: 'blur(8px)', textAlign: 'left' as const }
-const inputStyle = { border: '1.5px solid rgba(154,179,202,.5)', borderRadius: 12, padding: '10px 12px', fontSize: 14.5, fontFamily: 'Nunito,sans-serif', background: 'rgba(255,255,255,.92)', color: '#2c4a5c', outline: 'none', boxSizing: 'border-box' as const }
-const primary = { background: 'linear-gradient(135deg,#9AB3CA,#7a9ab0)', color: 'white', border: 'none', borderRadius: 50, padding: '10px 24px', fontSize: 14, fontWeight: 800, cursor: 'pointer', fontFamily: 'Nunito,sans-serif' }
-const linkBtn = { background: 'none', border: 'none', color: '#a08080', fontSize: 12, cursor: 'pointer', textDecoration: 'underline', fontFamily: 'Nunito,sans-serif' }
+const inputStyle = { border: '1.5px solid rgba(154,179,202,.5)', borderRadius: 12, padding: '10px 12px', fontSize: 14.5, fontFamily: 'Quicksand,sans-serif', background: 'rgba(255,255,255,.92)', color: '#2c4a5c', outline: 'none', boxSizing: 'border-box' as const }
+const primary = { background: 'linear-gradient(135deg,#9AB3CA,#7a9ab0)', color: 'white', border: 'none', borderRadius: 50, padding: '10px 24px', fontSize: 14, fontWeight: 800, cursor: 'pointer', fontFamily: 'Quicksand,sans-serif' }
+const linkBtn = { background: 'none', border: 'none', color: '#a08080', fontSize: 12, cursor: 'pointer', textDecoration: 'underline', fontFamily: 'Quicksand,sans-serif' }
 
 function Planner() {
   const { t, lang } = useI18n()
@@ -165,7 +165,7 @@ export default function Notebook({ locked, onLocked, waves, decor }: { locked: b
         <>
           <div role="tablist" style={{ display: 'flex', gap: 6, flexWrap: 'wrap', justifyContent: 'center', marginBottom: 18 }}>
             {tabs.map(([id, icon, label]) => (
-              <button key={id} role="tab" aria-selected={tab === id} onClick={() => setTab(id)} style={{ background: tab === id ? 'linear-gradient(135deg,#9AB3CA,#7a9ab0)' : 'rgba(255,255,255,.85)', color: tab === id ? 'white' : '#3a5a72', border: '1.5px solid rgba(154,179,202,.5)', borderRadius: 50, padding: '9px 18px', fontSize: 13.5, fontWeight: 800, cursor: 'pointer', fontFamily: 'Nunito,sans-serif' }}><Icon name={icon} em={1.3} /> {label}</button>
+              <button key={id} role="tab" aria-selected={tab === id} onClick={() => setTab(id)} style={{ background: tab === id ? 'linear-gradient(135deg,#9AB3CA,#7a9ab0)' : 'rgba(255,255,255,.85)', color: tab === id ? 'white' : '#3a5a72', border: '1.5px solid rgba(154,179,202,.5)', borderRadius: 50, padding: '9px 18px', fontSize: 13.5, fontWeight: 800, cursor: 'pointer', fontFamily: 'Quicksand,sans-serif' }}><Icon name={icon} em={1.3} /> {label}</button>
             ))}
           </div>
           {tab === 'plan' && <Planner />}

@@ -21,7 +21,7 @@ const THOUGHTS = [
 
 const linkBtn: React.CSSProperties = {
   display: 'inline-block', textDecoration: 'none', borderRadius: 50, padding: '11px 24px', fontSize: 14, fontWeight: 700,
-  fontFamily: 'Nunito,sans-serif', background: 'rgba(255,255,255,.7)', color: '#3a5a72', border: '1.5px solid rgba(154,179,202,.45)',
+  fontFamily: 'Quicksand,sans-serif', background: 'rgba(255,255,255,.7)', color: '#3a5a72', border: '1.5px solid rgba(154,179,202,.45)',
 }
 
 /** A personal welcome for people who are logged in. Shows their rank, progress and today's quests. */

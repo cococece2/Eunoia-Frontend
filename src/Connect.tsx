@@ -31,7 +31,7 @@ export default function ConnectCard() {
               {it.href && <span style={{ marginLeft: 'auto', fontSize: 18 }} aria-hidden>→</span>}
             </>
           )
-          const style = { display: 'flex', alignItems: 'center', gap: 12, padding: '12px 18px', borderRadius: 16, textDecoration: 'none', fontFamily: 'Nunito,sans-serif', color: 'white', background: it.bg, boxShadow: '0 6px 16px rgba(44,74,92,.14)' } as const
+          const style = { display: 'flex', alignItems: 'center', gap: 12, padding: '12px 18px', borderRadius: 16, textDecoration: 'none', fontFamily: 'Quicksand,sans-serif', color: 'white', background: it.bg, boxShadow: '0 6px 16px rgba(44,74,92,.14)' } as const
           return it.href
             ? <a key={it.label} href={it.href} {...(it.ext ? { target: '_blank', rel: 'noopener noreferrer' } : {})} style={style}>{body}</a>
             : <div key={it.label} aria-disabled="true" style={{ ...style, background: 'rgba(154,179,202,.35)', color: '#5a7a92', boxShadow: 'none' }}>{body}</div>

@@ -95,10 +95,10 @@ function WriteLetterModal({ user, onClose }: { user: { id: string; sailor: strin
             <div style={{ textAlign: 'center', padding: '30px 6px' }}>
               <div style={{ marginBottom: 12 }}><Icon name="heartLetter" size={52} /></div>
               <div className="font-display" style={{ color: '#3a2a1a', fontWeight: 600, fontSize: 22, marginBottom: 10 }}>{t("Your bottle is sealed")}</div>
-              <p style={{ color: '#5a4020', lineHeight: 1.75, fontSize: 14.5, fontFamily: 'Georgia,serif', margin: '0 0 22px' }}>
+              <p style={{ color: '#5a4020', lineHeight: 1.75, fontSize: 14.5, fontFamily: "'Playfair Display',Georgia,serif", margin: '0 0 22px' }}>
                 {supabase ? t("A person reads every letter before it floats out to sea, so it may take a little while to appear. Thank you for sharing your story. It could be exactly what someone needs.") : t("Preview mode: letters are only saved once login is connected.")}
               </p>
-              <button onClick={onClose} style={{ background: 'linear-gradient(135deg,#9AB3CA,#7a9ab0)', color: 'white', border: 'none', borderRadius: 50, padding: '11px 30px', fontSize: 14, fontWeight: 700, cursor: 'pointer', fontFamily: 'Nunito,sans-serif' }}>{t("Close")}</button>
+              <button onClick={onClose} style={{ background: 'linear-gradient(135deg,#9AB3CA,#7a9ab0)', color: 'white', border: 'none', borderRadius: 50, padding: '11px 30px', fontSize: 14, fontWeight: 700, cursor: 'pointer', fontFamily: 'Quicksand,sans-serif' }}>{t("Close")}</button>
             </div>
           ) : (
             <>
@@ -112,7 +112,7 @@ function WriteLetterModal({ user, onClose }: { user: { id: string; sailor: strin
               </div>
 
               <textarea value={text} onChange={e => setText(e.target.value)} rows={9} maxLength={MAX} placeholder={t("Dear sailor…")}
-                style={{ width: '100%', resize: 'vertical', background: 'rgba(255,255,255,.45)', border: '1.5px solid rgba(154,128,80,.25)', borderRadius: 12, padding: '12px 14px', fontFamily: 'Georgia,serif', fontSize: 14.5, lineHeight: '26px', color: '#3a2a1a', outline: 'none' }} />
+                style={{ width: '100%', resize: 'vertical', background: 'rgba(255,255,255,.45)', border: '1.5px solid rgba(154,128,80,.25)', borderRadius: 12, padding: '12px 14px', fontFamily: "'Playfair Display',Georgia,serif", fontSize: 14.5, lineHeight: '26px', color: '#3a2a1a', outline: 'none' }} />
               <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 11.5, color: len < MIN ? '#9a8060' : '#6a8a78', margin: '6px 2px 12px' }}>
                 <span>{len < MIN ? t("{n} more characters to go", { n: MIN - len }) : t("Looks good")}</span>
                 <span>{len} / {MAX}</span>
@@ -130,7 +130,7 @@ function WriteLetterModal({ user, onClose }: { user: { id: string; sailor: strin
               {error && <div role="alert" style={{ fontSize: 13, color: '#8a5a5a', background: 'rgba(138,90,90,.08)', borderRadius: 10, padding: '8px 12px', marginBottom: 12 }}>{error}</div>}
 
               <button onClick={submit} disabled={!valid || busy}
-                style={{ width: '100%', background: valid && !busy ? 'linear-gradient(135deg,#9AB3CA,#7a9ab0)' : 'rgba(154,179,202,.3)', color: 'white', border: 'none', borderRadius: 50, padding: '13px 0', fontSize: 15, fontWeight: 700, cursor: valid && !busy ? 'pointer' : 'default', fontFamily: 'Nunito,sans-serif', letterSpacing: '.04em' }}>
+                style={{ width: '100%', background: valid && !busy ? 'linear-gradient(135deg,#9AB3CA,#7a9ab0)' : 'rgba(154,179,202,.3)', color: 'white', border: 'none', borderRadius: 50, padding: '13px 0', fontSize: 15, fontWeight: 700, cursor: valid && !busy ? 'pointer' : 'default', fontFamily: 'Quicksand,sans-serif', letterSpacing: '.04em' }}>
                 {busy ? t("Sealing…") : t("Seal the bottle")}
               </button>
             </>
@@ -149,7 +149,7 @@ export function WriteLetterButton({ user, onLogin }: { user: { id: string; sailo
   return (
     <>
       <button onClick={() => (user || !supabase ? setOpen(true) : onLogin())}
-        style={{ background: 'rgba(255,255,255,.55)', color: '#3a5a72', border: '1.5px solid rgba(154,179,202,.5)', borderRadius: 50, padding: '12px 28px', fontSize: 14, fontWeight: 700, cursor: 'pointer', fontFamily: 'Nunito,sans-serif', backdropFilter: 'blur(8px)', transition: 'all .2s' }}>
+        style={{ background: 'rgba(255,255,255,.55)', color: '#3a5a72', border: '1.5px solid rgba(154,179,202,.5)', borderRadius: 50, padding: '12px 28px', fontSize: 14, fontWeight: 700, cursor: 'pointer', fontFamily: 'Quicksand,sans-serif', backdropFilter: 'blur(8px)', transition: 'all .2s' }}>
         <Icon name="letter" size={26}/> {t("Write your own letter")}
       </button>
       {open && <WriteLetterModal user={user} onClose={() => setOpen(false)} />}
