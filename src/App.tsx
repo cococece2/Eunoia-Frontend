@@ -1288,13 +1288,13 @@ function QuestSection({ totalXP, onXP, savedCompleted, onCompletedChange, locked
           {locked&&<VisitorNote text={t('Create a free account to tick off tasks, earn XP and save your progress. You can look around as much as you like!')} onLogin={()=>onLocked?.()}/>}
           {!locked&&userId&&<div style={{marginBottom:18}}><JournalButton/></div>}
           <div style={{maxWidth:480,margin:'0 auto',background:'rgba(255,255,255,.7)',borderRadius:20,padding:'20px 28px',border:'1.5px solid rgba(154,179,202,.25)',backdropFilter:'blur(8px)'}}>
-            <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:12}}>
+            <div className="rank-head" style={{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:12}}>
               <div style={{display:'flex',alignItems:'center',gap:10}}>
                 <span style={{fontSize:22}}>{lv.icon}</span>
                 <div><div style={{fontWeight:800,fontSize:16,color:'#2c4a5c'}}>{t(lv.rank)}</div><div style={{fontSize:12,color:'#6a8a98'}}>{t("{xp} / {max} XP · {gold} Gold Anchors",{xp:totalXP,max:MAX_XP,gold:totalXP})} 
                 <span style={{marginLeft:4,verticalAlign:'middle',display:'inline-block',lineHeight:0}}><ArtIcon src={AnchorImage} alt="Anchor" canvas={[447,244]} bbox={[130,3,316,240]} size={16} /></span></div></div>
               </div>
-              <div style={{display:'flex',gap:8}}>{BADGES.map(b=><div key={b.id} title={t(b.label)} style={{fontSize:20,opacity:earnedBadges.find(e=>e.id===b.id)?1:.22,transition:'opacity .4s'}}>{b.icon}</div>)}</div>
+              <div className="rank-badges" style={{display:'flex',gap:8}}>{BADGES.map(b=><div key={b.id} title={t(b.label)} style={{fontSize:20,opacity:earnedBadges.find(e=>e.id===b.id)?1:.22,transition:'opacity .4s'}}>{b.icon}</div>)}</div>
             </div>
             <div style={{height:10,borderRadius:10,background:'rgba(154,179,202,.2)',overflow:'hidden'}}>
               <div style={{height:'100%',borderRadius:10,background:'linear-gradient(90deg,#9AB3CA,#7a9ab0)',width:`${pct}%`,transition:'width .6s cubic-bezier(.4,0,.2,1)'}}/>
@@ -1631,8 +1631,8 @@ function LighthouseSection() {
         {tab==='helplines'&&(
           <div>
             {/* Emergency banner */}
-            <div style={{background:'rgba(200,64,64,.08)',border:'2px solid rgba(200,64,64,.3)',borderRadius:20,padding:'20px 28px',marginBottom:24,display:'flex',alignItems:'center',gap:20,flexWrap:'wrap'}}>
-              <span style={{fontSize:36}}><TrimImg src={Siren} alt="Siren" h={16}/></span>
+            <div className="emerg-banner" style={{background:'rgba(200,64,64,.08)',border:'2px solid rgba(200,64,64,.3)',borderRadius:20,padding:'20px 28px',marginBottom:24,display:'flex',alignItems:'center',gap:20,flexWrap:'wrap'}}>
+              <span style={{fontSize:36}}><TrimImg src={Siren} alt="Siren" h={40}/></span>
               <div style={{flex:1}}>
                 <div style={{fontWeight:800,fontSize:17,color:'#c84040',marginBottom:6}}>{t("In a medical emergency, call 911 immediately")}</div>
                 <div style={{fontSize:14,color:'#7a5050',lineHeight:1.6}}>{t("If you or someone you know is in immediate physical danger, including medical complications from an eating disorder, do not wait. Call emergency services right away.")}</div>

@@ -163,6 +163,7 @@ export function VoyagePanel({ dest, sailedNm, loggedIn }: { dest: VoyageDest; sa
   const off = Math.abs(fx) > M || Math.abs(fy) > M
   const sc = off ? Math.min(M / Math.abs(fx || 1e-9), M / Math.abs(fy || 1e-9)) : 1
   const edge = { left: `${(0.5 + fx * sc) * 100}%`, top: `${(0.5 + fy * sc) * 100}%` }
+  const edgeShift = (0.5 + fx * sc) * 100 > 65 ? -62 : (0.5 + fx * sc) * 100 < 35 ? 62 : 0   // keeps the label inside the picture
   const arrowDeg = Math.atan2(fx, -fy) * 180 / Math.PI
 
   const harborU = toUnits(START)
@@ -196,7 +197,7 @@ export function VoyagePanel({ dest, sailedNm, loggedIn }: { dest: VoyageDest; sa
         {harborOn && (
           <div style={{ position: 'absolute', ...pct(harborU.x, harborU.y), transform: 'translate(-50%,-50%)', textAlign: 'center', pointerEvents: 'none' }}>
             <div style={{ width: 14, height: 14, borderRadius: '50%', background: '#fff', border: '3px solid #c49a42', margin: '0 auto', boxShadow: '0 2px 8px rgba(20,50,80,.35)' }} />
-            <div style={{ marginTop: 4, fontSize: 11, fontWeight: 800, color: '#fff', textShadow: '0 1px 4px rgba(20,50,80,.7)', whiteSpace: 'nowrap' }}>{t('Harbor of Beginnings')}</div>
+            <div style={{ marginTop: 28, fontSize: 11, fontWeight: 800, color: '#fff', textShadow: '0 1px 4px rgba(20,50,80,.7)', whiteSpace: 'nowrap' }}>{t('Harbor of Beginnings')}</div>
           </div>
         )}
 
@@ -206,7 +207,7 @@ export function VoyagePanel({ dest, sailedNm, loggedIn }: { dest: VoyageDest; sa
           <div style={{ position: 'absolute', ...edge, transform: 'translate(-50%,-50%)', pointerEvents: 'none', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2 }}>
             <div style={{ transform: `rotate(${arrowDeg}deg)`, color: '#fff', fontSize: 20, lineHeight: 1, textShadow: '0 1px 5px rgba(20,50,80,.7)' }}>▲</div>
             <Pin dest={dest} size={30} label={false} />
-            <span style={{ fontSize: 11, fontWeight: 800, color: '#fff', background: 'rgba(20,50,80,.55)', borderRadius: 50, padding: '2px 9px', whiteSpace: 'nowrap' }}>{t(dest.label)} · {t('{n} nm', { n: nf(remaining) })}</span>
+            <span style={{ fontSize: 11, fontWeight: 800, color: '#fff', background: 'rgba(20,50,80,.55)', borderRadius: 50, padding: '2px 9px', whiteSpace: 'nowrap', position: 'relative', left: edgeShift }}>{t(dest.label)} · {t('{n} nm', { n: nf(remaining) })}</span>
           </div>
         )}
 
@@ -298,7 +299,7 @@ export function VoyageMap({ dest, sailedNm, all }: { dest: VoyageDest | null; sa
           <polyline points={pts(info.pts)} fill="none" stroke="#9a7060" strokeWidth="2" strokeDasharray="1 5" strokeLinecap="round" strokeLinejoin="round" />
           <polyline points={pts(sailedPoints(info, sailed))} fill="none" stroke="#c49a42" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
           <circle cx={mx(start[0])} cy={my(start[1])} r="5" fill="#fff" stroke="#c49a42" strokeWidth="2.5" />
-          <text x={mx(start[0])} y={my(start[1]) - 9} textAnchor="middle" fontSize="10" fontWeight="700" fontFamily="Quicksand,sans-serif" fill="#2c4a5c">{t('Harbor of Beginnings')}</text>
+          <text x={mx(start[0])} y={my(start[1]) + 36} textAnchor="middle" fontSize="10" fontWeight="700" fontFamily="Quicksand,sans-serif" fill="#2c4a5c" stroke="rgba(255,255,255,.85)" strokeWidth="3" paintOrder="stroke">{t('Harbor of Beginnings')}</text>
           <g>
             <circle cx={mx(dest.lon)} cy={my(dest.lat)} r="16" fill={dest.accent} opacity=".16" />
             <circle cx={mx(dest.lon)} cy={my(dest.lat)} r="7" fill={dest.accent} stroke="#fff" strokeWidth="2" />

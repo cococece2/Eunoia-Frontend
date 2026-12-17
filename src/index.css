@@ -388,3 +388,10 @@ body {
   .avatar-grid > * { min-width: 0; max-width: 100%; }
   .hero-ship, .deco-side { display: none !important; }
 }
+
+@media (max-width: 760px) {
+  .rank-head { flex-direction: column; align-items: flex-start !important; gap: 12px; }
+  .rank-badges { width: 100%; justify-content: space-between; }
+  .emerg-banner { flex-direction: column; align-items: flex-start !important; gap: 12px !important; padding: 20px !important; }
+  .emerg-banner > div { flex: none !important; width: 100%; }
+}
