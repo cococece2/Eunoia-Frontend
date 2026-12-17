@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef, useCallback, isValidElement, cloneElement, type ReactNode, type ReactElement, type CSSProperties } from 'react'
 import EiffelTower from './imports/Tower.png';
 import Kyoto from './imports/CherryBlossom.png';
-import { Icon, Emo } from './icons'
+import { Icon, Emo, TrimImg } from './icons'
 import Santorini from './imports/Santorini.png'
 import Bali from './imports/Flower.png';
 import Canada from './imports/Canada.png';
@@ -111,6 +111,27 @@ function SmallFlag({ flag, size, fit = 'contain' }: { flag: ReactNode; size: num
 
 
 
+
+const DEST_BOX: Record<string,[number,number,number,number,number,number]> = {
+  paris:[377,206,139,17,238,189], kyoto:[380,208,111,38,270,170], santorini:[453,247,126,39,327,209],
+  bali:[425,232,131,25,293,206], canada:[431,235,153,16,277,219], maldives:[402,220,120,42,282,178],
+  machupicchu:[486,265,112,40,365,226], hawaii:[338,185,89,16,249,168], rome:[407,222,112,35,294,185],
+  antarctica:[425,232,138,33,287,206],
+}
+// Draws a destination picture cropped to its drawing (no empty padding) and scaled to fill the slot.
+function DestPic({ id, flag, maxW = 92, maxH = 76 }: { id: string; flag: ReactNode; maxW?: number; maxH?: number }) {
+  const b = DEST_BOX[id]
+  if (!b || !isValidElement(flag)) return <SmallFlag flag={flag} size={maxH} fit="contain"/>
+  const [w, h, l, t, r, bt] = b
+  const bw = r - l, bh = bt - t
+  const k = Math.min(maxW / bw, maxH / bh)
+  const src = (flag as ReactElement<{ src: string; alt?: string }>).props
+  return (
+    <span role="img" aria-label={src.alt || id} style={{ display: 'block', position: 'relative', width: bw * k, height: bh * k, overflow: 'hidden' }}>
+      <img src={src.src} alt="" style={{ position: 'absolute', maxWidth: 'none', width: w * k, height: h * k, left: -l * k, top: -t * k }}/>
+    </span>
+  )
+}
 
 // ── Constants ─────────────────────────────────────────────────────────────────
 
@@ -953,14 +974,14 @@ function SailorSection({ totalXP, look, onSaveLook, locked, onLocked }:{ totalXP
           </span>
         </div>
 
-        <div style={{display:'grid',gridTemplateColumns:'1fr 320px',gap:20,marginBottom:20}}>
+        <div className="sailor-grid" style={{display:'grid',gridTemplateColumns:'1fr 320px',gap:20,marginBottom:20}}>
           {/* Avatar card */}
           <div style={card}>
             <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:20}}>
               <div style={{fontWeight:700,fontSize:16,color:'#2c4a5c'}}>{t("Sailor Avatar")}</div>
               <div style={{background:'rgba(196,154,66,.15)',color:'#8a6020',padding:'5px 14px',borderRadius:50,fontSize:12,fontWeight:700,border:'1px solid rgba(196,154,66,.3)'}}>{t("Edit")}</div>
             </div>
-            <div style={{display:'grid',gridTemplateColumns:'180px 1fr',gap:20,alignItems:'start'}}>
+            <div className="avatar-grid" style={{display:'grid',gridTemplateColumns:'180px 1fr',gap:20,alignItems:'start'}}>
               {/* Avatar display */}
               <div style={{background:'linear-gradient(135deg,rgba(198,221,237,.25),rgba(224,216,208,.3))',borderRadius:16,padding:'16px 8px',minHeight:220,display:'flex',alignItems:'center',justifyContent:'center'}}>
                 <AvatarSVG hat={avatar.hat} jacket={avatar.jacket} accessory={avatar.accessory} aura={avatar.aura} companion={avatar.companion}/>
@@ -1110,7 +1131,7 @@ function HeroSection({ onEnter, destination }:{onEnter:()=>void; destination:str
           <span style={{fontSize:13,fontWeight:700,color:'white',letterSpacing:'.05em'}}>{t("Sailing to {place}",{place:t(dest.label)})}</span>
         </div>
       )}
-      <div style={{position:'absolute',bottom:'28%',left:'50%',transform:'translateX(-50%)'}}><ShipSVG size={130}/></div>
+      <div className="hero-ship" style={{position:'absolute',bottom:'28%',left:'50%',transform:'translateX(-50%)'}}><ShipSVG size={130}/></div>
       <div style={{position:'absolute',bottom:'38%',left:'11%',opacity:.35}}><JellySVG color="#C6DDED" size={38}/></div>
       <div style={{position:'absolute',bottom:'44%',right:'15%',opacity:.28}}><JellySVG color="#dfeaeb" size={30}/></div>
       <div className="animate-fade-in-up" style={{textAlign:'center',zIndex:2,padding:'0 24px',maxWidth:680}}>
@@ -1159,12 +1180,11 @@ function DestinationSection({ selected, onSelect, progressXp, loggedIn, locked=f
         <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(188px,1fr))',gap:14,marginBottom:48}}>
           {DESTINATIONS.map(d=>(
             <div key={d.id} className={`dest-card ${selected===d.id?'chosen':''}`} style={{background:selected===d.id?d.color:'rgba(248,243,238,.75)',borderRadius:20,padding:'22px 18px',textAlign:'center',backdropFilter:'blur(8px)'}} onClick={()=>pick(d.id)} role="button" tabIndex={0} onKeyDown={e=>{if(e.key==='Enter')onSelect(d.id)}}>
-              <div style={{height:104,display:'flex',alignItems:'center',justifyContent:'center',marginBottom:10}}><SmallFlag flag={d.flag} size={96} fit="contain"/></div>
+              <div style={{height:82,display:'flex',alignItems:'center',justifyContent:'center',marginBottom:12}}><DestPic id={d.id} flag={d.flag}/></div>
               <div style={{fontWeight:700,fontSize:15,color:'#2c4a5c',marginBottom:6}}>{t(d.label)}</div>
-              <div style={{fontSize:12,color:'#6a8a98',lineHeight:1.5}}>{t(d.tagline)}</div>
+              <div style={{fontSize:13,color:'#6a8a98',lineHeight:1.55}}>{t(d.tagline)}</div>
               {selected===d.id&&<div style={{marginTop:10,fontSize:11,fontWeight:700,color:d.accent,letterSpacing:'.1em',textTransform:'uppercase'}}>
-              <img src={Anchor} alt="Anchor" style={{ width: '12px', height: '12px', verticalAlign: 'middle', marginRight: '4px' }} />
-              {t("Your destination")}</div>}
+              <Icon name="anchor" size={16}/> {t("Your destination")}</div>}
             </div>
           ))}
         </div>
@@ -1362,7 +1382,7 @@ function StormSection() {
   return (
     <section id="storm" style={{position:'relative',background:'linear-gradient(180deg,#dbded9 0%,#C6DDED 45%,#daded9 100%)',padding:'120px 24px',overflow:'hidden'}}>
       <RainDrops n={22}/>
-      <div style={{position:'absolute',right:'8%',top:'18%',opacity:.3}}><ShipSVG stormy size={100}/></div>
+      <div className="deco-side" style={{position:'absolute',right:'8%',top:'18%',opacity:.3}}><ShipSVG stormy size={100}/></div>
       <div style={{maxWidth:820,margin:'0 auto',position:'relative',zIndex:2}}>
         <div style={{fontSize:12,letterSpacing:'.2em',color:'#9AB3CA',textTransform:'uppercase',fontWeight:700,marginBottom:16}}>{t("Your voyage ahead")}</div>
         <h2 className="font-display" style={{fontSize:'clamp(30px,5vw,52px)',fontWeight:400,color:'#5a7a92',marginBottom:24,lineHeight:1.2}}>
@@ -1379,8 +1399,8 @@ function StormSection() {
               
               
               <div style={{display:'flex',justifyContent:'center',marginBottom:8}}>{it.icon}</div>
-              <div className="font-display" style={{fontSize:28,fontWeight:600,color:'#f0d080',marginBottom:8}}>{t(it.stat)}</div>
-              <div style={{fontSize:14,color:'#9AB3CA',lineHeight:1.5}}>{t(it.label)}</div>
+              <div className="font-display" style={{fontSize:28,fontWeight:600,color:'#b8892b',marginBottom:8}}>{t(it.stat)}</div>
+              <div style={{fontSize:14,color:'#5f7f92',lineHeight:1.5}}>{t(it.label)}</div>
             </div>
           ))}
         </div>
@@ -1568,10 +1588,10 @@ function LighthouseSection() {
   const allAnswered = Object.keys(answers).length === QUIZ_QUESTIONS.length
 
   const tabs: {id:'helplines'|'learn'|'quiz'|'resources'; label:string; icon:React.ReactNode}[] = [
-    {id:'helplines', label:t('Get Help Now'), icon: <img src={SOS} alt="SOS" style={{ width: '30px', height: '16px', verticalAlign: 'middle' }} />},
-    {id:'learn',     label:t('Learn'),        icon: <img src={BookStack} alt='Book Stack' style={{ width: '16px', height: '16px', verticalAlign: 'middle'}} />},
-    {id:'quiz',      label:t('Self-Check'),   icon: <img src={Thought} alt='Thought Bubble' style={{ width: '25px', height: '16px', verticalAlign: 'middle'}} />},
-    {id:'resources', label:t('Resources'),    icon: <img src={Flashlight} alt='Flashlight' style={{ width: '25px', height: '16px', verticalAlign: 'middle'}} />},
+    {id:'helplines', label:t('Get Help Now'), icon: <TrimImg src={SOS} alt="SOS" h={18}/>},
+    {id:'learn',     label:t('Learn'),        icon: <TrimImg src={BookStack} alt='Book Stack' h={18}/>},
+    {id:'quiz',      label:t('Self-Check'),   icon: <TrimImg src={Thought} alt='Thought Bubble' h={18}/>},
+    {id:'resources', label:t('Resources'),    icon: <TrimImg src={Flashlight} alt='Flashlight' h={18}/>},
   ]
 
   function quizResult() {
@@ -1612,7 +1632,7 @@ function LighthouseSection() {
           <div>
             {/* Emergency banner */}
             <div style={{background:'rgba(200,64,64,.08)',border:'2px solid rgba(200,64,64,.3)',borderRadius:20,padding:'20px 28px',marginBottom:24,display:'flex',alignItems:'center',gap:20,flexWrap:'wrap'}}>
-              <span style={{fontSize:36}}><img src={Siren} alt="Siren" style={{ width: '60px', height: '36px', verticalAlign: 'middle' }} /></span>
+              <span style={{fontSize:36}}><TrimImg src={Siren} alt="Siren" h={16}/></span>
               <div style={{flex:1}}>
                 <div style={{fontWeight:800,fontSize:17,color:'#c84040',marginBottom:6}}>{t("In a medical emergency, call 911 immediately")}</div>
                 <div style={{fontSize:14,color:'#7a5050',lineHeight:1.6}}>{t("If you or someone you know is in immediate physical danger, including medical complications from an eating disorder, do not wait. Call emergency services right away.")}</div>
@@ -1628,12 +1648,12 @@ function LighthouseSection() {
             {/* Helplines */}
             <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(300px,1fr))',gap:16}}>
               {[
-                {name:'Alliance for Eating Disorders', sub:'Eating Disorders',   phone:'1-866-662-1235',       text:null,       icon: <img src={Phone} alt="Phone" style={{ width: '40px', height: '20px', verticalAlign: 'middle'}} />, color:'#7a9ab0', desc:"Eating disorder helpline for support and referrals. Mon–Fri 9am–7pm ET."},
-                {name:'Crisis Text Line',     sub:'Any Crisis',         phone:null,                   text:'HOME to 741741',       icon: <img src={ChatBubble} alt="Chat Bubble" style={{ width:  '40px', height: '20px', verticalAlign: 'middle'}} />, color:'#6a8a9a', desc:"Free, 24/7, confidential text support for any type of crisis. Staffed by trained counselors."},
-                {name:'Teen Line',            sub:'Teens for Teens',    phone:'1-800-852-8336',       text:'TEEN to 839863',       icon: <img src={Floaty} alt="Floaty" style={{ width:  '40px', height: '20px', verticalAlign: 'middle'}} />,  color:'#8a7a9a', desc:"Staffed by trained teen volunteers. Open evenings 6–10 PM PT. You will speak with someone your age."},
-                {name:'NAMI HelpLine',        sub:'Mental Health',      phone:'1-800-950-6264',       text:'HelpLine to 62640',       icon: <img src={SeaShell} alt="Seashell" style={{ width:'40px', height: '20px', verticalAlign: 'middle'}} />,  color:'#8a8a7a', desc:"Mon–Fri 10am–10pm ET. Free information, referrals, and support for mental health conditions."},
-                {name:'Childhelp Hotline',    sub:'Youth Crisis',       phone:'1-800-422-4453',       text:null,                   icon: <img src={Starfish} alt="Starfish" style={{ width:'40px', height: '20px', verticalAlign: 'middle'}} />,  color:'#9a8070', desc:"24/7 crisis intervention for children and teens. Also helps connect with local resources."},
-                {name:'988 Suicide & Crisis', sub:'Mental Health Crisis',phone:'988',                  text:'988',                 icon: <img src={Coral} alt="Coral" style={{ width:'40px', height: '20px', verticalAlign: 'middle'}} />,  color:'#6a8a78', desc:"The Suicide and Crisis Lifeline is available 24/7 for anyone in emotional distress or suicidal crisis."},
+                {name:'Alliance for Eating Disorders', sub:'Eating Disorders',   phone:'1-866-662-1235',       text:null,       icon: <TrimImg src={Phone} alt="Phone" h={26}/>, color:'#7a9ab0', desc:"Eating disorder helpline for support and referrals. Mon–Fri 9am–7pm ET."},
+                {name:'Crisis Text Line',     sub:'Any Crisis',         phone:null,                   text:'HOME to 741741',       icon: <TrimImg src={ChatBubble} alt="Chat Bubble" h={26}/>, color:'#6a8a9a', desc:"Free, 24/7, confidential text support for any type of crisis. Staffed by trained counselors."},
+                {name:'Teen Line',            sub:'Teens for Teens',    phone:'1-800-852-8336',       text:'TEEN to 839863',       icon: <TrimImg src={Floaty} alt="Floaty" h={26}/>,  color:'#8a7a9a', desc:"Staffed by trained teen volunteers. Open evenings 6–10 PM PT. You will speak with someone your age."},
+                {name:'NAMI HelpLine',        sub:'Mental Health',      phone:'1-800-950-6264',       text:'HelpLine to 62640',       icon: <TrimImg src={SeaShell} alt="Seashell" h={26}/>,  color:'#8a8a7a', desc:"Mon–Fri 10am–10pm ET. Free information, referrals, and support for mental health conditions."},
+                {name:'Childhelp Hotline',    sub:'Youth Crisis',       phone:'1-800-422-4453',       text:null,                   icon: <TrimImg src={Starfish} alt="Starfish" h={26}/>,  color:'#9a8070', desc:"24/7 crisis intervention for children and teens. Also helps connect with local resources."},
+                {name:'988 Suicide & Crisis', sub:'Mental Health Crisis',phone:'988',                  text:'988',                 icon: <TrimImg src={Coral} alt="Coral" h={26}/>,  color:'#6a8a78', desc:"The Suicide and Crisis Lifeline is available 24/7 for anyone in emotional distress or suicidal crisis."},
               ].map((h,i)=>(
                 <div key={i} style={{background:'rgba(255,255,255,.75)',border:`1.5px solid ${h.color}30`,borderRadius:20,padding:'22px 24px',backdropFilter:'blur(8px)'}}>
                   <div style={{display:'flex',alignItems:'center',gap:12,marginBottom:12}}>
@@ -1642,8 +1662,8 @@ function LighthouseSection() {
                   </div>
                   <p style={{fontSize:13,color:'#6a8a98',lineHeight:1.55,marginBottom:14}}>{t(h.desc)}</p>
                   <div style={{display:'flex',gap:8,flexWrap:'wrap'}}>
-                    {h.phone&&<a href={`tel:${h.phone.replace(/\D/g,'')}`} style={{display:'inline-flex',alignItems:'center',gap:6,background:`${h.color}18`,color:'#2c4a5c',padding:'8px 16px',borderRadius:50,fontSize:13,fontWeight:700,textDecoration:'none',border:`1px solid ${h.color}35`}}><img src={OldPhone} alt="Phone Icon" style={{ width: '36px', height: '20px', verticalAlign: 'middle', flexShrink: 0, }} /> {h.phone}</a>}
-                    {h.text&&<div style={{display:'inline-flex',alignItems:'center',gap:6,background:'rgba(248,243,238,.8)',color:'#2c4a5c',padding:'8px 16px',borderRadius:50,fontSize:13,fontWeight:600,border:'1px solid rgba(154,179,202,.2)'}}><img src={Text} alt="Text" style={{ width: '36px', height: '20px', verticalAlign: 'middle', flexShrink: 0, }} /> {t("Text:")} {t(h.text)}</div>}
+                    {h.phone&&<a href={`tel:${h.phone.replace(/\D/g,'')}`} style={{display:'inline-flex',alignItems:'center',gap:6,background:`${h.color}18`,color:'#2c4a5c',padding:'8px 16px',borderRadius:50,fontSize:13,fontWeight:700,textDecoration:'none',border:`1px solid ${h.color}35`}}><TrimImg src={OldPhone} alt="Phone Icon" h={16}/> {h.phone}</a>}
+                    {h.text&&<div style={{display:'inline-flex',alignItems:'center',gap:6,background:'rgba(248,243,238,.8)',color:'#2c4a5c',padding:'8px 16px',borderRadius:50,fontSize:13,fontWeight:600,border:'1px solid rgba(154,179,202,.2)'}}><TrimImg src={Text} alt="Text" h={16}/> {t("Text:")} {t(h.text)}</div>}
                   </div>
                 </div>
               ))}
@@ -1848,11 +1868,11 @@ function Nav({ active, destination, user, onLogin, onLogout }:{active:string;des
   useEffect(()=>{ const h=()=>setScrolled(window.scrollY>60); window.addEventListener('scroll',h); return ()=>window.removeEventListener('scroll',h) },[])
   return (
     <nav style={{position:'fixed',top:0,left:0,right:0,zIndex:50,padding:'14px 28px',display:'flex',alignItems:'center',justifyContent:'space-between',background:scrolled?'rgba(223,234,235,.92)':'transparent',backdropFilter:scrolled?'blur(14px)':'none',borderBottom:scrolled?'1px solid rgba(154,179,202,.18)':'none',transition:'all .3s'}}>
-      <div className="font-display" style={{color:scrolled?'#2c4a5c':'white',fontSize:17,fontWeight:600,display:'flex',alignItems:'center',gap:8}}>
+      <div className="font-display nav-left" style={{color:scrolled?'#2c4a5c':'white',fontSize:17,fontWeight:600,display:'flex',alignItems:'center',gap:8}}>
         <span style={{color:scrolled?'#9AB3CA':'rgba(255,255,255,.8)'}}><Icon name="anchor" em={1.15}/></span> Eunora
-        {dest&&<span style={{display:'inline-flex',alignItems:'center',gap:6,fontSize:12,fontFamily:'Quicksand,sans-serif',fontStyle:'normal',fontWeight:400,color:scrolled?'#7a9ab0':'rgba(255,255,255,.75)'}}><span>→</span><SmallFlag flag={dest.flag} size={28}/><span>{t(dest.label)}</span></span>}
+        {dest&&<span style={{display:'inline-flex',alignItems:'center',gap:6,fontSize:12,fontFamily:'Quicksand,sans-serif',fontStyle:'normal',fontWeight:400,color:scrolled?'#7a9ab0':'rgba(255,255,255,.75)'}}><span>→</span><SmallFlag flag={dest.flag} size={28}/><span className="nav-dest-label">{t(dest.label)}</span></span>}
       </div>
-      <div style={{display:'flex',gap:18,alignItems:'center'}}>
+      <div className="nav-right" style={{display:'flex',gap:18,alignItems:'center'}}>
         {[['#destination','Map'],['#quests','Quests'],['#sailor','Sailor'],['#letters','Letters']].map(([href,label])=>(
           <a key={href} href={href} className={`nav-link ${active===href.slice(1)?'active':''}`} style={{color:active===href.slice(1)?(scrolled?'#4a6a82':'rgba(255,255,255,.95)'):scrolled?'#6a8a98':'rgba(255,255,255,.7)'}}>{t(label)}</a>
         ))}

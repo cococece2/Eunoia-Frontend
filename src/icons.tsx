@@ -1,4 +1,4 @@
-import { Fragment, type CSSProperties, type ReactNode } from 'react'
+import { Fragment, useEffect, useState, type CSSProperties, type ReactNode } from 'react'
 import AnchorImg from './imports/Anchor.png'
 import BellImg from './imports/Bell.png'
 import BlueHeartImg from './imports/BlueHeart.png'
@@ -186,4 +186,35 @@ export function Emo({ children, em }: { children?: ReactNode; em?: number }) {
   if (!out.length) return <>{children}</>
   if (last < children.length) out.push(children.slice(last))
   return <>{out.map((n, i) => <Fragment key={i}>{n}</Fragment>)}</>
+}
+
+// ── TrimImg: shows any picture cropped to its drawing (no transparent padding) at a given height ──
+// The crop is worked out once in the browser and remembered, so it works for any imported picture.
+const trimCache = new Map<string, { url: string; ratio: number }>()
+export function TrimImg({ src, alt = '', h = 20, style }: { src: string; alt?: string; h?: number; style?: CSSProperties }) {
+  const [res, setRes] = useState(trimCache.get(src))
+  useEffect(() => {
+    if (trimCache.has(src)) { setRes(trimCache.get(src)); return }
+    let live = true
+    const img = new Image()
+    img.onload = () => {
+      try {
+        const c = document.createElement('canvas'); c.width = img.naturalWidth; c.height = img.naturalHeight
+        const g = c.getContext('2d')!; g.drawImage(img, 0, 0)
+        const d = g.getImageData(0, 0, c.width, c.height).data
+        let l = c.width, t = c.height, r = 0, b = 0
+        for (let y = 0; y < c.height; y++) for (let x = 0; x < c.width; x++) if (d[(y * c.width + x) * 4 + 3] > 20) { if (x < l) l = x; if (x > r) r = x; if (y < t) t = y; if (y > b) b = y }
+        if (r <= l || b <= t) throw new Error('empty')
+        const w = r - l + 1, hh = b - t + 1
+        const o = document.createElement('canvas'); o.width = w; o.height = hh
+        o.getContext('2d')!.drawImage(c, l, t, w, hh, 0, 0, w, hh)
+        const v = { url: o.toDataURL('image/png'), ratio: w / hh }
+        trimCache.set(src, v); if (live) setRes(v)
+      } catch { const v = { url: src, ratio: img.naturalWidth / img.naturalHeight }; trimCache.set(src, v); if (live) setRes(v) }
+    }
+    img.src = src
+    return () => { live = false }
+  }, [src])
+  const ratio = Math.min(res?.ratio ?? 1, 1.6)
+  return <img src={res?.url ?? src} alt={alt} style={{ height: h, width: h * ratio, objectFit: 'contain', verticalAlign: 'middle', flexShrink: 0, ...style }} />
 }

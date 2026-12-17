@@ -371,3 +371,20 @@ body {
   100% { transform: scale(1) translateY(0);      opacity: 1; }
 }
 .arrive-piece { position:absolute; top:0; border-radius:2px; animation: arrive-fall linear infinite; }
+
+/* ── Phones: keep the whole menu reachable by swiping it sideways ── */
+@media (max-width: 760px) {
+  nav { padding: 10px 12px !important; gap: 10px; }
+  .nav-left { flex-shrink: 0; }
+  .nav-dest-label { display: none; }
+  .nav-right { overflow-x: auto; min-width: 0; flex: 1; gap: 12px !important; justify-content: flex-start; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .nav-right::-webkit-scrollbar { display: none; }
+  .nav-right > * { flex-shrink: 0; white-space: nowrap; }
+}
+
+@media (max-width: 760px) {
+  .sailor-grid { grid-template-columns: minmax(0, 1fr) !important; }
+  .avatar-grid { grid-template-columns: minmax(0, 1fr) !important; justify-items: center; }
+  .avatar-grid > * { min-width: 0; max-width: 100%; }
+  .hero-ship, .deco-side { display: none !important; }
+}
