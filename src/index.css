@@ -405,3 +405,11 @@ body {
 footer a { display: inline-block; padding: 6px 2px; }
 
 @media (max-height: 800px) { .scroll-hint { display: none !important; } }
+
+/* Phone: the menu badges must not be clipped, and iPhones must not zoom in when a box is tapped */
+@media (max-width: 900px) {
+  .nav-right { padding: 10px 8px; margin: -10px -8px; }
+}
+@media (max-width: 760px) {
+  input, textarea, select { font-size: 16px !important; }
+}

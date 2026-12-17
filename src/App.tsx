@@ -991,7 +991,7 @@ function SailorSection({ totalXP, look, onSaveLook, locked, onLocked }:{ totalXP
                 {/* Category tabs */}
                 <div style={{display:'flex',flexWrap:'wrap',gap:6,marginBottom:14}}>
                   {(Object.keys(AVATAR_OPTIONS) as Array<keyof typeof AVATAR_OPTIONS>).map(cat=>(
-                    <button key={cat} onClick={()=>setActiveCategory(cat)} style={{padding:'6px 14px',borderRadius:50,fontSize:12,fontWeight:700,border:`1.5px solid ${activeCategory===cat?'#9AB3CA':'rgba(154,179,202,.25)'}`,background:activeCategory===cat?'rgba(154,179,202,.18)':'transparent',color:activeCategory===cat?'#3a5a72':'#6a8a98',cursor:'pointer',transition:'all .2s',fontFamily:'Quicksand,sans-serif'}}>
+                    <button key={cat} onClick={()=>setActiveCategory(cat)} style={{padding:'11px 16px',minHeight:44,borderRadius:50,fontSize:13,fontWeight:700,border:`1.5px solid ${activeCategory===cat?'#9AB3CA':'rgba(154,179,202,.25)'}`,background:activeCategory===cat?'rgba(154,179,202,.18)':'transparent',color:activeCategory===cat?'#3a5a72':'#6a8a98',cursor:'pointer',transition:'all .2s',fontFamily:'Quicksand,sans-serif'}}>
                       {t(catLabel[cat])}
                     </button>
                   ))}

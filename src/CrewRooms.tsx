@@ -436,10 +436,10 @@ export default function CrewRooms({ user, onLogin, decor, waves }: Props) {
               ) : (
                 <>
                   <input ref={inputRef} value={input} onChange={e => setInput(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') send() }} placeholder={t("Send a message to your crew…")} maxLength={280}
-                    style={{ flex: 1, background: 'rgba(255,255,255,.75)', border: '1.5px solid rgba(154,179,202,.22)', borderRadius: 50, padding: '10px 20px', fontSize: 14, color: '#2c4a5c', outline: 'none', fontFamily: 'Quicksand,sans-serif', transition: 'border-color .2s' }}
+                    style={{ flex: 1, minWidth: 0, background: 'rgba(255,255,255,.75)', border: '1.5px solid rgba(154,179,202,.22)', borderRadius: 50, padding: '10px 20px', fontSize: 14, color: '#2c4a5c', outline: 'none', fontFamily: 'Quicksand,sans-serif', transition: 'border-color .2s' }}
                     onFocus={e => { e.target.style.borderColor = 'rgba(154,179,202,.55)' }} onBlur={e => { e.target.style.borderColor = 'rgba(154,179,202,.22)' }} />
                   <button onClick={send} disabled={!input.trim()}
-                    style={{ background: input.trim() ? 'linear-gradient(135deg,#9AB3CA,#7a9ab0)' : 'rgba(154,179,202,.18)', color: input.trim() ? 'white' : '#9aaab0', border: 'none', borderRadius: 50, padding: '10px 22px', fontSize: 14, fontWeight: 700, cursor: input.trim() ? 'pointer' : 'default', fontFamily: 'Quicksand,sans-serif', transition: 'all .2s' }}><Emo>{t("Send ⛵")}</Emo></button>
+                    style={{ background: input.trim() ? 'linear-gradient(135deg,#9AB3CA,#7a9ab0)' : 'rgba(154,179,202,.18)', color: input.trim() ? 'white' : '#9aaab0', border: 'none', borderRadius: 50, padding: '10px 18px', flexShrink: 0, whiteSpace: 'nowrap', fontSize: 14, fontWeight: 700, cursor: input.trim() ? 'pointer' : 'default', fontFamily: 'Quicksand,sans-serif', transition: 'all .2s' }}><Emo>{t("Send ⛵")}</Emo></button>
                 </>
               )}
             </div>
