@@ -4,11 +4,12 @@ import { supabase } from './lib/supabase'
 import { useI18n } from './i18n'
 
 // Same shape as the built-in LETTERS in App.tsx, so the existing bottles and scroll can show them.
-export type UserLetter = { id: number; name: string; preview: string; glassColor: string; delay: string; text: string }
+export type UserLetter = { id: number; name: string; preview: string; glassColor: string; delay: string; text: string; translations?: Record<string, string> | null; previewTr?: Record<string, string> }
 
 type UserLetterRow = {
   id: number
   body: string
+  translations?: Record<string, string> | null
   profiles?: { sailor_name?: string | null } | { sailor_name?: string | null }[] | null
 }
 
@@ -22,7 +23,7 @@ export function useUserLetters(): UserLetter[] {
     if (!sb) return
     let cancelled = false
     sb.from('letters')
-      .select('id,body,profiles(sailor_name)')
+      .select('id,body,translations,profiles(sailor_name)')
       .eq('status', 'approved')
       .order('created_at', { ascending: false })
       .limit(50)
@@ -32,6 +33,12 @@ export function useUserLetters(): UserLetter[] {
           const text = String(r.body)
           const first = text.split(/[.!?\n]/)[0].trim()
           const preview = (first.length > 48 ? first.slice(0, 48).trim() : first) + '…'
+          // A short title for each language, taken from the start of that translation.
+          const previewTr: Record<string, string> = {}
+          for (const [code, tx] of Object.entries(r.translations ?? {})) {
+            const f1 = String(tx).split(/[.!?。！？\n]/)[0].trim()
+            if (f1) previewTr[code] = (f1.length > 28 ? f1.slice(0, 28).trim() : f1) + '…'
+          }
           const profile = Array.isArray(r.profiles) ? r.profiles[0] : r.profiles
           return {
             id: 1000 + Number(r.id), // offset so it never clashes with the built-in letters
@@ -40,6 +47,8 @@ export function useUserLetters(): UserLetter[] {
             glassColor: GLASS[i % GLASS.length],
             delay: `${(i % 6) * 0.3}s`,
             text,
+            translations: r.translations ?? null,
+            previewTr,
           }
         }))
       })

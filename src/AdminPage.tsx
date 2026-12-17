@@ -3,6 +3,7 @@ import { Icon, Emo } from './icons'
 import { supabase } from './lib/supabase'
 import type { LetterStatus } from './MyLetters'
 import { RISKY, RISKY_MESSAGE } from './safety'
+import { translateText, setTranslateEmail, LANG_NAMES, type Lang } from './translate'
 
 // The admin area lives at  <site>/#/admin . It has its own login and only works for
 // accounts listed in the `admins` table (see db/03-letter-review.sql in the backend repo).
@@ -15,6 +16,7 @@ type AdminLetter = {
   review_note: string | null
   reviewed_at: string | null
   created_at: string
+  translations?: Record<string, string> | null
   profiles?: { sailor_name?: string | null } | { sailor_name?: string | null }[] | null
 }
 
@@ -85,8 +87,65 @@ function AdminLogin() {
   )
 }
 
+const LETTER_LANGS: Lang[] = ['ja', 'es', 'fr', 'zh', 'ko']
+
+/** Lets an admin create, edit and save translations of one letter, so visitors can read it in their own language. */
+function LetterTranslations({ letter }: { letter: AdminLetter }) {
+  const [tr, setTr] = useState<Record<string, string>>(letter.translations ?? {})
+  const [busy, setBusy] = useState<string>('')
+  const [msg, setMsg] = useState('')
+  const [err, setErr] = useState('')
+
+  async function auto(codes: Lang[]) {
+    setBusy(codes.length > 1 ? 'all' : codes[0]); setErr(''); setMsg('')
+    try {
+      for (const c of codes) {
+        const out = await translateText(letter.body, c)
+        setTr(x => ({ ...x, [c]: out }))
+      }
+      setMsg('Drafted. Read each one, fix anything that sounds off, then press Save translations.')
+    } catch (e) {
+      setErr((e as Error).message || 'Could not translate right now.')
+    }
+    setBusy('')
+  }
+
+  async function save() {
+    if (!supabase) return
+    setBusy('save'); setErr(''); setMsg('')
+    const clean: Record<string, string> = {}
+    for (const c of LETTER_LANGS) if (tr[c]?.trim()) clean[c] = tr[c].trim()
+    const { error } = await supabase.rpc('set_letter_translations', { letter_id: letter.id, tr: clean })
+    setBusy('')
+    if (error) setErr(error.message)
+    else { setMsg('Saved. Visitors in these languages will now see them.'); letter.translations = clean }
+  }
+
+  return (
+    <div style={{ marginTop: 14, padding: 14, borderRadius: 14, background: 'rgba(154,179,202,.12)', display: 'flex', flexDirection: 'column', gap: 10 }}>
+      <div style={{ fontSize: 12.5, color: '#5a7a82', lineHeight: 1.5 }}>
+        Machine translations are only a first draft. Please read them before saving. A language left empty shows the original text.
+      </div>
+      <div><button disabled={!!busy} onClick={() => auto(LETTER_LANGS)} style={btn('white', '#2c4a5c')}>{busy === 'all' ? 'Translating…' : 'Auto-translate into all 5 languages'}</button></div>
+      {LETTER_LANGS.map(c => (
+        <label key={c} style={{ fontSize: 12, fontWeight: 700, color: '#5a7a82' }}>
+          <span style={{ display: 'flex', alignItems: 'center', gap: 10 }}>{LANG_NAMES[c]}
+            <button type="button" disabled={!!busy} onClick={() => auto([c])} style={{ ...btn('transparent', '#5a7a92'), padding: '2px 8px', fontSize: 11 }}>{busy === c ? 'Translating…' : 'Translate this one'}</button>
+          </span>
+          <textarea value={tr[c] ?? ''} onChange={e => setTr(x => ({ ...x, [c]: e.target.value }))} rows={4} maxLength={6000}
+            style={{ ...input, marginTop: 4, resize: 'vertical', fontSize: 14, fontWeight: 400, lineHeight: 1.6 }} />
+        </label>
+      ))}
+      {err && <div role="alert" style={{ fontSize: 13, color: '#8a5a5a' }}>{err}</div>}
+      {msg && <div role="status" style={{ fontSize: 13, color: '#3e6a55' }}>{msg}</div>}
+      <div><button disabled={!!busy} onClick={save} style={btn(GOOD)}>{busy === 'save' ? 'Saving…' : 'Save translations'}</button></div>
+    </div>
+  )
+}
+
 function LetterCard({ letter, onReview }: { letter: AdminLetter; onReview: (id: number, decision: 'approved' | 'rejected', note: string) => Promise<string | null> }) {
   const [noteOpen, setNoteOpen] = useState(false)
+  const [trOpen, setTrOpen] = useState(false)
   const [note, setNote] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -119,12 +178,15 @@ function LetterCard({ letter, onReview }: { letter: AdminLetter; onReview: (id: 
         {letter.status !== 'approved' && <button disabled={busy} onClick={() => act('approved')} style={btn(GOOD)}>{letter.status === 'rejected' ? 'Approve after all' : 'Approve'}</button>}
         {letter.status !== 'rejected' && <button disabled={busy} onClick={() => act('rejected')} style={btn(BAD)}>{letter.status === 'approved' ? 'Unpublish' : 'Reject'}</button>}
         <button onClick={() => setNoteOpen(o => !o)} style={btn('transparent', '#5a7a92')}>{noteOpen ? 'Hide note' : '+ Add a note for the writer'}</button>
+        <button onClick={() => setTrOpen(o => !o)} style={btn('transparent', '#5a7a92')}>{trOpen ? 'Hide translations' : `Translations${letter.translations && Object.keys(letter.translations).length ? ` (${Object.keys(letter.translations).length}/5)` : ''}`}</button>
       </div>
+      {trOpen && <LetterTranslations letter={letter} />}
     </article>
   )
 }
 
 function ReviewQueue({ email, onSignOut, switcher }: { email?: string; onSignOut: () => void; switcher?: React.ReactNode }) {
+  useEffect(() => { setTranslateEmail(email) }, [email])
   const [tab, setTab] = useState<LetterStatus>('pending')
   const [letters, setLetters] = useState<AdminLetter[] | null>(null)
   const [counts, setCounts] = useState<Record<LetterStatus, number>>({ pending: 0, approved: 0, rejected: 0 })
@@ -136,7 +198,7 @@ function ReviewQueue({ email, onSignOut, switcher }: { email?: string; onSignOut
     if (!sb) return
     setError('')
     const [list, ...cs] = await Promise.all([
-      sb.from('letters').select('id,body,status,review_note,reviewed_at,created_at,profiles(sailor_name)')
+      sb.from('letters').select('id,body,status,review_note,reviewed_at,created_at,translations,profiles(sailor_name)')
         .eq('status', tab).order('created_at', { ascending: tab === 'pending' }).limit(200),
       ...TABS.map(t => sb.from('letters').select('id', { count: 'exact', head: true }).eq('status', t.id)),
     ])

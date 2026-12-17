@@ -154,11 +154,11 @@ const QUEST_CATS = [
   { id:'anchor', label:'Anchor Points',   icon: <img src={Anchor} alt="Anchor" style={{ width: '60px', height: '30px', verticalAlign: 'middle' }} />, color:'#7a9ab0', desc:'Ground yourself in the present.',
   quests:[{id:'a1',text:"Write 3 things your body did for you today",xp:20},{id:'a2',text:'Take 5 slow, deep breaths with your eyes closed',xp:10},{id:'a3',text:"Name one emotion you're feeling right now, without judgment",xp:15}] },
   { id:'wave',   label:'Wave Riders',      icon: <img src={Wave} alt="Wave" style={{ width: '70px', height: '30px', verticalAlign: 'middle' }} />,  color:'#6a8a9a', desc:'Ride the energy of being alive.',
-    quests:[{id:'w1',text:'Move your body for 10 minutes — walk, stretch, dance',xp:25},{id:'w2',text:'Go outside and feel fresh air on your face',xp:15},{id:'w3',text:'Listen to a song that lifts your spirits',xp:10}] },
+    quests:[{id:'w1',text:'Move your body for 10 minutes: walk, stretch, dance',xp:25},{id:'w2',text:'Go outside and feel fresh air on your face',xp:15},{id:'w3',text:'Listen to a song that lifts your spirits',xp:10}] },
   { id:'crew',   label:'Crew Connection',  icon: <img src={ChatBubble} alt="ChatBubble" style={{ width: '60px', height: '30px', verticalAlign: 'middle' }} />, color:'#8a7a9a', desc:'No sailor sails alone.',
     quests:[{id:'c1',text:'Send one kind or honest message to someone you trust',xp:20},{id:'c2',text:'Read a survivor letter from the message bottles',xp:15},{id:'c3',text:"Post a message in the ship's crew chat",xp:15}] },
   { id:'nourish',label:'Nourishment Quest',  icon: <img src={Leaf} alt="Leaf" style={{ width: '60px', height: '30px', verticalAlign: 'middle' }} />, color:'#6a8a78', desc:'Gentle fuel for your voyage.',
-    quests:[{id:'n1',text:'Have one full meal sitting down without distractions',xp:30},{id:'n2',text:'Have a drink you enjoy and notice how it feels',xp:15},{id:'n3',text:'Try something new to eat — even one small bite counts',xp:25}] },
+    quests:[{id:'n1',text:'Have one full meal sitting down without distractions',xp:30},{id:'n2',text:'Have a drink you enjoy and notice how it feels',xp:15},{id:'n3',text:'Try something new to eat. Even one small bite counts',xp:25}] },
   { id:'harbor', label:'Calm Harbor', icon: <ArtIcon src={Lantern} alt="Lantern" canvas={[502,274]} bbox={[188,11,313,263]} size={30} />, color:'#7a86a8', desc:'A safe place to rest and soften.',
     quests:[{id:'h1',text:'Take a warm shower or wash your face slowly, and notice how it feels',xp:15},{id:'h2',text:'Put your phone away for a few minutes and do one calm thing',xp:15},{id:'h3',text:'Get into something cozy and rest, with no goals for the next few minutes',xp:10}] },
   { id:'treasure', label:'Treasure Hunt', icon: <ArtIcon src={Map} alt="Map" canvas={[537,293]} bbox={[148,51,388,246]} size={30} />, color:'#a08a5a', desc:'Find the small joys along the way.',
@@ -185,7 +185,7 @@ const genSailor = () => `${SAILOR_NAMES[Math.floor(Math.random()*SAILOR_NAMES.le
 
 const SEED_MSGS = [
   {id:1,sailor:'CoralDrifter_47',color:'#7a9ab0',text:"Hey everyone 👋 Just found this place. Really needed it today.",time:'9:14 AM',isMe:false},
-  {id:2,sailor:'TealHarbor_22',  color:'#6a8a9a',text:"Welcome 💙 We're all sailing together here — no judgment.",time:'9:15 AM',isMe:false},
+  {id:2,sailor:'TealHarbor_22',  color:'#6a8a9a',text:"Welcome 💙 We're all sailing together here, with no judgment.",time:'9:15 AM',isMe:false},
   {id:3,sailor:'SeaSprite_08',   color:'#8a7a9a',text:"Today was hard. I skipped breakfast again. Trying not to be too hard on myself.",time:'9:18 AM',isMe:false},
   {id:4,sailor:'MoonRipple_31',  color:'#6a8a78',text:"I ate lunch with my family for the first time in months! Small win.",time:'9:31 AM',isMe:false},
   {id:5,sailor:'TealHarbor_22',  color:'#6a8a9a',text:"THAT IS HUGE 🎉 Please be proud of yourself.",time:'9:32 AM',isMe:false},
@@ -202,15 +202,15 @@ const AUTO_REPLIES = [
 
 const LETTERS = [
   { id:1, name:'Maya, 19',  preview:'I used to measure my worth in numbers…',        glassColor:'#4e7d70', delay:'0s',
-    text:`I used to measure my worth in numbers — calories, pounds, inches. At 16, those numbers were the only thing I felt I could control when everything else felt like chaos.\n\nRecovery started when someone finally said: "You are more than your body." Not a doctor, not a therapist — my friend, sitting with me at lunch, who noticed I hadn't eaten in two days.\n\nThere were so many relapses. Recovery isn't a straight line — it's more like sailing. Some days the water is calm, and some days you're fighting a storm that feels bigger than you are. But you keep sailing.\n\nI'm 19 now. I eat breakfast every morning. Not every bite is easy, but I'm here. You can be here too.` },
+    text:`I used to measure my worth in numbers: calories, pounds, inches. At 16, those numbers were the only thing I felt I could control when everything else felt like chaos.\n\nRecovery started when someone finally said: "You are more than your body." Not a doctor, not a therapist, but my friend, sitting with me at lunch, who noticed I hadn't eaten in two days.\n\nThere were so many relapses. Recovery isn't a straight line. It's more like sailing. Some days the water is calm, and some days you're fighting a storm that feels bigger than you are. But you keep sailing.\n\nI'm 19 now. I eat breakfast every morning. Not every bite is easy, but I'm here. You can be here too.` },
   { id:2, name:'Jess, 22',  preview:'My lowest point was fainting at school…',        glassColor:'#3d6878', delay:'0.3s',
-    text:`My lowest point was the day I fainted at school. I remember the fluorescent lights and feeling strangely proud — which is the most heartbreaking thing I can say.\n\nAnorexia convinced me that shrinking was an achievement. It took two hospitalizations and a therapist named Dr. Chen to help me understand what I was really starving for — safety, control, belonging.\n\nIf you're reading this: what you're feeling is real and valid, but the illness is lying to you about what you need. You deserve nourishment. You deserve to take up space.\n\nIt's been three years. I still have hard days, but I have so many more good ones.` },
+    text:`My lowest point was the day I fainted at school. I remember the fluorescent lights and feeling strangely proud, which is the most heartbreaking thing I can say.\n\nAnorexia convinced me that shrinking was an achievement. It took two hospitalizations and a therapist named Dr. Chen to help me understand what I was really starving for: safety, control, belonging.\n\nIf you're reading this: what you're feeling is real and valid, but the illness is lying to you about what you need. You deserve nourishment. You deserve to take up space.\n\nIt's been three years. I still have hard days, but I have so many more good ones.` },
   { id:3, name:'Rowan, 17', preview:'I was scared that recovery meant losing myself…', glassColor:'#4a6875', delay:'0.6s',
-    text:`I was scared that if I recovered, I would lose myself. The eating disorder had become my identity — the sick one, the thin one, the one who had "control." I didn't know who I was without it.\n\nBut here's what no one tells you: recovery gives you back more of yourself than the illness ever took. I started painting again. I laughed until I cried at a movie. I ate birthday cake at my best friend's party.\n\nYou are not your eating disorder. You are the person underneath it — funny, creative, worthy of love — waiting to come back.\n\nI'm 17 and still in recovery. It's hard. But you are never sailing alone.` },
+    text:`I was scared that if I recovered, I would lose myself. The eating disorder had become my identity: the sick one, the thin one, the one who had "control." I didn't know who I was without it.\n\nBut here's what no one tells you: recovery gives you back more of yourself than the illness ever took. I started painting again. I laughed until I cried at a movie. I ate birthday cake at my best friend's party.\n\nYou are not your eating disorder. You are the person underneath it: funny, creative, worthy of love, and waiting to come back.\n\nI'm 17 and still in recovery. It's hard. But you are never sailing alone.` },
   { id:4, name:'Sam, 21',   preview:'Food became my enemy when life felt out of control…', glassColor:'#7d6040', delay:'0.9s',
-    text:`Food became my enemy when life felt out of control — a family falling apart, a school where I never fit in. Restricting felt like the one thing that was mine.\n\nWhat helped me most wasn't being told to "just eat." It was someone sitting with me, asking what was actually wrong. It was therapy that got underneath the behavior.\n\nThere's no shame in needing help — getting help is the bravest thing you can do.\n\nTo any teen reading this: you are worth fighting for. The storm does end. There is shore.` },
+    text:`Food became my enemy when life felt out of control: a family falling apart, a school where I never fit in. Restricting felt like the one thing that was mine.\n\nWhat helped me most wasn't being told to "just eat." It was someone sitting with me, asking what was actually wrong. It was therapy that got underneath the behavior.\n\nThere's no shame in needing help. Getting help is the bravest thing you can do.\n\nTo any teen reading this: you are worth fighting for. The storm does end. There is shore.` },
   { id:5, name:'Lily, 20',  preview:'My mum noticed before I did…',                   glassColor:'#3d6880', delay:'1.2s',
-    text:`My mum noticed before I did. I was so deep inside it I couldn't see what everyone else could. I was angry when she made me go to the doctor. I didn't think I was "sick enough."\n\nThat's one of the cruelest things about this illness — it tells you you're fine, that you need to lose more before you deserve help. That voice is a lie. You deserve help right now, exactly as you are.\n\nI'm 20 now and studying nutrition — the most beautiful kind of revenge on the illness that once tried to destroy me.\n\nYou are enough. You have always been enough.` },
+    text:`My mum noticed before I did. I was so deep inside it I couldn't see what everyone else could. I was angry when she made me go to the doctor. I didn't think I was "sick enough."\n\nThat's one of the cruelest things about this illness: it tells you you're fine, that you need to lose more before you deserve help. That voice is a lie. You deserve help right now, exactly as you are.\n\nI'm 20 now and studying nutrition, the most beautiful kind of revenge on the illness that once tried to destroy me.\n\nYou are enough. You have always been enough.` },
   { id:6, name:'Alex, 23',  preview:'Nobody tells you how lonely an eating disorder is…', glassColor:'#4a5878', delay:'1.5s',
     text:`Nobody tells you how lonely an eating disorder is. How it isolates you from meals, from friends, from the simple pleasure of eating pizza with people you love.\n\nFor years I planned my entire life around avoiding food. I missed parties. I lied to my family. I built a prison and called it discipline.\n\nThe turning point was finding a community of people in recovery online. Hearing "me too" for the first time. Not being alone in it.\n\nIf you're struggling, please reach out. Breaking the silence is the first wave you have to cross. Everything after is easier than that first one.\n\nYou are not alone in this ocean.` },
 ]
@@ -293,28 +293,28 @@ const NEXT_REWARDS = [
 const ANOREXIA_INFO = [
   { id:'what',       title:'What is Anorexia Nervosa?',  icon: <img src={OpenBook} alt="OpenBook" style={{ width: '40px', height: '20px', verticalAlign: 'middle' }} />, color:'#7a9ab0',
     source:'Mayo Clinic',
-    body:'Anorexia nervosa is an eating disorder characterized by abnormally low body weight, intense fear of gaining weight, and a distorted perception of body image. People with anorexia place extreme value on controlling their weight and shape — using efforts that seriously interfere with daily life, health, and wellbeing.',
-    points:["Affects all genders, ages, races, and backgrounds","Is a serious mental and physical health condition","Is NOT a choice, a 'phase,' or a lifestyle","Is treatable — and recovery is fully possible with the right support"] },
+    body:'Anorexia nervosa is an eating disorder characterized by abnormally low body weight, intense fear of gaining weight, and a distorted perception of body image. People with anorexia place extreme value on controlling their weight and shape, using efforts that seriously interfere with daily life, health, and wellbeing.',
+    points:["Affects all genders, ages, races, and backgrounds","Is a serious mental and physical health condition","Is NOT a choice, a 'phase,' or a lifestyle","Is treatable, and recovery is fully possible with the right support"] },
   { id:'restrict',   title:'Restricting Type',           icon: <img src={SeaweedImage} alt="Seaweed" style={{ width: '40px', height: '20px', verticalAlign: 'middle' }} />, color:'#6a8a9a',
     source:'Mayo Clinic / NEDA',
     body:'In the restricting subtype, people severely limit the amount and type of food they eat. This may involve fasting, skipping meals, extreme calorie counting, eliminating entire food groups, and sometimes compulsive exercise.',
-    points:['Most commonly recognized subtype of anorexia','Involves strict food rules and rituals','Often accompanied by a strong fear of weight gain','May progress slowly — early signs can be subtle'] },
+    points:['Most commonly recognized subtype of anorexia','Involves strict food rules and rituals','Often accompanied by a strong fear of weight gain','May progress slowly, and early signs can be subtle'] },
   { id:'bingepurge', title:'Binge-Purge Type',           icon: <img src={Wave2} alt="Wave2" style={{ width: '35px', height: '20px', verticalAlign: 'middle' }} />, color:'#7a7a9a',
     source:'Mayo Clinic / NEDA',
     body:'Some people with anorexia also have episodes of binge eating (eating large amounts) followed by purging (through vomiting, laxatives, or over-exercise). "Atypical anorexia" occurs at any body weight and is equally serious medically.',
     points:['Combines restriction with binge-purge cycles','Atypical anorexia can occur at any body weight','Purging behaviors carry serious independent health risks','Often accompanied by shame and a feeling of loss of control'] },
   { id:'signs',      title:'Warning Signs to Know',      icon: <img src={MagnifyingGlass} alt="Magnifying Glass" style={{ width: '40px', height: '20px', verticalAlign: 'middle' }} />, color:'#8a7a60',
     source:'National Eating Disorders Association (NEDA)',
-    body:'Recognizing warning signs — in yourself or someone you care about — is the first step toward getting support. No single sign is definitive, but patterns matter.',
+    body:'Recognizing warning signs, in yourself or someone you care about, is the first step toward getting support. No single sign is definitive, but patterns matter.',
     points:['Dramatic changes in eating habits or food rules','Preoccupation with food, calories, or weight','Withdrawing from meals or social situations involving food','Wearing baggy clothing / expressing disgust about one body','Frequent exercise despite injury, illness, or fatigue','Feeling guilty or anxious after eating'] },
   { id:'health',     title:'Health Impacts',             icon: <img src={BlueHeart} alt="Blue Heart" style={{ width: '35px', height: '20px', verticalAlign: 'middle' }} />, color:'#6a8a78',
     source:'Mayo Clinic',
-    body:'Anorexia affects every system in the body. Many health effects are reversible with proper treatment and nutrition — which is why early help matters so much.',
+    body:'Anorexia affects every system in the body. Many health effects are reversible with proper treatment and nutrition, which is why early help matters so much.',
     points:['Heart problems: the most common serious medical complication','Bone density loss (osteopenia / osteoporosis)','Hormonal disruptions affecting growth and development','Low energy, difficulty concentrating, poor sleep','Weakened immune system, hair and nail changes'] },
   { id:'recovery',   title:'Recovery is Real',           icon: <img src={Pearl} alt="Pearl" style={{ width: '35px', height: '20px', verticalAlign: 'middle' }} />, color:'#8a7a6a',
     source:'NEDA / American Journal of Psychiatry',
-    body:'With appropriate treatment, the vast majority of people with anorexia nervosa recover — some fully, some over a longer journey. Recovery is not linear, but every step forward counts.',
-    points:['Studies show 50–70% of people with anorexia fully recover with treatment','Recovery means living a full life — eating, connecting, thriving','Therapy, medical care, and community all play essential roles','Setbacks are not failures — they are part of the path'] },
+    body:'With appropriate treatment, the vast majority of people with anorexia nervosa recover, some fully, some over a longer journey. Recovery is not linear, but every step forward counts.',
+    points:['Studies show 50–70% of people with anorexia fully recover with treatment','Recovery means living a full life: eating, connecting, thriving','Therapy, medical care, and community all play essential roles','Setbacks are not failures. They are part of the path'] },
 ]
 
 // ── Self-check quiz ───────────────────────────────────────────────────────────
@@ -424,8 +424,8 @@ function BottleBodySVG({ color, id, open=false }: { color:string; id:number; ope
 
 type BottlePhase = 'idle'|'popping'|'open'
 
-function BottleCard({ letter, onClick }: { letter:typeof LETTERS[0]; onClick:()=>void }) {
-  const { t } = useI18n()
+function BottleCard({ letter, onClick }: { letter:typeof LETTERS[0] & { translations?:Record<string,string>|null; previewTr?:Record<string,string> }; onClick:()=>void }) {
+  const { t, lang } = useI18n()
   const [phase, setPhase] = useState<BottlePhase>('idle')
   const [corkGone, setCorkGone] = useState(false)
   function handleClick() {
@@ -446,13 +446,13 @@ function BottleCard({ letter, onClick }: { letter:typeof LETTERS[0]; onClick:()=
         <div style={{position:'absolute',top:24,left:0}}><BottleBodySVG color={letter.glassColor} id={letter.id} open={corkGone}/></div>
       </div>
       <div style={{marginTop:10,fontSize:13,color:'#2c4a5c',fontWeight:700}}>{letter.name}</div>
-      <div style={{fontSize:11,color:'#6a8a98',marginTop:4,maxWidth:130,lineHeight:1.4}}>{t(letter.preview)}</div>
+      <div style={{fontSize:11,color:'#6a8a98',marginTop:4,maxWidth:130,lineHeight:1.4}}>{letter.previewTr?.[lang] || t(letter.preview)}</div>
     </div>
   )
 }
 
-function ScrollModal({ letter, onClose }: { letter:typeof LETTERS[0]; onClose:()=>void }) {
-  const { t } = useI18n()
+function ScrollModal({ letter, onClose }: { letter:typeof LETTERS[0] & { translations?:Record<string,string>|null }; onClose:()=>void }) {
+  const { t, lang } = useI18n()
   const [phase, setPhase] = useState<'appearing'|'unfurling'|'open'>('appearing')
   useEffect(() => {
     const t1 = setTimeout(() => setPhase('unfurling'), 40)
@@ -478,7 +478,7 @@ function ScrollModal({ letter, onClose }: { letter:typeof LETTERS[0]; onClose:()
             </div>
           </div>
           <svg viewBox="0 0 480 12" style={{width:'100%',marginBottom:18,opacity:.4}}><path d="M0,6 C60,0 120,12 180,6 C240,0 300,12 360,6 C420,0 480,12 480,6" stroke="#9a8060" strokeWidth="1.5" fill="none"/></svg>
-          {phase==='open' && <div className="scroll-text-reveal" style={{color:'#3a2a1a',lineHeight:1.95,fontSize:14.5,whiteSpace:'pre-line',maxHeight:'52vh',overflowY:'auto',fontFamily:"'Playfair Display',Georgia,serif"}}>{t(letter.text)}</div>}
+          {phase==='open' && <div className="scroll-text-reveal" style={{color:'#3a2a1a',lineHeight:1.95,fontSize:14.5,whiteSpace:'pre-line',maxHeight:'52vh',overflowY:'auto',fontFamily:"'Playfair Display',Georgia,serif"}}>{(letter.translations?.[lang] || t(letter.text))}</div>}
           {phase!=='open' && <div style={{height:200}}/>}
           {phase==='open' && <div style={{marginTop:22,paddingTop:16,borderTop:'1px dashed rgba(154,128,80,.3)',fontSize:13,color:'#9a8060',fontStyle:'italic',textAlign:'center'}}>{t("You are never sailing alone.")} <img src={AnchorImage} alt="Anchor Icon" style={{ width: '16px', height: '16px', verticalAlign: 'middle' }} /></div>}
         </div>
@@ -884,7 +884,7 @@ function CabinInteriorSVG({ placed }: { placed:string[] }) {
         <rect x="9" y="44" width="10" height="5" rx="2" fill="#8a6020"/>
       </g>}
       {/* empty hint */}
-      {placed.length===0&&<text x="230" y="105" textAnchor="middle" fill="rgba(140,100,50,.32)" fontSize="14" fontFamily="Quicksand,sans-serif">Decorate your cabin — unlock items below!</text>}
+      {placed.length===0&&<text x="230" y="105" textAnchor="middle" fill="rgba(140,100,50,.32)" fontSize="14" fontFamily="Quicksand,sans-serif">Decorate your cabin and unlock items below!</text>}
       <rect x="0" y="190" width="460" height="10" fill="rgba(0,0,0,.07)"/>
     </svg>
   )
@@ -1072,7 +1072,7 @@ function SailorSection({ totalXP, look, onSaveLook, locked, onLocked }:{ totalXP
               )}
               {!nextReward && goldAnchors > 0 && (
                 <div style={{background:'rgba(196,154,66,.08)',border:'1px solid rgba(196,154,66,.3)',borderRadius:12,padding:'12px',fontSize:13,color:'#8a6020',fontWeight:600,textAlign:'center'}}> <Icon name="trophy" size={30} label="Trophy"/>
-                 {t("All items unlocked — you are a Captain!")}</div>
+                 {t("All items unlocked! You are a Captain!")}</div>
               )}
             </div>
           </div>
@@ -1301,7 +1301,7 @@ function QuestSection({ totalXP, onXP, savedCompleted, onCompletedChange, locked
             </div>
             {allDone&&<div style={{marginTop:12,fontSize:13,fontWeight:700,color:'#5a7a82',textAlign:'center'}}>
             <img src={Party} alt="Party Icon" style={{ width: '16px', height: '16px', verticalAlign: 'middle', marginRight: '4px' }} />
-             {t("All quests complete — you are incredible!")}</div>}
+             {t("All quests complete! You are incredible!")}</div>}
           </div>
         </div>
         <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(280px,1fr))',gap:20}}>
@@ -1567,7 +1567,7 @@ function CrewChatSection({ myName, myColor }:{myName:string;myColor:string}) {
             <button onClick={send} disabled={!input.trim()} style={{background:input.trim()?'linear-gradient(135deg,#9AB3CA,#7a9ab0)':'rgba(154,179,202,.18)',color:input.trim()?'white':'#9aaab0',border:'none',borderRadius:50,padding:'10px 22px',fontSize:14,fontWeight:700,cursor:input.trim()?'pointer':'default',fontFamily:'Quicksand,sans-serif',transition:'all .2s'}}>Send <img src={Boat} alt="Boat Icon" style={{ width: '16px', height: '16px', verticalAlign: 'middle', marginLeft: '6px' }} /></button>
           </div>
         </div>
-        <p style={{textAlign:'center',fontSize:12,color:'#8a9aaa',marginTop:14,lineHeight:1.6}}><Emo>Safe, anonymous peer support — not a substitute for professional help. Be kind ♡</Emo></p>
+        <p style={{textAlign:'center',fontSize:12,color:'#8a9aaa',marginTop:14,lineHeight:1.6}}><Emo>Safe, anonymous peer support, not a substitute for professional help. Be kind ♡</Emo></p>
       </div>
       <Waves h={110} c1="#dfeaeb" c2="#C6DDED" c3="#9AB3CA"/>
     </section>
@@ -1669,7 +1669,7 @@ function LighthouseSection() {
               ))}
             </div>
             <div style={{marginTop:24,background:'rgba(198,221,237,.12)',border:'1px solid rgba(154,179,202,.25)',borderRadius:16,padding:'18px 24px',fontSize:14,color:'#5a7a82',lineHeight:1.65,textAlign:'center'}}>
-              <strong>{t('You deserve support right now — not later, not when you are "sick enough."')}</strong> {t("Reaching out is brave. Every single helpline above is free and confidential.")}
+              <strong>{t('You deserve support right now. Not later, not when you are "sick enough."')}</strong> {t("Reaching out is brave. Every single helpline above is free and confidential.")}
             </div>
           </div>
         )}

@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { supabase } from './lib/supabase'
 import { useI18n } from './i18n'
 import { RISKY } from './safety'
+import { translateText } from './translate'
 
 export type ChatUser = { id: string; sailor: string }
 type Room = { id: string; name: string; description: string; emoji: string; members: number; pending?: boolean }
@@ -151,7 +152,7 @@ function NewCrewModal({ onClose, onDone }: { onClose: () => void; onDone: () => 
 }
 
 export default function CrewRooms({ user, onLogin, decor, waves }: Props) {
-  const { t, tr } = useI18n()
+  const { t, tr, lang } = useI18n()
   const demo = !supabase
   const me: ChatUser | null = user ?? (demo ? { id: 'demo', sailor: 'GuestSailor' } : null)
 
@@ -165,6 +166,19 @@ export default function CrewRooms({ user, onLogin, decor, waves }: Props) {
   const [reported, setReported] = useState<Set<string>>(new Set())
   const [replyTo, setReplyTo] = useState<Msg | null>(null)
   const [creating, setCreating] = useState(false)
+  // Per-message translations, shown when someone taps "Translate" under a message.
+  const [trans, setTrans] = useState<Record<string, { status: 'loading' | 'done' | 'error'; text?: string; show: boolean }>>({})
+  async function translateMsg(m: Msg) {
+    const cur = trans[m.id]
+    if (cur?.status === 'done') { setTrans(x => ({ ...x, [m.id]: { ...cur, show: !cur.show } })); return }
+    setTrans(x => ({ ...x, [m.id]: { status: 'loading', show: true } }))
+    try {
+      const out = await translateText(m.text, lang)
+      setTrans(x => ({ ...x, [m.id]: { status: 'done', text: out, show: true } }))
+    } catch {
+      setTrans(x => ({ ...x, [m.id]: { status: 'error', show: true } }))
+    }
+  }
   const inputRef = useRef<HTMLInputElement>(null)
   const lastSent = useRef(0)
   const idRef = useRef(1000)
@@ -401,8 +415,16 @@ export default function CrewRooms({ user, onLogin, decor, waves }: Props) {
                         )
                       })()}
                       <div style={{ background: isMe ? `${color}18` : 'rgba(255,255,255,.7)', border: isMe ? `1px solid ${color}30` : '1px solid rgba(154,179,202,.2)', borderRadius: isMe ? '18px 18px 4px 18px' : '18px 18px 18px 4px', padding: '10px 14px', fontSize: 14, color: '#2c4a5c', lineHeight: 1.55, wordBreak: 'break-word' }}>{withTags(msg.text)}</div>
+                      {trans[msg.id]?.show && (
+                        <div style={{ marginTop: 6, fontSize: 13, lineHeight: 1.5, color: '#4a6a82', background: 'rgba(154,179,202,.14)', borderRadius: 12, padding: '8px 12px', textAlign: 'left' }}>
+                          {trans[msg.id].status === 'loading' && t("Translating…")}
+                          {trans[msg.id].status === 'error' && t("Sorry, we could not translate this right now.")}
+                          {trans[msg.id].status === 'done' && <Emo>{trans[msg.id].text ?? ''}</Emo>}
+                        </div>
+                      )}
                       <div style={{ fontSize: 10, color: '#9aaab0', marginTop: 4, textAlign: isMe ? 'right' : 'left', display: 'flex', gap: 10, justifyContent: isMe ? 'flex-end' : 'flex-start' }}>
                         <span>{msg.time}</span>
+                        <button onClick={() => translateMsg(msg)} style={{ background: 'none', border: 'none', padding: 0, fontSize: 10, color: '#7a9ab0', cursor: 'pointer', textDecoration: 'underline', fontFamily: 'Quicksand,sans-serif' }}>{trans[msg.id]?.show && trans[msg.id].status === 'done' ? t("Hide translation") : t("Translate")}</button>
                         {!isMe && me && inRoom && <button onClick={() => startReply(msg)} style={{ background: 'none', border: 'none', padding: 0, fontSize: 10, color: '#7a9ab0', cursor: 'pointer', textDecoration: 'underline', fontFamily: 'Quicksand,sans-serif' }}>{t("Reply")}</button>}
                         {!isMe && me && (reported.has(msg.id)
                           ? <span>{t("Reported. Thank you.")}</span>
