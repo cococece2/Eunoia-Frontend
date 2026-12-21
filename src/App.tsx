@@ -2,6 +2,7 @@ import { useState, useEffect, useRef, useCallback, isValidElement, cloneElement,
 import EiffelTower from './imports/Tower.png';
 import Kyoto from './imports/CherryBlossom.png';
 import { Icon, Emo, TrimImg } from './icons'
+import { Reveal, Card, Enter } from './motion'
 import Santorini from './imports/Santorini.png'
 import Bali from './imports/Flower.png';
 import Canada from './imports/Canada.png';
@@ -67,6 +68,8 @@ import { useAuth, todayKey, type SailLook } from './useAuth'
 import { useUserLetters, WriteLetterButton } from './UserLetters'
 import { pickDaily, useDailyExtras, type Quest } from './dailyQuests'
 import AuthPage from './AuthPage'
+import AccountPanel from './AccountPanel'
+import RecoveryCodeModal from './RecoveryCodeModal'
 import AdminPage from './AdminPage'
 import { MyLettersButton } from './MyLetters'
 import { NotificationsButton } from './Notifications'
@@ -1134,14 +1137,14 @@ function HeroSection({ onEnter, destination }:{onEnter:()=>void; destination:str
       <div className="hero-ship" style={{position:'absolute',bottom:'28%',left:'50%',transform:'translateX(-50%)'}}><ShipSVG size={130}/></div>
       <div style={{position:'absolute',bottom:'38%',left:'11%',opacity:.35}}><JellySVG color="#C6DDED" size={38}/></div>
       <div style={{position:'absolute',bottom:'44%',right:'15%',opacity:.28}}><JellySVG color="#dfeaeb" size={30}/></div>
-      <div className="animate-fade-in-up" style={{textAlign:'center',zIndex:2,padding:'0 24px',maxWidth:680}}>
-        <div style={{fontSize:12,letterSpacing:'.22em',color:'rgba(255,255,255,.85)',textTransform:'uppercase',fontWeight:700,marginBottom:16}}>{t("Your journey. Your pace. Your destination.")}</div>
-        <h1 className="font-display" style={{fontSize:'clamp(40px,7vw,70px)',fontWeight:300,lineHeight:1.15,color:'white',marginBottom:24}}>
+      <div style={{textAlign:'center',zIndex:2,padding:'0 24px',maxWidth:680}}>
+        <Enter order={0} style={{fontSize:12,letterSpacing:'.22em',color:'rgba(255,255,255,.85)',textTransform:'uppercase',fontWeight:700,marginBottom:16}}>{t("Your journey. Your pace. Your destination.")}</Enter>
+        <Enter as="h1" order={1} className="font-display" style={{fontSize:'clamp(40px,7vw,70px)',fontWeight:300,lineHeight:1.15,color:'white',marginBottom:24}}>
           {t("Chart your course to")} <em style={{fontStyle:'italic',color:'#f0e0a0'}}>{t("brighter waters.")}</em><br/>
-        </h1>
-        <p style={{fontSize:18,color:'rgba(255,255,255,.85)',lineHeight:1.75,marginBottom:40,maxWidth:480,margin:'0 auto 40px'}}>
+        </Enter>
+        <Enter as="p" order={2} style={{fontSize:18,color:'rgba(255,255,255,.85)',lineHeight:1.75,marginBottom:40,maxWidth:480,margin:'0 auto 40px'}}>
           {t("A safe haven for teens navigating anorexia and recovery. Choose your favorite destination, read warm letters from survivors, join your crew, find your lighthouse, and sail towards what makes you feel whole.")}
-        </p>
+        </Enter>
         <button onClick={()=>{setEntered(true);setTimeout(onEnter,500)}} style={{background:entered?'rgba(255,255,255,.18)':'rgba(255,255,255,.26)',color:'white',border:'1px solid rgba(255,255,255,.5)',borderRadius:50,padding:'16px 40px',fontSize:16,fontWeight:700,cursor:'pointer',letterSpacing:'.05em',transition:'all .3s',fontFamily:'Quicksand,sans-serif',backdropFilter:'blur(8px)', display:'inline-flex', alignItems: 'center', justifyContent:'center', gap:8}}>
           {entered?t("Setting sail…"):<><img src={Anchor} alt="Anchor" style={{ width: '1.8em', height: '1.1em', verticalAlign: 'middle', flexShrink: 0 }} /> {t("Begin the Journey")}</>}
         </button>
@@ -1170,7 +1173,7 @@ function DestinationSection({ selected, onSelect, progressXp, loggedIn, locked=f
   return (
     <section id="destination" style={{position:'relative',background:'linear-gradient(180deg,#dfeaeb 0%,#C6DDED 55%,#9AB3CA 100%)',padding:'100px 24px 130px',overflow:'hidden'}}>
       <OceanLife/>
-      <div style={{maxWidth:1000,margin:'0 auto',position:'relative',zIndex:2}}>
+      <Reveal style={{maxWidth:1000,margin:'0 auto',position:'relative',zIndex:2}}>
         <div style={{textAlign:'center',marginBottom:52}}>
           <div style={{fontSize:12,letterSpacing:'.2em',color:'#4a6a82',textTransform:'uppercase',fontWeight:700,marginBottom:14}}>{t("Where are you sailing?")}</div>
           <h2 className="font-display" style={{fontSize:'clamp(30px,5vw,50px)',fontWeight:400,color:'#2c4a5c',marginBottom:16,lineHeight:1.2}}>{t("Choose your")} <em style={{fontStyle:'italic',color:'#5a7a92'}}>{t("destination")}</em></h2>
@@ -1178,14 +1181,14 @@ function DestinationSection({ selected, onSelect, progressXp, loggedIn, locked=f
           {locked&&<VisitorNote text={t('Create a free account to choose your destination and set sail. You can look at every place first!')} onLogin={()=>onLocked?.()}/>}
         </div>
         <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(188px,1fr))',gap:14,marginBottom:48}}>
-          {DESTINATIONS.map(d=>(
-            <div key={d.id} className={`dest-card ${selected===d.id?'chosen':''}`} style={{background:selected===d.id?d.color:'rgba(248,243,238,.75)',borderRadius:20,padding:'22px 18px',textAlign:'center',backdropFilter:'blur(8px)'}} onClick={()=>pick(d.id)} role="button" tabIndex={0} onKeyDown={e=>{if(e.key==='Enter')onSelect(d.id)}}>
+          {DESTINATIONS.map((d,i)=>(
+            <Card index={i} key={d.id} className={`dest-card ${selected===d.id?'chosen':''}`} style={{background:selected===d.id?d.color:'rgba(248,243,238,.75)',borderRadius:20,padding:'22px 18px',textAlign:'center',backdropFilter:'blur(8px)'}} onClick={()=>pick(d.id)} role="button" tabIndex={0} onKeyDown={e=>{if(e.key==='Enter')onSelect(d.id)}}>
               <div style={{height:82,display:'flex',alignItems:'center',justifyContent:'center',marginBottom:12}}><DestPic id={d.id} flag={d.flag}/></div>
               <div style={{fontWeight:700,fontSize:15,color:'#2c4a5c',marginBottom:6}}>{t(d.label)}</div>
               <div style={{fontSize:13,color:'#6a8a98',lineHeight:1.55}}>{t(d.tagline)}</div>
               {selected===d.id&&<div style={{marginTop:10,fontSize:11,fontWeight:700,color:d.accent,letterSpacing:'.1em',textTransform:'uppercase'}}>
               <Icon name="anchor" size={16}/> {t("Your destination")}</div>}
-            </div>
+            </Card>
           ))}
         </div>
         {showMap&&selDest&&info&&(
@@ -1215,7 +1218,7 @@ function DestinationSection({ selected, onSelect, progressXp, loggedIn, locked=f
             </div>
           </div>
         )}
-      </div>
+      </Reveal>
       <Waves h={110} c1="#9AB3CA" c2="#7a9ab0" c3="#5a7a92"/>
     </section>
   )
@@ -1280,7 +1283,7 @@ function QuestSection({ totalXP, onXP, savedCompleted, onCompletedChange, locked
       {showConfetti&&<Confetti/>}
       {pending&&<ReflectionModal questText={pending.q.translations?.[lang]||t(pending.q.text)} prompt={promptFor(pending.q)} onSubmit={finish} onCancel={()=>setPending(null)}/>}
       {floats.map(f=><div key={f.id} className="xp-float" style={{left:f.x+8,top:f.y}}>+{f.val} XP</div>)}
-      <div style={{maxWidth:960,margin:'0 auto',position:'relative',zIndex:2}}>
+      <Reveal style={{maxWidth:960,margin:'0 auto',position:'relative',zIndex:2}}>
         <div style={{textAlign:'center',marginBottom:52}}>
           <div style={{fontSize:12,letterSpacing:'.2em',color:'#5a7a82',textTransform:'uppercase',fontWeight:700,marginBottom:14}}>{t("Ship's quest log")}</div>
           <h2 className="font-display" style={{fontSize:'clamp(30px,5vw,50px)',fontWeight:400,color:'#2c4a5c',marginBottom:16,lineHeight:1.2}}>{t("Daily")} <em style={{fontStyle:'italic',color:'#7a6a5a'}}>{t("Voyage Tasks")}</em></h2>
@@ -1336,7 +1339,7 @@ function QuestSection({ totalXP, onXP, savedCompleted, onCompletedChange, locked
           ))}
         </div>
         <GumballMachine/>
-      </div>
+      </Reveal>
       <Waves h={110} c1="#dfeaeb" c2="#C6DDED" c3="#9AB3CA"/>
     </section>
   )
@@ -1487,7 +1490,7 @@ function BottlesSection({ user, onLogin }:{user:{id:string;sailor:string}|null;o
   return (
     <section id="letters" style={{position:'relative',background:'linear-gradient(180deg,#dfeaeb 0%,#C6DDED 45%,#9AB3CA 100%)',padding:'120px 24px 110px',overflow:'hidden'}}>
       <OceanLife/>
-      <div style={{maxWidth:1100,margin:'0 auto',position:'relative',zIndex:2}}>
+      <Reveal style={{maxWidth:1100,margin:'0 auto',position:'relative',zIndex:2}}>
         <div style={{textAlign:'center',marginBottom:60}}>
           <div style={{fontSize:12,letterSpacing:'.2em',color:'#4a6a82',textTransform:'uppercase',fontWeight:700,marginBottom:16}}>{t("Messages from survivors")}</div>
           <h2 className="font-display" style={{fontSize:'clamp(30px,5vw,50px)',fontWeight:400,color:'#2c4a5c',marginBottom:18,lineHeight:1.2}}>{t("Letters in")} <em style={{fontStyle:'italic',color:'#5a7a92'}}>{t("Bottles")}</em></h2>
@@ -1495,7 +1498,7 @@ function BottlesSection({ user, onLogin }:{user:{id:string;sailor:string}|null;o
         </div>
         <BottleCarousel letters={[...LETTERS,...userLetters]} onOpen={handleBottleClick}/>
         <div style={{textAlign:'center',marginTop:20}}><WriteLetterButton user={user} onLogin={onLogin}/></div>
-      </div>
+      </Reveal>
       <SeabedDecor/>
       {openLetter&&<ScrollModal letter={openLetter} onClose={()=>setOpenLetter(null)}/>}
       <Waves h={100} c1="#9AB3CA" c2="#7a9ab0" c3="#5a7a92"/>
@@ -1526,7 +1529,7 @@ function CrewChatSection({ myName, myColor }:{myName:string;myColor:string}) {
   return (
     <section id="chat" style={{position:'relative',background:'linear-gradient(180deg,#f8f3ee 0%,#E0D8D0 45%,#dfeaeb 100%)',padding:'100px 24px 130px',overflow:'hidden'}}>
       <OceanLife/>
-      <div style={{maxWidth:760,margin:'0 auto',position:'relative',zIndex:2}}>
+      <Reveal style={{maxWidth:760,margin:'0 auto',position:'relative',zIndex:2}}>
         <div style={{textAlign:'center',marginBottom:44}}>
           <div style={{fontSize:12,letterSpacing:'.2em',color:'#5a7a82',textTransform:'uppercase',fontWeight:700,marginBottom:14}}>Anonymous crew chat</div>
           <h2 className="font-display" style={{fontSize:'clamp(28px,4vw,46px)',fontWeight:400,color:'#2c4a5c',marginBottom:16,lineHeight:1.2}}>You are not sailing <em style={{fontStyle:'italic',color:'#7a6a5a'}}>alone</em></h2>
@@ -1568,7 +1571,7 @@ function CrewChatSection({ myName, myColor }:{myName:string;myColor:string}) {
           </div>
         </div>
         <p style={{textAlign:'center',fontSize:12,color:'#8a9aaa',marginTop:14,lineHeight:1.6}}><Emo>Safe, anonymous peer support, not a substitute for professional help. Be kind ♡</Emo></p>
-      </div>
+      </Reveal>
       <Waves h={110} c1="#dfeaeb" c2="#C6DDED" c3="#9AB3CA"/>
     </section>
   )
@@ -1603,7 +1606,7 @@ function LighthouseSection() {
   return (
     <section id="lighthouse" style={{position:'relative',background:'linear-gradient(180deg,#dfeaeb 0%,#E0D8D0 50%,#f8f3ee 100%)',padding:'120px 24px',overflow:'hidden'}}>
       <div style={{position:'absolute',right:'5%',top:'8%',width:500,height:500,borderRadius:'50%',background:'radial-gradient(circle,rgba(196,154,66,.07) 0%,transparent 70%)',pointerEvents:'none'}}/>
-      <div style={{maxWidth:1100,margin:'0 auto',position:'relative',zIndex:2}}>
+      <Reveal style={{maxWidth:1100,margin:'0 auto',position:'relative',zIndex:2}}>
         {/* Header */}
         <div style={{display:'flex',alignItems:'flex-start',gap:48,marginBottom:52,flexWrap:'wrap'}}>
           <div style={{flex:'1 1 300px'}}>
@@ -1810,7 +1813,7 @@ function LighthouseSection() {
             </div>
           </div>
         )}
-      </div>
+      </Reveal>
       <Waves h={100} c1="#E0D8D0" c2="#C6DDED" c3="#9AB3CA"/>
     </section>
   )
@@ -1860,7 +1863,7 @@ function Footer() {
   )
 }
 
-function Nav({ active, destination, user, onLogin, onLogout }:{active:string;destination:string|null;user:{id:string;sailor:string}|null;onLogin:()=>void;onLogout:()=>void}) {
+function Nav({ active, destination, user, onLogin, onAccount }:{active:string;destination:string|null;user:{id:string;sailor:string}|null;onLogin:()=>void;onAccount:()=>void}) {
   const { t } = useI18n()
   const [scrolled, setScrolled] = useState(false)
     const pill: React.CSSProperties = {background:scrolled?'rgba(154,179,202,.18)':'rgba(255,255,255,.2)',color:scrolled?'#3a5a72':'white',padding:'7px 18px',borderRadius:50,fontSize:12,fontWeight:700,border:scrolled?'1px solid rgba(154,179,202,.3)':'1px solid rgba(255,255,255,.38)',letterSpacing:'.06em',textTransform:'uppercase',backdropFilter:'blur(4px)',cursor:'pointer',fontFamily:'Quicksand,sans-serif'}
@@ -1881,7 +1884,7 @@ function Nav({ active, destination, user, onLogin, onLogout }:{active:string;des
         {user&&<MyLettersButton uid={user.id} style={pill}/>}
         {user&&<NotificationsButton uid={user.id} style={pill}/>}
         {user
-          ? <button onClick={onLogout} title={t("Log out")} style={pill}>{user.sailor} · {t("Log out")}</button>
+          ? <button onClick={onAccount} title={t("My account")} style={pill}>{user.sailor} · {t("Account")}</button>
           : <button onClick={onLogin} style={pill}>{t("Log in")}</button>}
       </div>
     </nav>
@@ -1914,6 +1917,7 @@ function MainSite() {
   const [myColor] = useState(()=>SAILOR_COLORS[Math.floor(Math.random()*SAILOR_COLORS.length)])
     const auth = useAuth()
   const [showAuth, setShowAuth] = useState(false)
+  const [showAccount, setShowAccount] = useState(false)
   const [authReason, setAuthReason] = useState('')
   const [savedCompleted, setSavedCompleted] = useState<string[]|undefined>(undefined)
   const [doneToday, setDoneToday] = useState(0)
@@ -1977,12 +1981,14 @@ function MainSite() {
 
   return (
     <div style={{fontFamily:'Quicksand,sans-serif'}}>
-            <Nav active={activeSection} destination={destination} user={auth.user} onLogin={()=>setShowAuth(true)} onLogout={auth.signOut}/>
+            <Nav active={activeSection} destination={destination} user={auth.user} onLogin={()=>setShowAuth(true)} onAccount={()=>setShowAccount(true)}/>
       {arrived&&!arriveDismissed&&destInfo&&route&&(
         <Arrival place={t(destInfo.label)} tagline={destInfo.tagline} accent={destInfo.accent} nm={route.total} days={daysAtSteadyPace(route)}
           onNew={newJourney} onEnd={endJourney} onStay={closeArrival}/>
       )}
-      {showAuth&&!auth.user&&<AuthPage enabled={auth.enabled} reason={authReason} onClose={()=>{setShowAuth(false);setAuthReason('')}} signIn={auth.signIn} signUp={auth.signUp}/>}
+      {showAuth&&!auth.user&&<AuthPage enabled={auth.enabled} reason={authReason} onClose={()=>{setShowAuth(false);setAuthReason('')}} signIn={auth.signIn} signUp={auth.signUp} resetPassword={auth.resetPassword}/>}
+      {showAccount&&auth.user&&<AccountPanel sailor={auth.user.sailor} onNewCode={auth.newRecoveryCode} onLogout={()=>{setShowAccount(false);auth.signOut()}} onClose={()=>setShowAccount(false)}/>}
+      {auth.recoveryCode&&auth.user&&<RecoveryCodeModal code={auth.recoveryCode} sailor={auth.user.sailor} onDone={auth.clearRecoveryCode}/>}
       {journeyStarted&&(
         <div style={{position:'fixed',right:18,top:'50%',transform:'translateY(-50%)',zIndex:40,display:'flex',flexDirection:'column',gap:9}}>
           {['hero','destination','quests','storm','letters','chat','sailor','notebook','feedback','lighthouse','shore'].map(id=>(

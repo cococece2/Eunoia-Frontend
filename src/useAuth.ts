@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { supabase } from './lib/supabase'
+import { NAME_OK, toLoginEmail } from './lib/loginName'
 
 type AuthSession = { user: { id: string } }
 
@@ -17,17 +18,20 @@ export type Voyage = { destination: string | null; start: number }
 // A saved avatar (hat, jacket, ...) and which cabin decorations are placed.
 export type SailLook = { avatar: Record<string, string>; placed: string[] }
 
-export type AuthResult = { error?: string; needsConfirm?: boolean }
+export type AuthResult = { error?: string; needsConfirm?: boolean; recoveryCode?: string }
 
 // Today's date on the person's own device, as YYYY-MM-DD. Daily quests reset when this changes.
 export const todayKey = () => new Date().toLocaleDateString('en-CA')
 
 function friendly(message: string) {
   if (/invalid login/i.test(message)) return 'That email and password do not match.'
-  if (/already registered/i.test(message)) return 'That email already has an account. Try logging in.'
+  if (/already registered/i.test(message)) return 'That sailor name is already taken. Try another one.'
+  if (/invalid/i.test(message) && /email/i.test(message)) return 'Sign-up is not set up correctly yet. Please tell the site owner.'
+  if (/rate limit|too many/i.test(message)) return 'Too many tries. Please wait a few minutes and try again.'
   if (/password/i.test(message) && /characters/i.test(message)) return 'Choose a longer password (8+ characters).'
   return message
 }
+
 
 export function useAuth() {
   const [session, setSession] = useState<AuthSession | null>(null)
@@ -98,25 +102,65 @@ export function useAuth() {
     return () => { cancelled = true }
   }, [uid])
 
-  const signIn = useCallback(async (email: string, password: string): Promise<AuthResult> => {
+  // A recovery code that has been made but not yet saved by the person. It is kept for this browser tab, so that
+  // reloading the page before saving it does not lose it.
+  const [recoveryCode, setRecoveryCodeState] = useState<string | null>(() => {
+    try { return sessionStorage.getItem('pending-recovery-code') } catch { return null }
+  })
+  const setRecoveryCode = useCallback((code: string | null) => {
+    setRecoveryCodeState(code)
+    try { code ? sessionStorage.setItem('pending-recovery-code', code) : sessionStorage.removeItem('pending-recovery-code') } catch { /* private mode */ }
+  }, [])
+
+  /** `nameOrEmail` is a sailor name, or a full email for older accounts that signed up with one. */
+  const signIn = useCallback(async (nameOrEmail: string, password: string): Promise<AuthResult> => {
     if (!supabase) return { error: 'Login is not connected yet.' }
-    const { error } = await supabase.auth.signInWithPassword({ email, password })
+    const { error } = await supabase.auth.signInWithPassword({ email: toLoginEmail(nameOrEmail), password })
     return error ? { error: friendly(error.message) } : {}
   }, [])
 
-  const signUp = useCallback(async (email: string, password: string, sailorName: string): Promise<AuthResult> => {
+  /** Creates an account from a sailor name and password, then makes the first recovery code. */
+  const signUp = useCallback(async (sailorName: string, password: string): Promise<AuthResult> => {
     if (!supabase) return { error: 'Login is not connected yet.' }
+    if (!NAME_OK.test(sailorName)) return { error: 'Use 3 to 20 letters, numbers or underscores for your sailor name.' }
+    const free = await supabase.rpc('sailor_name_available', { p_name: sailorName })
+    if (!free.error && free.data === false) return { error: 'That sailor name is already taken. Try another one.' }
     const { data, error } = await supabase.auth.signUp({
-      email,
+      email: toLoginEmail(sailorName),
       password,
       options: { data: { sailor_name: sailorName } },
     })
     if (error) return { error: friendly(error.message) }
-    // If "Confirm email" is on in Supabase, there is no session until they click the email link.
-    return { needsConfirm: !data.session }
-  }, [])
+    // With "Confirm email" switched on there is no session, and nobody can ever confirm a made-up address.
+    if (!data.session) return { error: 'Sign-up is not set up correctly yet. Please tell the site owner.' }
+    const code = await supabase.rpc('create_recovery_code')
+    if (code.error || typeof code.data !== 'string') return {}   // the account exists; they can make a code later in My account
+    setRecoveryCode(code.data)
+    return { recoveryCode: code.data }
+  }, [setRecoveryCode])
 
-  const signOut = useCallback(async () => { await supabase?.auth.signOut() }, [])
+  /** Forgot password: sailor name + recovery code + a new password. Logs them in and hands back a fresh code. */
+  const resetPassword = useCallback(async (sailorName: string, code: string, newPassword: string): Promise<AuthResult> => {
+    if (!supabase) return { error: 'Login is not connected yet.' }
+    const { data, error } = await supabase.rpc('reset_password_with_code', { p_name: sailorName.trim(), p_code: code, p_new_password: newPassword })
+    if (error) return { error: friendly(error.message) }
+    if (data === 'LOCKED') return { error: 'Too many wrong tries. Please wait 15 minutes and try again.' }
+    if (typeof data !== 'string') return { error: 'That sailor name and recovery code do not match.' }
+    setRecoveryCode(data)
+    const res = await signIn(sailorName, newPassword)
+    return res.error ? res : { recoveryCode: data }
+  }, [setRecoveryCode, signIn])
+
+  /** Makes a new recovery code for the person who is logged in (the old one stops working). */
+  const newRecoveryCode = useCallback(async (): Promise<AuthResult> => {
+    if (!supabase) return { error: 'Login is not connected yet.' }
+    const { data, error } = await supabase.rpc('create_recovery_code')
+    if (error || typeof data !== 'string') return { error: error?.message ?? 'Could not make a code. Please try again.' }
+    setRecoveryCode(data)
+    return { recoveryCode: data }
+  }, [setRecoveryCode])
+
+  const signOut = useCallback(async () => { setRecoveryCode(null); await supabase?.auth.signOut() }, [setRecoveryCode])
 
   const saveProgress = useCallback(async (xp: number, completed: string[], day: string) => {
     if (!supabase || !uid) return
@@ -149,6 +193,10 @@ export function useAuth() {
     user: profile ? { id: profile.id, sailor: profile.sailor_name } : null,
     signIn,
     signUp,
+    resetPassword,
+    newRecoveryCode,
+    recoveryCode,
+    clearRecoveryCode: () => setRecoveryCode(null),
     signOut,
     saveProgress,
   }

@@ -3,6 +3,7 @@ import { Icon } from './icons'
 import Anchor from './imports/Anchor.png'
 import type { AuthResult } from './useAuth'
 import { useI18n } from './i18n'
+import { NAME_OK } from './lib/loginName'
 
 const SAILOR_NAMES = ['CoralDrifter','TealHarbor','SeaSprite','SilverWave','MoonRipple','PearlTide','AquaLight','StormBreaker']
 const suggestName = () => `${SAILOR_NAMES[Math.floor(Math.random() * SAILOR_NAMES.length)]}${Math.floor(Math.random() * 90) + 10}`
@@ -11,8 +12,9 @@ type Props = {
   reason?: string   // why we are asking, e.g. "Create an account to choose your destination"
   enabled: boolean
   onClose: () => void
-  signIn: (email: string, password: string) => Promise<AuthResult>
-  signUp: (email: string, password: string, sailorName: string) => Promise<AuthResult>
+  signIn: (nameOrEmail: string, password: string) => Promise<AuthResult>
+  signUp: (sailorName: string, password: string) => Promise<AuthResult>
+  resetPassword: (sailorName: string, code: string, newPassword: string) => Promise<AuthResult>
 }
 
 const input: React.CSSProperties = {
@@ -22,11 +24,13 @@ const input: React.CSSProperties = {
 }
 const label: React.CSSProperties = { fontSize: 12, fontWeight: 700, color: '#5a7a82', letterSpacing: '.06em', textTransform: 'uppercase', marginBottom: 6, display: 'block' }
 
-export default function AuthPage({ enabled, onClose, signIn, signUp, reason }: Props) {
+export default function AuthPage({ enabled, onClose, signIn, signUp, resetPassword, reason }: Props) {
   const { t, tr } = useI18n()
-  const [mode, setMode] = useState<'login' | 'join'>('login')
-  const [email, setEmail] = useState('')
+  const [mode, setMode] = useState<'login' | 'join' | 'reset'>('login')
+  const [who, setWho] = useState('')          // sailor name on log in / reset (or an email for older accounts)
+  const [code, setCode] = useState('')
   const [password, setPassword] = useState('')
+  const [confirm, setConfirm] = useState('')
   const [name, setName] = useState(suggestName)
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
@@ -42,15 +46,19 @@ export default function AuthPage({ enabled, onClose, signIn, signUp, reason }: P
     e.preventDefault()
     setError(''); setNotice('')
     if (mode === 'join') {
-      if (name.trim().length < 3 || name.trim().length > 20) return setError(t("Pick a sailor name between 3 and 20 characters."))
+      if (!NAME_OK.test(name.trim())) return setError(t("Use 3 to 20 letters, numbers or underscores for your sailor name."))
+    }
+    if (mode === 'join' || mode === 'reset') {
       if (password.length < 8) return setError(t("Your password needs at least 8 characters."))
+      if (password !== confirm) return setError(t("The two passwords do not match. Please retype it."))
     }
     setBusy(true)
-    const res = mode === 'login' ? await signIn(email.trim(), password) : await signUp(email.trim(), password, name.trim())
+    const res = mode === 'login' ? await signIn(who.trim(), password)
+      : mode === 'join' ? await signUp(name.trim(), password)
+      : await resetPassword(who.trim(), code, password)
     setBusy(false)
     if (res.error) return setError(t(res.error))
-    if (res.needsConfirm) return setNotice(t("Almost there! Check your email for a link to confirm your account, then log in."))
-    onClose()
+    onClose()   // a new recovery code, if there is one, is shown by the page behind this window
   }
 
   const focus = (e: React.FocusEvent<HTMLInputElement>) => { e.target.style.borderColor = 'rgba(154,179,202,.65)' }
@@ -68,14 +76,14 @@ export default function AuthPage({ enabled, onClose, signIn, signUp, reason }: P
             <div role="status" style={{ marginBottom: 14, fontSize: 13.5, lineHeight: 1.55, color: '#5a4020', background: 'rgba(196,154,66,.12)', border: '1px solid rgba(196,154,66,.3)', borderRadius: 14, padding: '10px 14px' }}><Icon name="lock" /> {reason}</div>
           )}
           <h2 className="font-display" style={{ fontSize: 30, fontWeight: 400, color: '#2c4a5c', lineHeight: 1.2, margin: 0 }}>
-            {mode === 'login' ? tr("Welcome <i>back</i>") : tr("Join the <i>crew</i>")}
+            {mode === 'login' ? tr("Welcome <i>back</i>") : mode === 'join' ? tr("Join the <i>crew</i>") : tr("Reset your <i>password</i>")}
           </h2>
           <p style={{ fontSize: 14, color: '#6a8a98', lineHeight: 1.6, margin: '10px 0 0' }}>
-            {mode === 'login' ? t("Pick up your voyage where you left off.") : t("Save your XP and quests, and chat with the crew.")}
+            {mode === 'login' ? t("Pick up your voyage where you left off.") : mode === 'join' ? t("Save your XP and quests, and chat with the crew.") : t("Use the recovery code you saved when you joined.")}
           </p>
         </div>
 
-        <div style={{ display: 'flex', background: 'rgba(154,179,202,.16)', borderRadius: 50, padding: 4, marginBottom: 20 }}>
+        {mode !== 'reset' && <div style={{ display: 'flex', background: 'rgba(154,179,202,.16)', borderRadius: 50, padding: 4, marginBottom: 20 }}>
           {(['login', 'join'] as const).map(m => (
             <button key={m} type="button" onClick={() => { setMode(m); setError(''); setNotice('') }}
               style={{ flex: 1, border: 'none', borderRadius: 50, padding: '9px 0', fontSize: 13, fontWeight: 700, cursor: 'pointer', fontFamily: 'Quicksand,sans-serif', transition: 'all .2s',
@@ -83,7 +91,7 @@ export default function AuthPage({ enabled, onClose, signIn, signUp, reason }: P
               {m === 'login' ? t("Log in") : t("Sign up")}
             </button>
           ))}
-        </div>
+        </div>}
 
         {!enabled && (
           <div style={{ background: 'rgba(196,154,66,.1)', border: '1px solid rgba(196,154,66,.3)', borderRadius: 14, padding: '10px 14px', fontSize: 12.5, color: '#5a4020', lineHeight: 1.55, marginBottom: 16 }}>
@@ -92,33 +100,60 @@ export default function AuthPage({ enabled, onClose, signIn, signUp, reason }: P
         )}
 
         <form onSubmit={submit} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-          {mode === 'join' && (
+          {mode === 'join' ? (
             <div>
               <label style={label} htmlFor="sailor">{t("Your sailor name")}</label>
               <div style={{ display: 'flex', gap: 8 }}>
-                <input id="sailor" value={name} onChange={e => setName(e.target.value)} maxLength={20} style={input} onFocus={focus} onBlur={blur} />
+                <input id="sailor" value={name} onChange={e => setName(e.target.value.replace(/[^A-Za-z0-9_]/g, ''))} maxLength={20} autoComplete="username" autoCapitalize="none" spellCheck={false} style={input} onFocus={focus} onBlur={blur} />
                 <button type="button" onClick={() => setName(suggestName())} title={t("Suggest another name")}
                   style={{ border: '1.5px solid rgba(154,179,202,.28)', background: 'rgba(255,255,255,.8)', borderRadius: 14, padding: '0 14px', cursor: 'pointer', fontSize: 16 }}><Icon name="shimmer" em={1.3} /></button>
               </div>
-              <div style={{ fontSize: 11.5, color: '#8a9aaa', marginTop: 6, lineHeight: 1.5 }}>{t("This is the only name the crew sees. Never your email or real name.")}</div>
+              <div style={{ fontSize: 11.5, color: '#8a9aaa', marginTop: 6, lineHeight: 1.5 }}>{t("You log in with this name, and it is the only name the crew sees. No email needed. Use letters, numbers and _ only.")}</div>
+            </div>
+          ) : (
+            <div>
+              <label style={label} htmlFor="who">{t("Sailor name")}</label>
+              <input id="who" required value={who} onChange={e => setWho(e.target.value)} autoComplete="username" autoCapitalize="none" spellCheck={false} style={input} onFocus={focus} onBlur={blur} />
+              {mode === 'login' && <div style={{ fontSize: 11.5, color: '#8a9aaa', marginTop: 6, lineHeight: 1.5 }}>{t("Signed up with an email before? You can type that email here instead.")}</div>}
+            </div>
+          )}
+          {mode === 'reset' && (
+            <div>
+              <label style={label} htmlFor="code">{t("Recovery code")}</label>
+              <input id="code" required value={code} onChange={e => setCode(e.target.value.toUpperCase())} autoComplete="off" autoCapitalize="characters" spellCheck={false} placeholder="XXXX-XXXX-XXXX-XXXX-XXXX" style={{ ...input, fontFamily: 'ui-monospace, Menlo, monospace', letterSpacing: '.06em' }} onFocus={focus} onBlur={blur} />
             </div>
           )}
           <div>
-            <label style={label} htmlFor="email">{t("Email")}</label>
-            <input id="email" type="email" required autoComplete="email" value={email} onChange={e => setEmail(e.target.value)} style={input} onFocus={focus} onBlur={blur} />
-          </div>
-          <div>
-            <label style={label} htmlFor="password">{t("Password")}</label>
+            <label style={label} htmlFor="password">{mode === 'reset' ? t("New password") : t("Password")}</label>
             <input id="password" type="password" required autoComplete={mode === 'login' ? 'current-password' : 'new-password'} value={password} onChange={e => setPassword(e.target.value)} style={input} onFocus={focus} onBlur={blur} />
           </div>
+          {mode !== 'login' && (
+            <div>
+              <label style={label} htmlFor="confirm">{t("Retype password")}</label>
+              <input id="confirm" type="password" required autoComplete="new-password" value={confirm} onChange={e => setConfirm(e.target.value)} style={input} onFocus={focus} onBlur={blur} />
+              {confirm.length > 0 && (
+                <div role="status" style={{ fontSize: 11.5, marginTop: 6, color: confirm === password ? '#4a6a58' : '#8a5a5a' }}>
+                  {confirm === password ? t("The passwords match.") : t("The passwords do not match yet.")}
+                </div>
+              )}
+            </div>
+          )}
 
           {error && <div role="alert" style={{ fontSize: 13, color: '#8a5a5a', background: 'rgba(138,90,90,.08)', borderRadius: 12, padding: '9px 14px', lineHeight: 1.5 }}>{error}</div>}
           {notice && <div style={{ fontSize: 13, color: '#4a6a58', background: 'rgba(106,138,120,.12)', borderRadius: 12, padding: '9px 14px', lineHeight: 1.5 }}>{notice}</div>}
 
           <button type="submit" disabled={busy || !enabled}
             style={{ marginTop: 4, background: busy || !enabled ? 'rgba(154,179,202,.3)' : 'linear-gradient(135deg,#9AB3CA,#7a9ab0)', color: 'white', border: 'none', borderRadius: 50, padding: '14px 0', fontSize: 15, fontWeight: 700, letterSpacing: '.04em', cursor: busy || !enabled ? 'default' : 'pointer', fontFamily: 'Quicksand,sans-serif', transition: 'all .2s' }}>
-            {busy ? t("Setting sail…") : mode === 'login' ? t("Log in") : t("Join the crew")}
+            {busy ? t("Setting sail…") : mode === 'login' ? t("Log in") : mode === 'join' ? t("Join the crew") : t("Reset my password")}
           </button>
+          {mode === 'login' && (
+            <button type="button" onClick={() => { setMode('reset'); setError(''); setNotice('') }}
+              style={{ background: 'none', border: 'none', color: '#5a7a92', fontSize: 13, textDecoration: 'underline', cursor: 'pointer', fontFamily: 'Quicksand,sans-serif' }}>{t("Forgot your password?")}</button>
+          )}
+          {mode === 'reset' && (
+            <button type="button" onClick={() => { setMode('login'); setError(''); setNotice('') }}
+              style={{ background: 'none', border: 'none', color: '#5a7a92', fontSize: 13, textDecoration: 'underline', cursor: 'pointer', fontFamily: 'Quicksand,sans-serif' }}>{t("Back to log in")}</button>
+          )}
         </form>
 
         <p style={{ fontSize: 11.5, color: '#8a9aaa', textAlign: 'center', lineHeight: 1.6, margin: '18px 0 0' }}>

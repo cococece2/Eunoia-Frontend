@@ -1,7 +1,7 @@
 import { createClient } from '@supabase/supabase-js'
 
 // These two values come from your Supabase project (Project Settings → API).
-// Put them in a file called .env.local — see SETUP.md.
+// Put them in a file called .env.local, see SETUP.md.
 const url = import.meta.env.VITE_SUPABASE_URL as string | undefined
 const key = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined
 
