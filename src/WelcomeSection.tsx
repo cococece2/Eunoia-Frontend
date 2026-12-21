@@ -8,6 +8,7 @@ type Props = {
   isTop: boolean      // true once they reached the top rank
   done: number        // quests done today
   total: number       // quests available today
+  streak?: { count: number; best: number; gained: number; special: string | null } | null   // login streak (null until it has loaded)
 }
 
 // One short, kind line per day. Same line for everyone on the same day.
@@ -19,13 +20,23 @@ const THOUGHTS = [
   'Small steps still move the ship.',
 ]
 
+// Why a day paid 25 XP instead of 15 (the server sends the key)
+const SPECIAL: Record<string, string> = {
+  newyear: "Special day: New Year's Day, bonus XP!",
+  selfcare: 'Special day: Self-Care Day, bonus XP!',
+  mentalhealth: 'Special day: World Mental Health Day, bonus XP!',
+  kindness: 'Special day: World Kindness Day, bonus XP!',
+  christmas: 'Special day: Christmas Day, bonus XP!',
+  milestone: 'Streak milestone, bonus XP!',
+}
+
 const linkBtn: React.CSSProperties = {
   display: 'inline-block', textDecoration: 'none', borderRadius: 50, padding: '11px 24px', fontSize: 14, fontWeight: 700,
   fontFamily: 'Quicksand,sans-serif', background: 'rgba(255,255,255,.7)', color: '#3a5a72', border: '1.5px solid rgba(154,179,202,.45)',
 }
 
 /** A personal welcome for people who are logged in. Shows their rank, progress and today's quests. */
-export default function WelcomeSection({ name, rank, xp, nextXp, isTop, done, total }: Props) {
+export default function WelcomeSection({ name, rank, xp, nextXp, isTop, done, total, streak }: Props) {
   const { t } = useI18n()
   const dayIndex = Math.floor(new Date().getTime() / 86_400_000)
   const thought = THOUGHTS[dayIndex % THOUGHTS.length]
@@ -60,6 +71,23 @@ export default function WelcomeSection({ name, rank, xp, nextXp, isTop, done, to
             </div>
             <div style={{ fontSize: 13, color: '#4a6a82' }}>{t('{done} of {total} quests done today', { done, total })}</div>
           </div>
+          {streak && streak.count > 0 && (
+            <div style={{ background: 'rgba(240,208,128,.28)', borderRadius: 18, padding: '16px 18px' }}>
+              <div style={{ fontSize: 12, fontWeight: 700, color: '#7a5a20', textTransform: 'uppercase', letterSpacing: '.08em', marginBottom: 6 }}>{t('Day streak')}</div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 6 }}>
+                <svg width="30" height="36" viewBox="0 0 24 28" aria-hidden="true" style={{ flexShrink: 0 }}>
+                  <path d="M12 1c1 5-5 7-5 14a7 7 0 0 0 14 0c0-3-1.5-5-3-6.500-.3 2-1.300 3.200-2.500 3.500C16 7 14 3.500 12 1z" fill="#e0894a" />
+                  <path d="M12 14c.6 2.500-2.500 3.500-2.500 6a2.500 2.500 0 0 0 5 0c0-1.800-1.300-2.800-2.500-6z" fill="#f6d27a" />
+                </svg>
+                <div className="font-display" style={{ fontSize: 34, lineHeight: 1, color: '#2c4a5c' }}>{streak.count}</div>
+              </div>
+              <div style={{ fontSize: 13, color: '#4a6a82' }}>
+                {streak.gained > 0 ? t('+{n} XP for coming back today!', { n: streak.gained }) : t('You already checked in today. See you tomorrow!')}
+                {streak.gained > 0 && streak.special && <span style={{ display: 'block', fontSize: 12, color: '#9a6a20', fontWeight: 700, marginTop: 2 }}>{t(SPECIAL[streak.special] ?? SPECIAL.milestone)}</span>}
+                {streak.best > streak.count && <span style={{ display: 'block', fontSize: 12, color: '#7a8a98', marginTop: 2 }}>{t('Best streak: {n} days', { n: streak.best })}</span>}
+              </div>
+            </div>
+          )}
         </div>
 
         <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>

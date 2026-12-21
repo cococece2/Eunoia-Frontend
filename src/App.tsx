@@ -167,16 +167,18 @@ const QUEST_CATS = [
     quests:[{id:'t1',text:'Find one small thing today that makes you smile',xp:10},{id:'t2',text:'Look through photos or memories that make you feel warm',xp:15},{id:'t3',text:'Do something just for fun, with no point or goal',xp:20}] },
 ]
 const ALL_QUESTS = QUEST_CATS.flatMap(c => c.quests)
-const MAX_XP = ALL_QUESTS.reduce((s,q) => s + q.xp, 0)
+// Levelling is slow on purpose: about 4,000 XP to reach Captain (roughly a month or two of steady daily use).
+const RANK_AT = { mate: 1000, navigator: 2200, captain: 4000 }
+const MAX_XP = RANK_AT.captain
 function xpLevel(xp: number) {
-  if (xp < 50)  return { rank:'Deckhand',   icon: <img src={Bucket} alt="Bucket" style={{ width: '60px', height: '60px', objectFit: 'contain', verticalAlign: 'middle' }} />, next:50 }
-  if (xp < 110) return { rank:'First Mate', icon: <img src={Compass} alt="Compass" style={{ width: '60px', height: '60px', objectFit: 'contain', verticalAlign: 'middle' }} />, next:110 }
-  if (xp < 175) return { rank:'Navigator',  icon: <img src={Wheel} alt="Wheel" style={{ width: '60px', height: '60px', objectFit: 'contain', verticalAlign: 'middle' }} />,  next:175 }
+  if (xp < RANK_AT.mate)  return { rank:'Deckhand',   icon: <img src={Bucket} alt="Bucket" style={{ width: '60px', height: '60px', objectFit: 'contain', verticalAlign: 'middle' }} />, next:RANK_AT.mate }
+  if (xp < RANK_AT.navigator) return { rank:'First Mate', icon: <img src={Compass} alt="Compass" style={{ width: '60px', height: '60px', objectFit: 'contain', verticalAlign: 'middle' }} />, next:RANK_AT.navigator }
+  if (xp < RANK_AT.captain) return { rank:'Navigator',  icon: <img src={Wheel} alt="Wheel" style={{ width: '60px', height: '60px', objectFit: 'contain', verticalAlign: 'middle' }} />,  next:RANK_AT.captain }
   return               { rank:'Captain',    icon: <img src={Hat} alt="Hat" style={{ width: '60px', height: '60px', objectFit: 'contain', verticalAlign: 'middle' }} />,  next:MAX_XP }
 }
 const BADGES = [
-  {id:'first',xp:20,icon:<img src={Wave} alt="Wave" style={{ width: '35px', height: '20px', verticalAlign: 'middle' }} />,label:'First Wave'},{id:'steady',xp:60,icon:<img src={Anchor} alt="Anchor" style={{ width: '35px', height: '20px', verticalAlign: 'middle' }} />,label:'Steady Sailor'},
-  {id:'nav',xp:120,icon:<img src={Compass} alt="Compass" style={{ width: '35px', height: '20px', verticalAlign: 'middle' }} />,label:'Navigator'},{id:'cap',xp:180,icon: <img src={Hat} alt="Hat" style={{ width: '30px', height: '20px', verticalAlign: 'middle' }} />,label:'Captain'},
+  {id:'first',xp:200,icon:<img src={Wave} alt="Wave" style={{ width: '35px', height: '20px', verticalAlign: 'middle' }} />,label:'First Wave'},{id:'steady',xp:1000,icon:<img src={Anchor} alt="Anchor" style={{ width: '35px', height: '20px', verticalAlign: 'middle' }} />,label:'Steady Sailor'},
+  {id:'nav',xp:2200,icon:<img src={Compass} alt="Compass" style={{ width: '35px', height: '20px', verticalAlign: 'middle' }} />,label:'Navigator'},{id:'cap',xp:4000,icon: <img src={Hat} alt="Hat" style={{ width: '30px', height: '20px', verticalAlign: 'middle' }} />,label:'Captain'},
 ]
 
 // ── Chat data ─────────────────────────────────────────────────────────────────
@@ -232,33 +234,33 @@ const AVATAR_OPTIONS = {
   hats: [
     { id:'sailor',  label:"Sailor Cap",      cost:0,   baseUnlocked:true  },
     { id:'beanie',  label:"Cozy Beanie",     cost:0,   baseUnlocked:true  },
-    { id:'flower',  label:"Flower Crown",    cost:60,  baseUnlocked:false },
-    { id:'captain', label:"Captain's Hat",   cost:130, baseUnlocked:false },
+    { id:'flower',  label:"Flower Crown",    cost:1200,  baseUnlocked:false },
+    { id:'captain', label:"Captain's Hat",   cost:2600, baseUnlocked:false },
   ],
   jackets: [
     { id:'stripes', label:"Sailor Stripes",  cost:0,   baseUnlocked:true,  color:'#9AB3CA' },
     { id:'pink',    label:"Pink Hoodie",     cost:0,   baseUnlocked:true,  color:'#f0b4b4' },
-    { id:'mint',    label:"Mint Jacket",     cost:70,  baseUnlocked:false, color:'#a0d4b4' },
-    { id:'navy',    label:"Navy Coat",       cost:120, baseUnlocked:false, color:'#3a5a72' },
+    { id:'mint',    label:"Mint Jacket",     cost:1400,  baseUnlocked:false, color:'#a0d4b4' },
+    { id:'navy',    label:"Navy Coat",       cost:2400, baseUnlocked:false, color:'#3a5a72' },
   ],
   accessories: [
     { id:'none',      label:"None",          cost:0,  baseUnlocked:true  },
     { id:'telescope', label:"Telescope",     cost:0,  baseUnlocked:true  },
-    { id:'compass',   label:"Compass",       cost:50, baseUnlocked:false },
-    { id:'necklace',  label:"Anchor Pendant",cost:75, baseUnlocked:false },
+    { id:'compass',   label:"Compass",       cost:1000, baseUnlocked:false },
+    { id:'necklace',  label:"Anchor Pendant",cost:1500, baseUnlocked:false },
   ],
   auras: [
     { id:'none',    label:"None",            cost:0,   baseUnlocked:true,  color:'transparent' },
     { id:'sparkle', label:"Sparkle ✦",       cost:0,   baseUnlocked:true,  color:'#f0d080'     },
-    { id:'ocean',   label:"Ocean Glow",      cost:85,  baseUnlocked:false, color:'#9AB3CA'     },
-    { id:'cozy',    label:"Warm Glow",       cost:100, baseUnlocked:false, color:'#f0c080'     },
+    { id:'ocean',   label:"Ocean Glow",      cost:1700,  baseUnlocked:false, color:'#9AB3CA'     },
+    { id:'cozy',    label:"Warm Glow",       cost:2000, baseUnlocked:false, color:'#f0c080'     },
   ],
   companions: [
     { id:'none',    label:"None",            cost:0,   baseUnlocked:true,  emoji:''   },
-    { id:'kitten',  label:"Sea Kitten",      cost:60,  baseUnlocked:false, emoji: <ArtIcon src={Cat} alt="Cat" canvas={[537,293]} bbox={[195,44,371,256]} size={30} /> },
-    { id:'corgi',   label:"Corgi",           cost:80,  baseUnlocked:false, emoji: <ArtIcon src={Dog} alt="Dog" canvas={[537,293]} bbox={[169,33,367,269]} size={30} />,},
-    { id:'turtle',  label:"Sea Turtle",      cost:100, baseUnlocked:false, emoji: <ArtIcon src={Turtle} alt="Turtle" canvas={[412,225]} bbox={[69,42,344,189]} size={30} /> },
-    { id:'octopus', label:"Baby Octopus",    cost:120, baseUnlocked:false, emoji: <ArtIcon src={Octopus} alt="Octopus" canvas={[251,293]} bbox={[22,50,228,243]} size={30} />,},
+    { id:'kitten',  label:"Sea Kitten",      cost:1200,  baseUnlocked:false, emoji: <ArtIcon src={Cat} alt="Cat" canvas={[537,293]} bbox={[195,44,371,256]} size={30} /> },
+    { id:'corgi',   label:"Corgi",           cost:1600,  baseUnlocked:false, emoji: <ArtIcon src={Dog} alt="Dog" canvas={[537,293]} bbox={[169,33,367,269]} size={30} />,},
+    { id:'turtle',  label:"Sea Turtle",      cost:2000, baseUnlocked:false, emoji: <ArtIcon src={Turtle} alt="Turtle" canvas={[412,225]} bbox={[69,42,344,189]} size={30} /> },
+    { id:'octopus', label:"Baby Octopus",    cost:2400, baseUnlocked:false, emoji: <ArtIcon src={Octopus} alt="Octopus" canvas={[251,293]} bbox={[22,50,228,243]} size={30} />,},
   ],
 }
 
@@ -266,28 +268,28 @@ const CABIN_DECOR = [
   { id:'couch',   label:"Comfy Couch",    emoji: <img src={Couch} alt="Couch" style={{ width: '20px', height: '20px', verticalAlign: 'middle' }} />, cost:0,   baseUnlocked:true  },
   { id:'shelf',   label:"Bookshelf",      emoji: <img src={BookStack} alt="BookStack" style={{ width: '20px', height: '20px', verticalAlign: 'middle' }} />, cost:0,   baseUnlocked:true  },
   { id:'teaset',  label:"Tea Set",        emoji: <img src={Tea} alt="Tea" style={{ width: '40px', height: '30px', verticalAlign: 'middle' }} />, cost:0,   baseUnlocked:true  },
-  { id:'lights',  label:"String Lights",  emoji: <img src={Lights} alt="Lights" style={{ width: '20px', height: '20px', verticalAlign: 'middle' }} />, cost:45,  baseUnlocked:false },
-  { id:'map',     label:"Map Poster",     emoji: <img src={Map} alt="Map" style={{ width: '30px', height: '15px', verticalAlign: 'middle' }} />,cost:55,  baseUnlocked:false },
-  { id:'plant',   label:"Potted Plant",   emoji: <img src={Plant} alt="Plant" style={{ width: '35px', height: '20px', verticalAlign: 'middle' }} />, cost:40,  baseUnlocked:false },
-  { id:'lantern', label:"Ship Lantern",   emoji: <img src={Lantern} alt="Lantern" style={{ width: '40px', height: '20px', verticalAlign: 'middle' }} />, cost:65,  baseUnlocked:false },
+  { id:'lights',  label:"String Lights",  emoji: <img src={Lights} alt="Lights" style={{ width: '20px', height: '20px', verticalAlign: 'middle' }} />, cost:900,  baseUnlocked:false },
+  { id:'map',     label:"Map Poster",     emoji: <img src={Map} alt="Map" style={{ width: '30px', height: '15px', verticalAlign: 'middle' }} />,cost:1100,  baseUnlocked:false },
+  { id:'plant',   label:"Potted Plant",   emoji: <img src={Plant} alt="Plant" style={{ width: '35px', height: '20px', verticalAlign: 'middle' }} />, cost:800,  baseUnlocked:false },
+  { id:'lantern', label:"Ship Lantern",   emoji: <img src={Lantern} alt="Lantern" style={{ width: '40px', height: '20px', verticalAlign: 'middle' }} />, cost:1300,  baseUnlocked:false },
 ]
 
 const NEXT_REWARDS = [
-  { cost:40,  label:'Potted Plant' },
-  { cost:45,  label:'String Lights' },
-  { cost:50,  label:'Compass' },
-  { cost:55,  label:'Map Poster' },
-  { cost:60,  label:'Sea Kitten Companion' },
-  { cost:65,  label:'Ship Lantern' },
-  { cost:70,  label:'Mint Jacket' },
-  { cost:75,  label:'Anchor Pendant' },
-  { cost:80,  label:'Corgi Companion' },
-  { cost:85,  label:'Ocean Aura' },
-  { cost:100, label:'Warm Glow Aura' },
-  { cost:100, label:'Sea Turtle Companion' },
-  { cost:120, label:'Baby Octopus Companion' },
-  { cost:120, label:'Navy Coat' },
-  { cost:130, label:"Captain's Hat" },
+  { cost:800,  label:'Potted Plant' },
+  { cost:900,  label:'String Lights' },
+  { cost:1000,  label:'Compass' },
+  { cost:1100,  label:'Map Poster' },
+  { cost:1200,  label:'Sea Kitten Companion' },
+  { cost:1300,  label:'Ship Lantern' },
+  { cost:1400,  label:'Mint Jacket' },
+  { cost:1500,  label:'Anchor Pendant' },
+  { cost:1600,  label:'Corgi Companion' },
+  { cost:1700,  label:'Ocean Aura' },
+  { cost:2000, label:'Warm Glow Aura' },
+  { cost:2000, label:'Sea Turtle Companion' },
+  { cost:2400, label:'Baby Octopus Companion' },
+  { cost:2400, label:'Navy Coat' },
+  { cost:2600, label:"Captain's Hat" },
 ]
 
 // ── Anorexia information (sourced from Mayo Clinic + NEDA) ────────────────────
@@ -1968,7 +1970,7 @@ function MainSite() {
         </div>
       )}
       <HeroSection onEnter={()=>{setJourneyStarted(true);document.getElementById('destination')?.scrollIntoView({behavior:'smooth'})}} destination={destination}/>
-      {auth.user&&<WelcomeSection name={auth.user.sailor} rank={xpLevel(totalXP).rank} xp={totalXP} nextXp={xpLevel(totalXP).next} isTop={xpLevel(totalXP).rank==='Captain'} done={doneToday} total={QUEST_CATS.reduce((n,c)=>n+c.quests.length,0)}/>}
+      {auth.user&&<WelcomeSection name={auth.user.sailor} rank={xpLevel(totalXP).rank} xp={totalXP} nextXp={xpLevel(totalXP).next} isTop={xpLevel(totalXP).rank==='Captain'} streak={auth.streak} done={doneToday} total={QUEST_CATS.reduce((n,c)=>n+c.quests.length,0)}/>}
       <DestinationSection selected={destination} onSelect={chooseDestination} progressXp={Math.max(0,totalXP-voyageStart)} loggedIn={!!auth.user} locked={visitor} onLocked={()=>askLogin(t('Create a free account to choose your destination and set sail.'))}/>
             <QuestSection totalXP={totalXP} onXP={xp=>setTotalXP(t=>t+xp)} savedCompleted={savedCompleted} onCompletedChange={saveQuests} userId={auth.user?.id} locked={visitor} onLocked={()=>askLogin(t('Create a free account to tick off tasks, earn XP and save your progress.'))}/>
       <StormSection/>

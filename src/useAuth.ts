@@ -13,6 +13,9 @@ export type Profile = {
 }
 
 // Where the boat is sailing: the chosen destination, and the lifetime XP the voyage began at.
+// Login streak: days in a row, the best ever, and how much XP today's visit gave (0 if already counted today).
+export type Streak = { count: number; best: number; gained: number; special: string | null }
+
 export type Voyage = { destination: string | null; start: number }
 
 // A saved avatar (hat, jacket, ...) and which cabin decorations are placed.
@@ -38,6 +41,7 @@ export function useAuth() {
   const [profile, setProfile] = useState<Profile | null>(null)
   const [voyage, setVoyage] = useState<Voyage | null>(null)
   const [look, setLook] = useState<SailLook | null>(null)
+  const [streak, setStreak] = useState<Streak | null>(null)
 
   useEffect(() => {
     const sb = supabase
@@ -48,6 +52,7 @@ export function useAuth() {
   }, [])
 
   const uid = session?.user.id
+  useEffect(() => { if (!uid) setStreak(null) }, [uid])
 
   useEffect(() => {
     const sb = supabase
@@ -57,7 +62,17 @@ export function useAuth() {
       .select('id,sailor_name,total_xp,completed_quests,quests_day')
       .eq('id', uid)
       .single()
-      .then(({ data }: { data: Profile | null }) => { if (!cancelled && data) setProfile(data) })
+      .then(({ data }: { data: Profile | null }) => {
+        if (cancelled || !data) return
+        setProfile(data)
+        // Count today's visit for the streak. This can add 15 XP, so the profile is refreshed with the new total.
+        // If 15-streak.sql has not been run yet, this quietly does nothing.
+        sb.rpc('claim_login_streak', { p_today: todayKey() }).then(({ data: r, error }: { data: { streak: number; awarded: number; best: number; total_xp: number; special?: string | null } | null; error: unknown }) => {
+          if (cancelled || error || !r) return
+          setStreak({ count: r.streak, best: r.best, gained: r.awarded, special: r.special ?? null })
+          if (r.awarded > 0) setProfile(p => p ? { ...p, total_xp: r.total_xp } : p)
+        })
+      })
     return () => { cancelled = true }
   }, [uid])
 
@@ -186,6 +201,7 @@ export function useAuth() {
   return {
     enabled: !!supabase,
     look,
+    streak,
     saveLook,
     voyage,
     saveVoyage,
