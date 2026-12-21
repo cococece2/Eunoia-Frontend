@@ -124,7 +124,7 @@ function MyLettersPanel({ letters, newIds, onClose }: { letters: MyLetter[]; new
  * Nav button for signed-in people: "My letters" with a badge when a letter has been
  * approved or rejected since they last looked, plus a one-time nudge after login.
  */
-export function MyLettersButton({ uid, style }: { uid: string; style: CSSProperties }) {
+export function MyLettersButton({ uid, style, variant = 'pill', onOpen }: { uid: string; style: CSSProperties; variant?: 'pill' | 'icon' | 'row'; onOpen?: () => void }) {
   const { t } = useI18n()
   const { letters, unseen, refresh, markSeen } = useMyLetters(uid)
   const [open, setOpen] = useState(false)
@@ -132,6 +132,7 @@ export function MyLettersButton({ uid, style }: { uid: string; style: CSSPropert
   const [nudgeDismissed, setNudgeDismissed] = useState(false)
 
   async function openPanel() {
+    onOpen?.()
     await refresh()
     setOpen(true)
     setNudgeDismissed(true)
@@ -148,14 +149,14 @@ export function MyLettersButton({ uid, style }: { uid: string; style: CSSPropert
 
   if (!supabase) return null
   const approved = letters.filter(l => !l.author_seen && l.status === 'approved').length
-  const showNudge = unseen > 0 && !nudgeDismissed && !open
+  const showNudge = unseen > 0 && !nudgeDismissed && !open && variant !== 'row'   // in the profile menu the red dot on the avatar does this job
 
   return (
     <div style={{ position: 'relative' }}>
-      <button onClick={openPanel} style={{ ...style, position: 'relative' }} aria-label={unseen ? t("My letters ({n} new)", { n: unseen }) : t("My letters")}>
-        <Icon name="letter" em={1.3} /> {t("My letters")}
+      <button onClick={openPanel} style={{ ...style, position: 'relative', ...(variant === 'icon' ? { padding: 0, width: 38, height: 38, borderRadius: '50%', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' } : {}) }} aria-label={unseen ? t("My letters ({n} new)", { n: unseen }) : t("My letters")}>
+        {variant === 'row' ? <span style={{ width: 30, display: 'inline-flex', justifyContent: 'center', flexShrink: 0 }}><Icon name="letter" em={1.4} /></span> : <Icon name="letter" em={1.3} />}{variant !== 'icon' && <> {t("My letters")}</>}
         {unseen > 0 && (
-          <span style={{ position: 'absolute', top: -6, right: -6, minWidth: 18, height: 18, borderRadius: 9, background: '#c0504d', color: 'white', fontSize: 10.5, fontWeight: 800, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '0 5px', boxShadow: '0 2px 6px rgba(0,0,0,.2)' }}>{unseen}</span>
+          <span style={{ position: 'absolute', ...(variant === 'row' ? { top: '50%', right: 12, transform: 'translateY(-50%)' } : { top: -4, right: -4 }), minWidth: 18, height: 18, borderRadius: 9, background: '#c0504d', color: 'white', fontSize: 10.5, fontWeight: 800, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '0 5px', boxShadow: '0 2px 6px rgba(0,0,0,.2)' }}>{unseen}</span>
         )}
       </button>
       {showNudge && (

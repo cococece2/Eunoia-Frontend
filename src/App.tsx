@@ -69,10 +69,9 @@ import { useUserLetters, WriteLetterButton } from './UserLetters'
 import { pickDaily, useDailyExtras, type Quest } from './dailyQuests'
 import AuthPage from './AuthPage'
 import AccountPanel from './AccountPanel'
+import Nav from './Nav'
 import RecoveryCodeModal from './RecoveryCodeModal'
 import AdminPage from './AdminPage'
-import { MyLettersButton } from './MyLetters'
-import { NotificationsButton } from './Notifications'
 import { VoyagePanel, VoyageMap } from './Voyage'
 import { routeInfo, NM_PER_XP, daysAtSteadyPace } from './sailing'
 import Arrival from './Arrival'
@@ -83,7 +82,7 @@ import { ReflectionModal, JournalButton, saveReflection } from './Journal'
 import Notebook from './Notebook'
 import CommentBox from './CommentBox'
 import { promptFor } from './questPrompts'
-import { useI18n, LanguageToggle } from './i18n'
+import { useI18n } from './i18n'
 import { HELPLINES } from './i18n/helplines'
 
 // The three little pictures above the stats. Same size and centered, so the cards line up.
@@ -1863,34 +1862,6 @@ function Footer() {
   )
 }
 
-function Nav({ active, destination, user, onLogin, onAccount }:{active:string;destination:string|null;user:{id:string;sailor:string}|null;onLogin:()=>void;onAccount:()=>void}) {
-  const { t } = useI18n()
-  const [scrolled, setScrolled] = useState(false)
-    const pill: React.CSSProperties = {background:scrolled?'rgba(154,179,202,.18)':'rgba(255,255,255,.2)',color:scrolled?'#3a5a72':'white',padding:'7px 18px',borderRadius:50,fontSize:12,fontWeight:700,border:scrolled?'1px solid rgba(154,179,202,.3)':'1px solid rgba(255,255,255,.38)',letterSpacing:'.06em',textTransform:'uppercase',backdropFilter:'blur(4px)',cursor:'pointer',fontFamily:'Quicksand,sans-serif'}
-  const dest = DESTINATIONS.find(d=>d.id===destination)
-  useEffect(()=>{ const h=()=>setScrolled(window.scrollY>60); window.addEventListener('scroll',h); return ()=>window.removeEventListener('scroll',h) },[])
-  return (
-    <nav style={{position:'fixed',top:0,left:0,right:0,zIndex:50,padding:'14px 28px',display:'flex',alignItems:'center',justifyContent:'space-between',background:scrolled?'rgba(223,234,235,.92)':'transparent',backdropFilter:scrolled?'blur(14px)':'none',borderBottom:scrolled?'1px solid rgba(154,179,202,.18)':'none',transition:'all .3s'}}>
-      <div className="font-display nav-left" style={{color:scrolled?'#2c4a5c':'white',fontSize:17,fontWeight:600,display:'flex',alignItems:'center',gap:8}}>
-        <span style={{color:scrolled?'#9AB3CA':'rgba(255,255,255,.8)'}}><Icon name="anchor" em={1.15}/></span> Eunora
-        {dest&&<span style={{display:'inline-flex',alignItems:'center',gap:6,fontSize:12,fontFamily:'Quicksand,sans-serif',fontStyle:'normal',fontWeight:400,color:scrolled?'#7a9ab0':'rgba(255,255,255,.75)'}}><span>→</span><SmallFlag flag={dest.flag} size={28}/><span className="nav-dest-label">{t(dest.label)}</span></span>}
-      </div>
-      <div className="nav-right" style={{display:'flex',gap:18,alignItems:'center'}}>
-        {[['#destination','Map'],['#quests','Quests'],['#sailor','Sailor'],['#letters','Letters']].map(([href,label])=>(
-          <a key={href} href={href} className={`nav-link ${active===href.slice(1)?'active':''}`} style={{color:active===href.slice(1)?(scrolled?'#4a6a82':'rgba(255,255,255,.95)'):scrolled?'#6a8a98':'rgba(255,255,255,.7)'}}>{t(label)}</a>
-        ))}
-        <a href="#lighthouse" style={{background:scrolled?'rgba(154,179,202,.18)':'rgba(255,255,255,.2)',color:scrolled?'#3a5a72':'white',padding:'7px 18px',borderRadius:50,textDecoration:'none',fontSize:12,fontWeight:700,border:scrolled?'1px solid rgba(154,179,202,.3)':'1px solid rgba(255,255,255,.38)',letterSpacing:'.06em',textTransform:'uppercase',backdropFilter:'blur(4px)'}}>{t("Get Help")}</a>
-        <LanguageToggle style={pill}/>
-        {user&&<MyLettersButton uid={user.id} style={pill}/>}
-        {user&&<NotificationsButton uid={user.id} style={pill}/>}
-        {user
-          ? <button onClick={onAccount} title={t("My account")} style={pill}>{user.sailor} · {t("Account")}</button>
-          : <button onClick={onLogin} style={pill}>{t("Log in")}</button>}
-      </div>
-    </nav>
-  )
-}
-
 // ── App ───────────────────────────────────────────────────────────────────────
 
 // The admin area is at  #/admin . Everything else is the main site.
@@ -1981,7 +1952,7 @@ function MainSite() {
 
   return (
     <div style={{fontFamily:'Quicksand,sans-serif'}}>
-            <Nav active={activeSection} destination={destination} user={auth.user} onLogin={()=>setShowAuth(true)} onAccount={()=>setShowAccount(true)}/>
+            <Nav active={activeSection} destChip={destination&&DESTINATIONS.find(d=>d.id===destination)?<><span>→</span><SmallFlag flag={DESTINATIONS.find(d=>d.id===destination)!.flag} size={28}/><span>{t(DESTINATIONS.find(d=>d.id===destination)!.label)}</span></>:null} user={auth.user} onLogin={()=>setShowAuth(true)} onAccount={()=>setShowAccount(true)} onLogout={auth.signOut}/>
       {arrived&&!arriveDismissed&&destInfo&&route&&(
         <Arrival place={t(destInfo.label)} tagline={destInfo.tagline} accent={destInfo.accent} nm={route.total} days={daysAtSteadyPace(route)}
           onNew={newJourney} onEnd={endJourney} onStay={closeArrival}/>

@@ -142,7 +142,7 @@ function NotificationsPanel({ items, newIds, onClose }: { items: Notice[]; newId
 }
 
 /** Nav button for signed-in people: 🔔 Notifications, with a red number for unread ones. */
-export function NotificationsButton({ uid, style }: { uid: string; style: CSSProperties }) {
+export function NotificationsButton({ uid, style, variant = 'pill', onOpen }: { uid: string; style: CSSProperties; variant?: 'pill' | 'icon' | 'row'; onOpen?: () => void }) {
   const { t } = useI18n()
   const { items, unread, refresh, markRead } = useNotifications(uid)
   const [open, setOpen] = useState(false)
@@ -150,6 +150,7 @@ export function NotificationsButton({ uid, style }: { uid: string; style: CSSPro
   const [nudgeDismissed, setNudgeDismissed] = useState(false)
 
   async function openPanel() {
+    onOpen?.()
     await refresh()
     setOpen(true)
     setNudgeDismissed(true)
@@ -168,10 +169,10 @@ export function NotificationsButton({ uid, style }: { uid: string; style: CSSPro
 
   return (
     <div style={{ position: 'relative' }}>
-      <button onClick={openPanel} style={{ ...style, position: 'relative' }} aria-label={unread ? t('Notifications ({n} new)', { n: unread }) : t('Notifications')}>
-        <Icon name="bell" em={1.3} /> {t('Notifications')}
+      <button onClick={openPanel} style={{ ...style, position: 'relative', ...(variant === 'icon' ? { padding: 0, width: 38, height: 38, borderRadius: '50%', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' } : {}) }} aria-label={unread ? t('Notifications ({n} new)', { n: unread }) : t('Notifications')}>
+        <Icon name="bell" em={1.3} />{variant !== 'icon' && <> {t('Notifications')}</>}
         {unread > 0 && (
-          <span style={{ position: 'absolute', top: -6, right: -6, minWidth: 18, height: 18, borderRadius: 9, background: '#c0504d', color: 'white', fontSize: 10.5, fontWeight: 800, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '0 5px', boxShadow: '0 2px 6px rgba(0,0,0,.2)' }}>{unread}</span>
+          <span style={{ position: 'absolute', ...(variant === 'row' ? { top: '50%', right: 12, transform: 'translateY(-50%)' } : { top: -4, right: -4 }), minWidth: 18, height: 18, borderRadius: 9, background: '#c0504d', color: 'white', fontSize: 10.5, fontWeight: 800, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '0 5px', boxShadow: '0 2px 6px rgba(0,0,0,.2)' }}>{unread}</span>
         )}
       </button>
       {showNudge && (
