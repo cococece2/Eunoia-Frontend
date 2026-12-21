@@ -72,6 +72,7 @@ import AccountPanel from './AccountPanel'
 import Nav from './Nav'
 import RecoveryCodeModal from './RecoveryCodeModal'
 import AdminPage from './AdminPage'
+import { supabase } from './lib/supabase'
 import { VoyagePanel, VoyageMap } from './Voyage'
 import { routeInfo, NM_PER_XP, daysAtSteadyPace } from './sailing'
 import Arrival from './Arrival'
@@ -1876,6 +1877,17 @@ export default function App() {
     window.addEventListener('hashchange',h)
     return ()=>window.removeEventListener('hashchange',h)
   },[])
+  // Count this visit (once per browser per day). Skipped on the admin page. Needs 16-visits.sql; if it is missing nothing happens.
+  useEffect(()=>{
+    if(admin||!supabase) return
+    try{
+      const day = new Date().toLocaleDateString('en-CA')
+      if(localStorage.getItem('eunora-visit-day')===day) return
+      let vid = localStorage.getItem('eunora-vid')
+      if(!vid){ vid = (crypto.randomUUID?.() ?? String(Math.random()).slice(2)+Date.now()); localStorage.setItem('eunora-vid',vid) }
+      Promise.resolve(supabase.rpc('record_visit',{p_visitor:vid})).then(({error}:{error:unknown})=>{ if(!error) localStorage.setItem('eunora-visit-day',day) }).catch(()=>{})
+    }catch{ /* private mode: just skip counting */ }
+  },[admin])
   return admin ? <AdminPage/> : <MainSite/>
 }
 

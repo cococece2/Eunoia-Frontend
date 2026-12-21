@@ -265,14 +265,14 @@ const TRANSLATION_FIELDS = [
 
 // A simple safety net that matches the site's rules: no numbers about weight, food or body size,
 // and nothing about diets, fasting or exercise tips. It cannot catch everything, so still read what you write.
-type Section = 'letters' | 'flagged' | 'crews' | 'daily' | 'bonus' | 'comments'
+type Section = 'visits' | 'letters' | 'flagged' | 'crews' | 'daily' | 'bonus' | 'comments'
 
 function SectionTabs({ section, onChange }: { section: Section; onChange: (s: Section) => void }) {
   const tab = (id: Section, label: string) => (
     <button key={id} onClick={() => onChange(id)} aria-pressed={section === id}
       style={{ ...btn(section === id ? 'white' : 'rgba(255,255,255,.45)', section === id ? '#2c4a5c' : '#5a7a92'), border: `1.5px solid ${section === id ? '#9AB3CA' : 'rgba(154,179,202,.3)'}` }}>{label}</button>
   )
-  return <nav aria-label="Admin sections" style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 22 }}>{tab('letters', 'Letters')}{tab('flagged', 'Flagged messages')}{tab('crews', 'Crew requests')}{tab('daily', 'Daily tasks')}{tab('bonus', 'Bonus challenges')}{tab('comments', 'Comment box')}</nav>
+  return <nav aria-label="Admin sections" style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 22 }}>{tab('visits', 'Visitors')}{tab('letters', 'Letters')}{tab('flagged', 'Flagged messages')}{tab('crews', 'Crew requests')}{tab('daily', 'Daily tasks')}{tab('bonus', 'Bonus challenges')}{tab('comments', 'Comment box')}</nav>
 }
 
 function TranslationFields({ tr, setTr }: { tr: Record<string, string>; setTr: React.Dispatch<React.SetStateAction<Record<string, string>>> }) {
@@ -944,9 +944,70 @@ function CommentBoxAdmin({ email, onSignOut, switcher }: { email?: string; onSig
   )
 }
 
+type VisitData = { today: number; yesterday: number; last7: number; last30: number; all_time: number; since: string | null; daily: { day: string; visitors: number }[] }
+
+// How many different people (browsers) opened the site. Each browser counts once per day.
+function VisitStats({ email, onSignOut, switcher }: { email?: string; onSignOut: () => void; switcher: React.ReactNode }) {
+  const [data, setData] = useState<VisitData | null>(null)
+  const [error, setError] = useState('')
+  const load = useCallback(async () => {
+    if (!supabase) return
+    setError('')
+    const { data, error } = await supabase.rpc('admin_visit_stats')
+    if (error) { setError(error.message.includes('admin_visit_stats') ? 'Visitor counting is not set up yet. Run 16-visits.sql in Supabase first.' : error.message); return }
+    setData(data as VisitData)
+  }, [])
+  useEffect(() => { load() }, [load])
+
+  const card = (label: string, n: number | undefined, sub?: string) => (
+    <div style={{ background: 'rgba(255,255,255,.75)', border: '1.5px solid rgba(154,179,202,.3)', borderRadius: 18, padding: '16px 18px' }}>
+      <div style={{ fontSize: 12, fontWeight: 700, letterSpacing: '.08em', textTransform: 'uppercase', color: '#5a7a82' }}>{label}</div>
+      <div className="font-display" style={{ fontSize: 38, lineHeight: 1.1, color: '#2c4a5c', margin: '4px 0' }}>{n ?? '–'}</div>
+      {sub && <div style={{ fontSize: 12, color: '#7a8a98' }}>{sub}</div>}
+    </div>
+  )
+  const max = Math.max(1, ...(data?.daily ?? []).map(d => d.visitors))
+
+  return (
+    <Shell email={email} onSignOut={onSignOut}>
+      {switcher}
+      <h1 style={{ fontSize: 22, margin: '0 0 6px' }}>Visitors</h1>
+      <p style={{ fontSize: 13.5, color: '#5a7a92', margin: '0 0 18px', lineHeight: 1.6 }}>
+        Counts different people (browsers), once per day each. Nothing personal is saved. Days are counted in Japan time.
+        {data?.since && <> Counting started on {data.since}.</>}
+      </p>
+      {error && <div role="alert" style={{ background: '#fbeaea', color: '#8a3a3a', padding: '10px 14px', borderRadius: 12, marginBottom: 14, fontSize: 14 }}>{error}</div>}
+      {!data && !error && <p>Loading…</p>}
+      {data && <>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(150px,1fr))', gap: 12, marginBottom: 22 }}>
+          {card('Today', data.today, `Yesterday: ${data.yesterday}`)}
+          {card('Last 7 days', data.last7, 'different visitors')}
+          {card('Last 30 days', data.last30, 'different visitors')}
+          {card('All time', data.all_time, 'different visitors')}
+        </div>
+        <div style={{ background: 'rgba(255,255,255,.75)', border: '1.5px solid rgba(154,179,202,.3)', borderRadius: 18, padding: '16px 18px' }}>
+          <div style={{ fontSize: 12, fontWeight: 700, letterSpacing: '.08em', textTransform: 'uppercase', color: '#5a7a82', marginBottom: 12 }}>Last 30 days</div>
+          <div style={{ display: 'flex', alignItems: 'flex-end', gap: 3, height: 140 }} role="img" aria-label="Visitors per day for the last 30 days">
+            {data.daily.map(d => (
+              <div key={d.day} title={`${d.day}: ${d.visitors}`} style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'flex-end', height: '100%' }}>
+                <div style={{ height: `${(d.visitors / max) * 100}%`, minHeight: d.visitors ? 3 : 1, background: d.visitors ? 'linear-gradient(180deg,#9AB3CA,#7a9ab0)' : 'rgba(154,179,202,.35)', borderRadius: '4px 4px 0 0' }} />
+              </div>
+            ))}
+          </div>
+          <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 11.5, color: '#7a8a98', marginTop: 6 }}>
+            <span>{data.daily[0]?.day}</span><span>Busiest day: {max} visitor{max === 1 ? '' : 's'}</span><span>{data.daily[data.daily.length - 1]?.day}</span>
+          </div>
+        </div>
+        <button onClick={load} style={{ ...btn(SOFT, '#3a5a72'), marginTop: 16 }}>Refresh</button>
+      </>}
+    </Shell>
+  )
+}
+
 function AdminArea({ email, onSignOut }: { email?: string; onSignOut: () => void }) {
-  const [section, setSection] = useState<Section>('letters')
+  const [section, setSection] = useState<Section>('visits')
   const switcher = <SectionTabs section={section} onChange={setSection} />
+  if (section === 'visits') return <VisitStats email={email} onSignOut={onSignOut} switcher={switcher} />
   if (section === 'flagged') return <FlaggedMessages email={email} onSignOut={onSignOut} switcher={switcher} />
   if (section === 'crews') return <CrewRequests email={email} onSignOut={onSignOut} switcher={switcher} />
   if (section === 'daily') return <DailyTasks email={email} onSignOut={onSignOut} switcher={switcher} />
