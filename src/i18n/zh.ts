@@ -754,4 +754,6 @@ export const zh: Record<string, string> = {
   "Signed in as": "当前登录",
   "Open menu": "打开菜单",
   "Close menu": "关闭菜单",
+  "Menu": "菜单",
+  "Help": "求助",
 }

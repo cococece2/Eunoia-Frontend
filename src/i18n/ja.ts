@@ -754,4 +754,6 @@ export const ja: Record<string, string> = {
   "Signed in as": "ログイン中",
   "Open menu": "メニューを開く",
   "Close menu": "メニューを閉じる",
+  "Menu": "メニュー",
+  "Help": "助けて",
 }

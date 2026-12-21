@@ -754,4 +754,6 @@ export const fr: Record<string, string> = {
   "Signed in as": "Connecté en tant que",
   "Open menu": "Ouvrir le menu",
   "Close menu": "Fermer le menu",
+  "Menu": "Menu",
+  "Help": "Aide",
 }

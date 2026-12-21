@@ -414,19 +414,16 @@ footer a { display: inline-block; padding: 6px 2px; }
   input, textarea, select { font-size: 16px !important; }
 }
 
-/* ── Top bar: one slim row. Big screens show the dropdown tabs; phones and tablets show a single menu button. ── */
+/* ── Top bar: one slim row. The big menu opens from the Menu button. ── */
 .topbar { padding: 10px 24px; min-height: 58px; }
-.nav-desktop { display: none; }
-.nav-burger { display: inline-flex; }
-.nav-spacer { display: block; }
-@media (min-width: 1024px) {
-  .nav-desktop { display: flex; }
-  span.nav-desktop { display: inline-flex; }
-  .nav-burger { display: none !important; }
-  .nav-spacer { display: none; }
-}
+.help-short { display: none; }
 @media (max-width: 1023px) { .nav-dest-label { display: none !important; } }
 @media (max-width: 560px) {
   .topbar { padding: 8px 12px; gap: 8px !important; }
   .nav-profile-name { display: none; }
+  .help-long { display: none; }
+  .help-short { display: inline; }
 }
+@media (max-width: 400px) { .nav-name { display: none; } }
+
+body[data-menu] .nav-nudge{display:none}

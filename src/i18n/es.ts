@@ -754,4 +754,6 @@ export const es: Record<string, string> = {
   "Signed in as": "Sesión iniciada como",
   "Open menu": "Abrir menú",
   "Close menu": "Cerrar menú",
+  "Menu": "Menú",
+  "Help": "Ayuda",
 }

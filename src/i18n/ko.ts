@@ -754,4 +754,6 @@ export const ko: Record<string, string> = {
   "Signed in as": "로그인한 이름",
   "Open menu": "메뉴 열기",
   "Close menu": "메뉴 닫기",
+  "Menu": "메뉴",
+  "Help": "도움",
 }
