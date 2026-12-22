@@ -766,4 +766,9 @@ export const ko: Record<string, string> = {
   "Special day: World Kindness Day, bonus XP!": "특별한 날: 세계 친절의 날, 보너스 XP!",
   "Special day: Christmas Day, bonus XP!": "특별한 날: 크리스마스, 보너스 XP!",
   "Streak milestone, bonus XP!": "연속 접속 달성, 보너스 XP!",
+  "Want to keep reading?": "계속 읽고 싶나요?",
+  "Make a free account to see the whole conversation and join in. No email needed.": "무료 계정을 만들면 대화 전체를 보고 참여할 수 있어요. 이메일은 필요 없어요.",
+  "Create a free account": "무료 계정 만들기",
+  "I already have an account": "이미 계정이 있어요",
+  "Visitors without an account can read the 6 newest messages of a crew. Only your sailor name is shown, never anything else about you.": "계정이 없는 방문자는 크루의 최신 메시지 6개까지 읽을 수 있어요. 선원 이름만 보이고, 다른 정보는 절대 보이지 않아요.",
 }

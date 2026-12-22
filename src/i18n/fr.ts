@@ -766,4 +766,9 @@ export const fr: Record<string, string> = {
   "Special day: World Kindness Day, bonus XP!": "Jour spécial : Journée mondiale de la gentillesse, XP bonus !",
   "Special day: Christmas Day, bonus XP!": "Jour spécial : Noël, XP bonus !",
   "Streak milestone, bonus XP!": "Cap de série franchi, XP bonus !",
+  "Want to keep reading?": "Envie de continuer à lire ?",
+  "Make a free account to see the whole conversation and join in. No email needed.": "Crée un compte gratuit pour voir toute la conversation et participer. Pas besoin d'e-mail.",
+  "Create a free account": "Créer un compte gratuit",
+  "I already have an account": "J'ai déjà un compte",
+  "Visitors without an account can read the 6 newest messages of a crew. Only your sailor name is shown, never anything else about you.": "Les visiteurs sans compte peuvent lire les 6 derniers messages d'un équipage. Seul ton nom de marin est affiché, rien d'autre sur toi.",
 }

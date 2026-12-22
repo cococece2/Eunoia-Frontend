@@ -151,6 +151,35 @@ function NewCrewModal({ onClose, onDone }: { onClose: () => void; onDone: () => 
   )
 }
 
+// Shown to visitors under the preview: blurred placeholder messages with a sign-up card on top
+function VisitorGate({ onLogin }: { onLogin: () => void }) {
+  const { t } = useI18n()
+  const ghost = (w: string, right = false) => (
+    <div style={{ display: 'flex', flexDirection: right ? 'row-reverse' : 'row', gap: 10, alignItems: 'flex-start' }}>
+      <div style={{ width: 34, height: 34, borderRadius: '50%', background: 'rgba(154,179,202,.5)', flexShrink: 0 }} />
+      <div style={{ width: w, maxWidth: '72%' }}>
+        <div style={{ height: 9, width: 70, borderRadius: 6, background: 'rgba(154,179,202,.5)', marginBottom: 6 }} />
+        <div style={{ height: 42, borderRadius: 16, background: 'rgba(154,179,202,.35)' }} />
+      </div>
+    </div>
+  )
+  return (
+    <div style={{ position: 'relative', marginTop: 4, minHeight: 250 }}>
+      <div aria-hidden="true" style={{ display: 'flex', flexDirection: 'column', gap: 14, filter: 'blur(5px)', opacity: .7, userSelect: 'none', pointerEvents: 'none' }}>
+        {ghost('62%')}{ghost('48%', true)}{ghost('70%')}{ghost('40%')}
+      </div>
+      <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(180deg,rgba(248,243,238,0) 0%,rgba(248,243,238,.92) 38%)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 12 }}>
+        <div style={{ background: 'rgba(255,255,255,.95)', border: '1.5px solid rgba(154,179,202,.35)', borderRadius: 20, padding: '20px 22px', textAlign: 'center', maxWidth: 360, boxShadow: '0 10px 30px rgba(44,74,92,.12)' }}>
+          <div className="font-display" style={{ fontSize: 20, color: '#2c4a5c', marginBottom: 6 }}>{t("Want to keep reading?")}</div>
+          <p style={{ fontSize: 13.5, color: '#5a7a92', lineHeight: 1.6, margin: '0 0 14px' }}>{t("Make a free account to see the whole conversation and join in. No email needed.")}</p>
+          <button onClick={onLogin} style={{ ...pillBtn(false), padding: '10px 26px', fontSize: 13.5 }}>{t("Create a free account")}</button>
+          <div style={{ marginTop: 10 }}><button onClick={onLogin} style={{ background: 'none', border: 'none', color: '#5a7a92', fontSize: 12.5, textDecoration: 'underline', cursor: 'pointer', fontFamily: 'Quicksand,sans-serif' }}>{t("I already have an account")}</button></div>
+        </div>
+      </div>
+    </div>
+  )
+}
+
 export default function CrewRooms({ user, onLogin, decor, waves }: Props) {
   const { t, tr, lang } = useI18n()
   const demo = !supabase
@@ -179,6 +208,8 @@ export default function CrewRooms({ user, onLogin, decor, waves }: Props) {
       setTrans(x => ({ ...x, [m.id]: { status: 'error', show: true } }))
     }
   }
+  // Visitors (not logged in) can read the 6 newest messages. After that they are asked to make a free account.
+  const visitor = !demo && !user
   const inputRef = useRef<HTMLInputElement>(null)
   const lastSent = useRef(0)
   const idRef = useRef(1000)
@@ -219,6 +250,16 @@ export default function CrewRooms({ user, onLogin, decor, waves }: Props) {
     if (!sb) { setMsgs(DEMO_MSGS[active.id] ?? []); return }
     const roomId = active.id
     let cancelled = false
+    if (!user) {
+      // Visitor: just a small read-only preview, no live updates
+      sb.rpc('preview_room_messages', { p_room: roomId })
+        .then(({ data, error }: { data: { id: number; sailor_name: string | null; body: string; created_at: string }[] | null; error: unknown }) => {
+          if (cancelled) return
+          if (error) setError(t("Could not load messages."))
+          else setMsgs((data ?? []).map(r => toMsg({ id: r.id, user_id: null, body: r.body, created_at: r.created_at, reply_to: null, profiles: { sailor_name: r.sailor_name } })))
+        })
+      return () => { cancelled = true }
+    }
     sb.from('messages').select(MSG_COLS).eq('room_id', roomId)
       .order('created_at', { ascending: false }).limit(100)
       .then(({ data, error }: { data: any[] | null; error: unknown }) => {
@@ -233,12 +274,12 @@ export default function CrewRooms({ user, onLogin, decor, waves }: Props) {
       })
       .subscribe()
     return () => { cancelled = true; sb.removeChannel(channel) }
-  }, [active?.id])
+  }, [active?.id, user?.id])
 
   // Keep the newest message in view (scrolls the chat box, not the whole page)
   useEffect(() => {
     const el = listRef.current
-    if (el) el.scrollTop = el.scrollHeight
+    if (el) el.scrollTop = visitor ? 0 : el.scrollHeight   // visitors start reading from the top
   }, [msgs])
 
   function bump(roomId: string, d: number) {
@@ -392,7 +433,7 @@ export default function CrewRooms({ user, onLogin, decor, waves }: Props) {
               <Icon name="info" /> {t("Be kind, and keep numbers (weights, calories, sizes) out of the chat. If you are in danger, {crisis}. The Lighthouse section has more help.", { crisis: t("call or text 988 (US) or your local emergency number") })}
             </div>
 
-            <div ref={listRef} style={{ height: 380, overflowY: 'auto', padding: '20px 20px 8px', display: 'flex', flexDirection: 'column', gap: 14 }}>
+            <div ref={listRef} style={{ height: visitor ? 'auto' : 380, maxHeight: visitor ? 'none' : undefined, overflowY: visitor ? 'visible' : 'auto', padding: '20px 20px 8px', display: 'flex', flexDirection: 'column', gap: 14 }}>
               {msgs.length === 0 && <div style={{ margin: 'auto', color: '#8a9aaa', fontSize: 14, textAlign: 'center' }}><Emo>{t("It's quiet in here. Say hello 👋")}</Emo></div>}
               {msgs.map(msg => {
                 const isMe = !!me && msg.userId === me.id
@@ -434,6 +475,7 @@ export default function CrewRooms({ user, onLogin, decor, waves }: Props) {
                   </div>
                 )
               })}
+              {visitor && <VisitorGate onLogin={onLogin} />}
             </div>
 
             {error && <div role="alert" style={{ padding: '0 20px 8px', fontSize: 12.5, color: '#8a5a5a' }}>{error}</div>}
@@ -468,7 +510,7 @@ export default function CrewRooms({ user, onLogin, decor, waves }: Props) {
           </div>
         )}
 
-        <p style={{ textAlign: 'center', fontSize: 12, color: '#8a9aaa', marginTop: 14, lineHeight: 1.6 }}><Emo>{t("Safe, anonymous peer support, not a substitute for professional help. Be kind 💙")}</Emo></p>
+        <p style={{ textAlign: 'center', fontSize: 12, color: '#8a9aaa', marginTop: 14, lineHeight: 1.6 }}>{!demo && t("Visitors without an account can read the 6 newest messages of a crew. Only your sailor name is shown, never anything else about you.")}<br /><Emo>{t("Safe, anonymous peer support, not a substitute for professional help. Be kind 💙")}</Emo></p>
       </div>
       {waves}
     </section>

@@ -766,4 +766,9 @@ export const zh: Record<string, string> = {
   "Special day: World Kindness Day, bonus XP!": "特别的日子：世界善良日，奖励 XP！",
   "Special day: Christmas Day, bonus XP!": "特别的日子：圣诞节，奖励 XP！",
   "Streak milestone, bonus XP!": "连续登录里程碑，奖励 XP！",
+  "Want to keep reading?": "想继续阅读吗？",
+  "Make a free account to see the whole conversation and join in. No email needed.": "注册免费账号即可查看完整对话并参与。不需要邮箱。",
+  "Create a free account": "创建免费账号",
+  "I already have an account": "我已有账号",
+  "Visitors without an account can read the 6 newest messages of a crew. Only your sailor name is shown, never anything else about you.": "没有账号的访客可以阅读船员组最新的 6 条消息。只会显示你的水手名，不会显示任何其他信息。",
 }

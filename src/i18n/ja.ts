@@ -766,4 +766,9 @@ export const ja: Record<string, string> = {
   "Special day: World Kindness Day, bonus XP!": "特別な日：世界親切デー、ボーナスXP！",
   "Special day: Christmas Day, bonus XP!": "特別な日：クリスマス、ボーナスXP！",
   "Streak milestone, bonus XP!": "連続ログインの節目、ボーナスXP！",
+  "Want to keep reading?": "続きを読みたいですか？",
+  "Make a free account to see the whole conversation and join in. No email needed.": "無料アカウントを作ると、会話の続きを読んで参加できます。メールアドレスは不要です。",
+  "Create a free account": "無料アカウントを作る",
+  "I already have an account": "アカウントを持っています",
+  "Visitors without an account can read the 6 newest messages of a crew. Only your sailor name is shown, never anything else about you.": "アカウントのない訪問者は、クルーの最新メッセージ6件まで読めます。表示されるのはセーラー名だけで、他の情報は表示されません。",
 }
