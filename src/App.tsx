@@ -1298,8 +1298,8 @@ function QuestSection({ totalXP, onXP, savedCompleted, onCompletedChange, locked
             <div className="rank-head" style={{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:12}}>
               <div style={{display:'flex',alignItems:'center',gap:10}}>
                 <span style={{fontSize:22}}>{lv.icon}</span>
-                <div><div style={{fontWeight:800,fontSize:16,color:'#2c4a5c'}}>{t(lv.rank)}</div><div style={{fontSize:12,color:'#6a8a98'}}><NumText text={t("{xp} / {max} XP · {gold} Gold Anchors",{xp:mark('xp'),max:mark('max'),gold:mark('gold')})} nums={{xp:totalXP,max:MAX_XP,gold:totalXP}}/> 
-                <span style={{marginLeft:4,verticalAlign:'middle',display:'inline-block',lineHeight:0}}><ArtIcon src={AnchorImage} alt="Anchor" canvas={[447,244]} bbox={[130,3,316,240]} size={16} /></span></div></div>
+                <div><div style={{fontWeight:800,fontSize:16,color:'#2c4a5c'}}>{t(lv.rank)}</div><div style={{fontSize:12,color:'#6a8a98',whiteSpace:'nowrap',display:'flex',alignItems:'center',gap:4}}><span><NumText text={t("{xp} / {max} XP · {gold} Gold Anchors",{xp:mark('xp'),max:mark('max'),gold:mark('gold')})} nums={{xp:totalXP,max:MAX_XP,gold:totalXP}}/></span>
+                <span style={{display:'inline-flex',lineHeight:0}}><ArtIcon src={AnchorImage} alt="Anchor" canvas={[447,244]} bbox={[130,3,316,240]} size={16} /></span></div></div>
               </div>
               <div className="rank-badges" style={{display:'flex',gap:8}}>{BADGES.map(b=><div key={b.id} title={t(b.label)} style={{fontSize:20,opacity:earnedBadges.find(e=>e.id===b.id)?1:.22,transition:'opacity .4s'}}>{b.icon}</div>)}</div>
             </div>
