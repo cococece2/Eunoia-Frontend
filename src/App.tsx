@@ -72,6 +72,7 @@ import AccountPanel from './AccountPanel'
 import Nav from './Nav'
 import RecoveryCodeModal from './RecoveryCodeModal'
 import AdminPage from './AdminPage'
+import { Drift, HeroFade, ScrollBoat, useSiteFx } from './fx'
 import { supabase } from './lib/supabase'
 import { VoyagePanel, VoyageMap } from './Voyage'
 import { routeInfo, NM_PER_XP, daysAtSteadyPace } from './sailing'
@@ -1126,20 +1127,20 @@ function HeroSection({ onEnter, destination }:{onEnter:()=>void; destination:str
   return (
     <section id="hero" style={{minHeight:'100vh',position:'relative',display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',overflow:'hidden',background:'linear-gradient(180deg,#dfeaeb 0%,rgb(168, 200, 221) 24%,#b8cedd 52%,#C6DDED 76%,#dfeaeb 100%)'}}>
       <Stars/>
-      <div style={{position:'absolute',top:72,right:128,width:52,height:52,borderRadius:'50%',background:'rgba(248,243,238,.88)',boxShadow:'0 0 38px 14px rgba(248,243,238,.28)'}}/>
-      {[{t:80,l:'12%',w:220,h:60,d:'0s'},{t:108,l:'36%',w:300,h:80,d:'2s'},{t:62,r:'18%',w:180,h:55,d:'4s'}].map((c,i)=>(
+      <Drift speed={0.12}><div style={{position:'absolute',top:72,right:128,width:52,height:52,borderRadius:'50%',background:'rgba(248,243,238,.88)',boxShadow:'0 0 38px 14px rgba(248,243,238,.28)'}}/></Drift>
+      <Drift speed={0.2}>{[{t:80,l:'12%',w:220,h:60,d:'0s'},{t:108,l:'36%',w:300,h:80,d:'2s'},{t:62,r:'18%',w:180,h:55,d:'4s'}].map((c,i)=>(
         <div key={i} className="animate-drift-cloud" style={{position:'absolute',top:c.t,left:(c as any).l,right:(c as any).r,width:c.w,height:c.h,borderRadius:50,background:'rgba(198,221,237,.22)',filter:'blur(22px)',animationDelay:c.d}}/>
-      ))}
+      ))}</Drift>
       {dest&&(
         <div className="animate-fade-in-up" style={{position:'absolute',top:100,left:40,background:'rgba(255,255,255,.18)',border:'1px solid rgba(255,255,255,.35)',borderRadius:50,padding:'8px 20px',backdropFilter:'blur(10px)',display:'flex',alignItems:'center',gap:8}}>
           <SmallFlag flag={dest.flag} size={36} fit="cover"/>
           <span style={{fontSize:13,fontWeight:700,color:'white',letterSpacing:'.05em'}}>{t("Sailing to {place}",{place:t(dest.label)})}</span>
         </div>
       )}
-      <div className="hero-ship" style={{position:'absolute',bottom:'28%',left:'50%',transform:'translateX(-50%)'}}><ShipSVG size={130}/></div>
-      <div style={{position:'absolute',bottom:'38%',left:'11%',opacity:.35}}><JellySVG color="#C6DDED" size={38}/></div>
-      <div style={{position:'absolute',bottom:'44%',right:'15%',opacity:.28}}><JellySVG color="#dfeaeb" size={30}/></div>
-      <div style={{textAlign:'center',zIndex:2,padding:'0 24px',maxWidth:680}}>
+      <Drift speed={0.32}><div className="hero-ship" style={{position:'absolute',bottom:'28%',left:'50%',transform:'translateX(-50%)'}}><ShipSVG size={130}/></div></Drift>
+      <Drift speed={0.5}><div style={{position:'absolute',bottom:'38%',left:'11%',opacity:.35}}><JellySVG color="#C6DDED" size={38}/></div>
+      <div style={{position:'absolute',bottom:'44%',right:'15%',opacity:.28}}><JellySVG color="#dfeaeb" size={30}/></div></Drift>
+      <HeroFade style={{textAlign:'center',zIndex:2,padding:'0 24px',maxWidth:680}}>
         <Enter order={0} style={{fontSize:12,letterSpacing:'.22em',color:'rgba(255,255,255,.85)',textTransform:'uppercase',fontWeight:700,marginBottom:16}}>{t("Your journey. Your pace. Your destination.")}</Enter>
         <Enter as="h1" order={1} className="font-display" style={{fontSize:'clamp(40px,7vw,70px)',fontWeight:300,lineHeight:1.15,color:'white',marginBottom:24}}>
           {t("Chart your course to")} <em style={{fontStyle:'italic',color:'#f0e0a0'}}>{t("brighter waters.")}</em><br/>
@@ -1150,7 +1151,7 @@ function HeroSection({ onEnter, destination }:{onEnter:()=>void; destination:str
         <button onClick={()=>{setEntered(true);setTimeout(onEnter,500)}} style={{background:entered?'rgba(255,255,255,.18)':'rgba(255,255,255,.26)',color:'white',border:'1px solid rgba(255,255,255,.5)',borderRadius:50,padding:'16px 40px',fontSize:16,fontWeight:700,cursor:'pointer',letterSpacing:'.05em',transition:'all .3s',fontFamily:'Quicksand,sans-serif',backdropFilter:'blur(8px)', display:'inline-flex', alignItems: 'center', justifyContent:'center', gap:8}}>
           {entered?t("Setting sail…"):<><img src={Anchor} alt="Anchor" style={{ width: '1.8em', height: '1.1em', verticalAlign: 'middle', flexShrink: 0 }} /> {t("Begin the Journey")}</>}
         </button>
-      </div>
+      </HeroFade>
       <Waves h={130} c1="#C6DDED" c2="#9AB3CA" c3="#7a9ab0"/>
       <div className="scroll-hint" style={{position:'absolute',bottom:148,left:'50%',transform:'translateX(-50%)',color:'rgba(255,255,255,.55)',fontSize:11,letterSpacing:'.18em',textTransform:'uppercase',textAlign:'center',animation:'bob 2.5s ease-in-out infinite'}}>{t("↓ scroll to sail on")}</div>
     </section>
@@ -1893,6 +1894,7 @@ export default function App() {
 
 function MainSite() {
   const { t } = useI18n()
+  useSiteFx()
   const [activeSection, setActiveSection] = useState('hero')
   const [journeyStarted, setJourneyStarted] = useState(false)
   const [destination, setDestination] = useState<string|null>(null)
@@ -1967,6 +1969,7 @@ function MainSite() {
   return (
     <div style={{fontFamily:'Quicksand,sans-serif'}}>
             <Nav active={activeSection} destChip={destination&&DESTINATIONS.find(d=>d.id===destination)?<><span>→</span><SmallFlag flag={DESTINATIONS.find(d=>d.id===destination)!.flag} size={28}/><span>{t(DESTINATIONS.find(d=>d.id===destination)!.label)}</span></>:null} user={auth.user} onLogin={()=>setShowAuth(true)} onAccount={()=>setShowAccount(true)} onLogout={auth.signOut}/>
+            <ScrollBoat/>
       {arrived&&!arriveDismissed&&destInfo&&route&&(
         <Arrival place={t(destInfo.label)} tagline={destInfo.tagline} accent={destInfo.accent} nm={route.total} days={daysAtSteadyPace(route)}
           onNew={newJourney} onEnd={endJourney} onStay={closeArrival}/>
