@@ -169,3 +169,21 @@ export function Intro() {
     </div>
   )
 }
+
+
+/** After a menu link is clicked: once the page has scrolled to the section, it wipes in diagonally and its title un-blurs. */
+export function revealSection(href: string) {
+  if (typeof window === 'undefined' || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+  const el = document.querySelector<HTMLElement>(href)
+  if (!el) return
+  const start = performance.now()
+  const wait = () => {
+    const near = Math.abs(el.getBoundingClientRect().top) < 140
+    if (near || performance.now() - start > 1800) {
+      el.classList.remove('page-in'); void el.offsetWidth
+      el.classList.add('page-in')
+      setTimeout(() => el.classList.remove('page-in'), 1700)
+    } else requestAnimationFrame(wait)
+  }
+  setTimeout(() => requestAnimationFrame(wait), 120)
+}

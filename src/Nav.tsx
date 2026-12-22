@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { Icon } from './icons'
 import { useI18n, LanguageToggle, LANGS } from './i18n'
+import { revealSection } from './fx'
 import { MyLettersButton, useMyLetters } from './MyLetters'
 import { NotificationsButton } from './Notifications'
 
@@ -79,7 +80,14 @@ export default function Nav({ active, destChip, user, onLogin, onAccount, onLogo
     else document.body.removeAttribute('data-dd')
     return () => document.body.removeAttribute('data-dd')
   }, [open])
-  const close = () => setOpen(null)
+  // The menu wipes away diagonally before it is removed, so keep it on screen for a moment after closing
+  const [leaving, setLeaving] = useState(false)
+  const close = () => {
+    if (open === 'menu') { setLeaving(true); setTimeout(() => setLeaving(false), 280) }
+    setOpen(null)
+  }
+  // A menu link: close the menu, then let the section wipe in
+  const go = (href: string) => () => { close(); revealSection(href) }
   function toggleMenu() {
     if (open === 'menu') return close()
     // open with the part you are currently reading already expanded
@@ -189,15 +197,15 @@ export default function Nav({ active, destChip, user, onLogin, onAccount, onLogo
       </nav>
 
       {/* The big menu: large headings that open into their links */}
-      {open === 'menu' && (
-        <div role="dialog" aria-modal="true" aria-label={t("Main menu")} className="animate-fade-in-up" style={{ position: 'fixed', inset: 0, zIndex: 45, background: '#f8f6f2', display: 'flex', flexDirection: 'column' }}>
+      {(open === 'menu' || leaving) && (
+        <div role="dialog" aria-modal="true" aria-label={t("Main menu")} className={open === 'menu' ? 'menu-in' : 'menu-out'} style={{ position: 'fixed', inset: 0, zIndex: 45, background: '#f8f6f2', display: 'flex', flexDirection: 'column' }}>
           <div style={{ flex: 1, overflowY: 'auto', padding: '84px 0 24px' }}>
             <div style={{ maxWidth: 820, margin: '0 auto', padding: '8px clamp(24px, 8vw, 80px) 24px' }}>
-              <a href="#hero" onClick={close} className="font-display" style={{ ...bigStyle(false), display: 'block', textDecoration: 'none' }}>{t("Home")}</a>
-              {GROUPS.map(g => {
+              <a href="#hero" onClick={go('#hero')} className="font-display menu-title" style={{ ...bigStyle(false), display: 'block', textDecoration: 'none', ['--i' as string]: 0 }}>{t("Home")}</a>
+              {GROUPS.map((g, gi) => {
                 const isOpen = group === g.id
                 return (
-                  <div key={g.id}>
+                  <div key={g.id} className="menu-title" style={{ ['--i' as string]: gi + 1 }}>
                     <button type="button" aria-expanded={isOpen} onClick={() => setGroup(isOpen ? null : g.id)} className="font-display"
                       style={{ ...bigStyle(isOpen), display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%', background: 'none', border: 'none', cursor: 'pointer', textAlign: 'left' }}>
                       {t(g.label)}
@@ -208,7 +216,7 @@ export default function Nav({ active, destChip, user, onLogin, onAccount, onLogo
                         {g.items.map(i => {
                           const on = i.href.slice(1) === active
                           return (
-                            <a key={i.href} href={i.href} onClick={close}
+                            <a key={i.href} href={i.href} onClick={go(i.href)}
                               style={{ fontFamily: 'Quicksand,sans-serif', fontSize: 'clamp(18px, 3.4vw, 22px)', fontWeight: on ? 700 : 600, color: on ? ink : '#4a6a82', textDecoration: 'none', padding: '10px 0 10px 16px', borderLeft: `3px solid ${on ? '#9AB3CA' : 'rgba(154,179,202,.35)'}` }}>
                               {t(i.label)}
                             </a>
@@ -223,7 +231,7 @@ export default function Nav({ active, destChip, user, onLogin, onAccount, onLogo
           </div>
 
           <div style={{ background: '#eef1f5', display: 'flex', flexWrap: 'wrap', justifyContent: 'center', alignItems: 'center', padding: '6px 12px', borderTop: '1px solid rgba(154,179,202,.3)' }}>
-            <a href="#lighthouse" onClick={close} style={strip}>{t("Get help now")}</a>
+            <a href="#lighthouse" onClick={go('#lighthouse')} style={strip}>{t("Get help now")}</a>
             <span style={divider} />
             <LanguageToggle style={{ ...strip, padding: '10px 14px' }} />
             <span style={divider} />
