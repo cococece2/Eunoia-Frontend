@@ -72,7 +72,7 @@ import AccountPanel from './AccountPanel'
 import Nav from './Nav'
 import RecoveryCodeModal from './RecoveryCodeModal'
 import AdminPage from './AdminPage'
-import { Drift, HeroFade, ScrollBoat, useSiteFx } from './fx'
+import { Drift, HeroFade, ScrollBoat, Intro, useSiteFx } from './fx'
 import { supabase } from './lib/supabase'
 import { VoyagePanel, VoyageMap } from './Voyage'
 import { routeInfo, NM_PER_XP, daysAtSteadyPace } from './sailing'
@@ -1970,6 +1970,7 @@ function MainSite() {
     <div style={{fontFamily:'Quicksand,sans-serif'}}>
             <Nav active={activeSection} destChip={destination&&DESTINATIONS.find(d=>d.id===destination)?<><span>→</span><SmallFlag flag={DESTINATIONS.find(d=>d.id===destination)!.flag} size={28}/><span>{t(DESTINATIONS.find(d=>d.id===destination)!.label)}</span></>:null} user={auth.user} onLogin={()=>setShowAuth(true)} onAccount={()=>setShowAccount(true)} onLogout={auth.signOut}/>
             <ScrollBoat/>
+            <Intro/>
       {arrived&&!arriveDismissed&&destInfo&&route&&(
         <Arrival place={t(destInfo.label)} tagline={destInfo.tagline} accent={destInfo.accent} nm={route.total} days={daysAtSteadyPace(route)}
           onNew={newJourney} onEnd={endJourney} onStay={closeArrival}/>

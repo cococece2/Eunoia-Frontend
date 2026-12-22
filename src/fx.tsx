@@ -1,5 +1,5 @@
 // Gentle page-wide effects, built on Motion. Everything here switches itself off when the device is set to "reduce motion".
-import { useEffect, type CSSProperties, type ReactNode } from 'react'
+import { useEffect, useState, type CSSProperties, type ReactNode } from 'react'
 import { motion, useReducedMotion, useScroll, useSpring, useTransform } from 'motion/react'
 
 /** Wrap hero decorations in this and they drift at their own speed as you scroll (a depth effect). Positive speed = lags behind the page. */
@@ -64,6 +64,26 @@ export function useSiteFx() {
     const mo = new MutationObserver(scan)
     mo.observe(document.body, { childList: true, subtree: true })
 
+    // 1b) each section "opens up" from a small rounded card to full width as it scrolls into view
+    const secs = Array.from(document.querySelectorAll<HTMLElement>('section[id]:not(#hero)'))
+    let ticking = false
+    const open = () => {
+      ticking = false
+      const vh = window.innerHeight, narrow = window.innerWidth < 700
+      for (const el of secs) {
+        const top = el.getBoundingClientRect().top
+        const raw = Math.min(1, Math.max(0, (vh - top) / (vh * 0.75)))
+        const p = 1 - Math.pow(1 - raw, 3)                       // ease out
+        if (p >= 0.999) { if (el.style.clipPath) el.style.clipPath = ''; continue }
+        const x = ((1 - p) * (narrow ? 7 : 14)).toFixed(2), r = ((1 - p) * (narrow ? 32 : 64)).toFixed(1)
+        el.style.clipPath = `inset(0 ${x}% 0 ${x}% round ${r}px ${r}px 0 0)`
+      }
+    }
+    const onScroll = () => { if (!ticking) { ticking = true; requestAnimationFrame(open) } }
+    open()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    window.addEventListener('resize', onScroll)
+
     // 2) card tilt + glow, and 3) the mouse light (only for real mice, not touch screens)
     const fine = window.matchMedia('(pointer: fine)').matches
     let glow: HTMLDivElement | null = null
@@ -88,6 +108,64 @@ export function useSiteFx() {
       }
       window.addEventListener('pointermove', move, { passive: true })
     }
-    return () => { io.disconnect(); mo.disconnect(); if (move) window.removeEventListener('pointermove', move); glow?.remove() }
+    return () => { window.removeEventListener('scroll', onScroll); window.removeEventListener('resize', onScroll); secs.forEach(el => { el.style.clipPath = '' }); io.disconnect(); mo.disconnect(); if (move) window.removeEventListener('pointermove', move); glow?.remove() }
   }, [reduce])
+}
+
+
+// ── Opening animation: logo, then a small frame that grows into the hero ─────────────
+// Plays once per browser session (so reloading or navigating does not replay it), and never for "reduce motion".
+const LOGO_MS = 1700   // how long the logo shows
+const GROW_MS = 1700   // how long the frame takes to grow
+const PLAY = typeof window !== 'undefined'
+  && !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  && (() => { try { return !sessionStorage.getItem('eunora-intro') || /[?&]intro\b/.test(location.search) } catch { return true } })()   // add ?intro to the web address to replay it
+if (PLAY) document.documentElement.classList.add('intro')   // hides the hero before the first paint
+
+/** Seconds the hero text should wait before it appears (so it shows while the frame is growing). */
+export const introOffset = PLAY ? LOGO_MS / 1000 + 0.5 : 0
+
+export function Intro() {
+  const [phase, setPhase] = useState<'logo' | 'grow' | 'done'>(PLAY ? 'logo' : 'done')
+  useEffect(() => {
+    if (!PLAY) return
+    try { sessionStorage.setItem('eunora-intro', '1') } catch { /* ignore */ }
+    const html = document.documentElement
+    html.classList.add('intro')   // (re-added in case React runs this effect twice in development)
+    const end = () => { html.classList.remove('intro', 'intro-grow'); setPhase('done') }
+    const grow = () => { html.classList.remove('intro'); html.classList.add('intro-grow'); setPhase('grow') }
+    const t1 = setTimeout(grow, LOGO_MS)
+    const t2 = setTimeout(end, LOGO_MS + GROW_MS + 100)
+    const skip = () => { clearTimeout(t1); clearTimeout(t2); end() }
+    window.addEventListener('keydown', skip)
+    window.addEventListener('pointerdown', skip)
+    return () => { clearTimeout(t1); clearTimeout(t2); window.removeEventListener('keydown', skip); window.removeEventListener('pointerdown', skip); html.classList.remove('intro', 'intro-grow') }
+  }, [])
+  if (phase === 'done') return null
+  const letters = 'Eunora'.split('')
+  return (
+    <div aria-hidden="true" style={{ position: 'fixed', inset: 0, zIndex: 100, display: 'flex', alignItems: 'center', justifyContent: 'center', pointerEvents: 'none' }}>
+      <motion.div
+        initial={{ opacity: 1, scale: 1 }}
+        animate={phase === 'grow' ? { opacity: 0, scale: 0.85, y: -10 } : { opacity: 1, scale: 1 }}
+        transition={{ duration: 0.6, ease: [0.4, 0, 0.2, 1] }}
+        style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 14, color: '#2c4a5c' }}>
+        <motion.svg width="64" height="72" viewBox="0 0 32 36" fill="none" stroke="#2c4a5c" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"
+          initial={{ y: -22, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}>
+          <motion.circle cx="16" cy="6" r="3.2" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 0.6, delay: 0.1 }} />
+          <motion.path d="M16 9.2 V32" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 0.6, delay: 0.3 }} />
+          <motion.path d="M10 15 H22" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 0.4, delay: 0.7 }} />
+          <motion.path d="M4 24 C4 30 9 33 16 33 C23 33 28 30 28 24 M4 24 L7 26.500 M28 24 L25 26.500" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 0.8, delay: 0.5 }} />
+        </motion.svg>
+        <div className="font-display" style={{ fontSize: 'clamp(40px,8vw,64px)', fontWeight: 400, letterSpacing: '.04em', display: 'flex' }}>
+          {letters.map((c, i) => (
+            <motion.span key={i} initial={{ y: 26, opacity: 0, filter: 'blur(6px)' }} animate={{ y: 0, opacity: 1, filter: 'blur(0px)' }}
+              transition={{ duration: 0.8, delay: 0.7 + i * 0.07, ease: [0.22, 1, 0.36, 1] }}>{c}</motion.span>
+          ))}
+        </div>
+        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 0.7 }} transition={{ duration: 0.8, delay: 1.2 }}
+          style={{ fontSize: 12, letterSpacing: '.3em', textTransform: 'uppercase', fontWeight: 700, color: '#5a7a92' }}>Still Sailing</motion.div>
+      </motion.div>
+    </div>
+  )
 }

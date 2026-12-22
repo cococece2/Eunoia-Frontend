@@ -2,6 +2,7 @@
 // They all switch themselves off for people whose device is set to "reduce motion",
 // which matters for anyone who finds movement uncomfortable.
 import { motion, useReducedMotion } from 'motion/react'
+import { introOffset } from './fx'
 import type { CSSProperties, HTMLAttributes, ReactNode } from 'react'
 
 const ease = [0.22, 1, 0.36, 1] as const
@@ -55,7 +56,7 @@ export function Enter({ children, style, className, order = 0, as = 'div' }: { c
   const M = motion[as]
   if (reduce) { const Tag = as; return <Tag style={style} className={className}>{children}</Tag> }
   return (
-    <M style={style} className={className} initial={{ opacity: 0, y: 40 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1.1, ease, delay: 0.2 + order * 0.3 }}>
+    <M style={style} className={className} initial={{ opacity: 0, y: 40 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1.1, ease, delay: 0.2 + order * 0.3 + introOffset }}>
       {children}
     </M>
   )

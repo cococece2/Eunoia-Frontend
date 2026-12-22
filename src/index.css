@@ -456,3 +456,12 @@ section button:not(:disabled):active { transform: scale(.96); }
   .boat-bob { animation: none; } .mouse-glow { display: none; }
   section button:not(:disabled):hover, section button:not(:disabled):active { transform: none; }
 }
+
+/* Opening animation (see Intro in fx.tsx): the hero is hidden while the logo plays, then a small frame grows into it */
+html.intro, html.intro body { overflow: hidden; }
+html.intro #hero { clip-path: inset(50% 50% 50% 50% round 40px); }
+html.intro .topbar, html.intro .scroll-boat { opacity: 0; }
+.topbar, .scroll-boat { transition: opacity .9s ease .3s; }
+@keyframes hero-grow { from { clip-path: inset(27% 37% 27% 37% round 44px); } to { clip-path: inset(0% 0% 0% 0% round 0px); } }
+html.intro-grow #hero { animation: hero-grow 1.7s cubic-bezier(.65,0,.25,1) both; }
+@media (max-width: 700px) { @keyframes hero-grow { from { clip-path: inset(24% 16% 24% 16% round 32px); } to { clip-path: inset(0% 0% 0% 0% round 0px); } } }
