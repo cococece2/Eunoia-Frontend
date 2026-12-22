@@ -427,3 +427,6 @@ footer a { display: inline-block; padding: 6px 2px; }
 @media (max-width: 400px) { .nav-name { display: none; } }
 
 body[data-menu] .nav-nudge{display:none}
+@media (max-width: 560px) { .nav-lang-word { display: none; } }
+body[data-dd] .nav-nudge{display:none}
+@media (max-width: 430px) { .nav-menu-word { display: none; } .topbar { gap: 6px !important; } }

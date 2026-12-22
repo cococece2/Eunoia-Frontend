@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { Icon } from './icons'
-import { useI18n, LanguageToggle } from './i18n'
+import { useI18n, LanguageToggle, LANGS } from './i18n'
 import { MyLettersButton, useMyLetters } from './MyLetters'
 import { NotificationsButton } from './Notifications'
 
@@ -40,9 +40,9 @@ type Props = {
 const BIG = "'Playfair Display', Georgia, 'Times New Roman', serif"   // web-safe fallbacks after the site font
 
 export default function Nav({ active, destChip, user, onLogin, onAccount, onLogout }: Props) {
-  const { t } = useI18n()
+  const { t, lang, setLang } = useI18n()
   const [scrolled, setScrolled] = useState(false)
-  const [open, setOpen] = useState<'menu' | 'profile' | null>(null)
+  const [open, setOpen] = useState<'menu' | 'profile' | 'lang' | null>(null)
   const [group, setGroup] = useState<string | null>(null)       // which menu part is expanded
   const bar = useRef<HTMLElement>(null)
   const { unseen } = useMyLetters(user?.id)
@@ -57,7 +57,7 @@ export default function Nav({ active, destChip, user, onLogin, onAccount, onLogo
   // Close menus with Escape; close the profile menu when clicking elsewhere
   useEffect(() => {
     if (!open) return
-    const down = (e: PointerEvent) => { if (open === 'profile' && bar.current && !bar.current.contains(e.target as Node)) setOpen(null) }
+    const down = (e: PointerEvent) => { if ((open === 'profile' || open === 'lang') && bar.current && !bar.current.contains(e.target as Node)) setOpen(null) }
     const key = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(null) }
     document.addEventListener('pointerdown', down)
     document.addEventListener('keydown', key)
@@ -73,6 +73,12 @@ export default function Nav({ active, destChip, user, onLogin, onAccount, onLogo
     return () => { document.body.style.overflow = prev; document.body.removeAttribute('data-menu') }
   }, [open])
 
+  // While a dropdown is open, hide the little notifications popup so they do not overlap
+  useEffect(() => {
+    if (open === 'lang' || open === 'profile') document.body.setAttribute('data-dd', '1')
+    else document.body.removeAttribute('data-dd')
+    return () => document.body.removeAttribute('data-dd')
+  }, [open])
   const close = () => setOpen(null)
   function toggleMenu() {
     if (open === 'menu') return close()
@@ -136,6 +142,25 @@ export default function Nav({ active, destChip, user, onLogin, onAccount, onLogo
           <a href="#lighthouse" onClick={close} style={{ background: 'rgba(196,154,66,.16)', color: '#7a5020', padding: '8px 16px', borderRadius: 50, textDecoration: 'none', fontSize: 12.5, fontWeight: 700, border: '1px solid rgba(196,154,66,.42)', whiteSpace: 'nowrap' }}>
             <span className="help-long">{t("Get help now")}</span><span className="help-short">{t("Help")}</span>
           </a>
+          {/* Language: always visible in the bar */}
+          <div style={{ position: 'relative' }}>
+            <button type="button" aria-haspopup="listbox" aria-expanded={open === 'lang'} aria-label={t("Language")} onClick={() => setOpen(open === 'lang' ? null : 'lang')}
+              style={{ ...chip, borderRadius: 50, padding: '8px 12px', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 6, fontFamily: 'Quicksand,sans-serif', fontSize: 12.5, fontWeight: 700, transition: 'background .3s' }}>
+              <Icon name="global" em={1.15} />
+              <span className="nav-lang-word">{LANGS.find(l => l.code === lang)?.label ?? 'English'}</span>
+              <span aria-hidden style={{ fontSize: 9 }}>▾</span>
+            </button>
+            {open === 'lang' && (
+              <div role="listbox" aria-label={t("Language")} className="animate-fade-in-up" style={{ ...menuCard, minWidth: 170 }}>
+                {LANGS.map(l => (
+                  <button key={l.code} role="option" aria-selected={l.code === lang} onClick={() => { setLang(l.code); setOpen(null) }}
+                    style={{ display: 'flex', width: '100%', alignItems: 'center', justifyContent: 'space-between', gap: 10, padding: '10px 14px', borderRadius: 12, border: 'none', background: l.code === lang ? 'rgba(154,179,202,.22)' : 'transparent', color: '#2c4a5c', fontSize: 14, fontWeight: l.code === lang ? 800 : 600, fontFamily: 'Quicksand,sans-serif', cursor: 'pointer', textAlign: 'left' }}>
+                    {l.label}{l.code === lang && <span aria-hidden>✓</span>}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
           {user && <NotificationsButton uid={user.id} variant="icon" style={chip} />}
           {user ? (
             <div style={{ position: 'relative' }}>
