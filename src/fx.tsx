@@ -16,7 +16,7 @@ export function HeroFade({ children, style }: { children: ReactNode; style?: CSS
   const reduce = useReducedMotion()
   const { scrollY } = useScroll()
   const y = useTransform(scrollY, [0, 600], [0, 90])
-  const opacity = useTransform(scrollY, [0, 520], [1, 0.15])
+  const opacity = useTransform(scrollY, [0, 600], [1, 0.45])
   if (reduce) return <div style={style}>{children}</div>
   return <motion.div style={{ ...style, y, opacity }}>{children}</motion.div>
 }
@@ -64,25 +64,65 @@ export function useSiteFx() {
     const mo = new MutationObserver(scan)
     mo.observe(document.body, { childList: true, subtree: true })
 
-    // 1b) each section "opens up" from a small rounded card to full width as it scrolls into view
-    const secs = Array.from(document.querySelectorAll<HTMLElement>('section[id]:not(#hero)'))
+    // 1c) "stacked cards": every section is pinned while the next one slides up over it.
+    //     The one underneath sinks back a little. The last one (the call to action) shrinks the most, and the footer
+    //     slides over it as frosted glass.
+    // Only these sections get slid over by the next one. The sections between them just get the big heading reveal.
+    const SLIDE_OVER = new Set(['hero', 'storm', 'chat', 'shore'])
+    const ORDER = ['hero', 'destination', 'quests', 'storm', 'letters', 'chat', 'sailor', 'notebook', 'feedback', 'lighthouse', 'shore', 'footer']
     let ticking = false
-    const open = () => {
+    const stack = () => {
       ticking = false
-      const vh = window.innerHeight, narrow = window.innerWidth < 700
-      for (const el of secs) {
-        const top = el.getBoundingClientRect().top
-        const raw = Math.min(1, Math.max(0, (vh - top) / (vh * 0.75)))
-        const p = 1 - Math.pow(1 - raw, 3)                       // ease out
-        if (p >= 0.999) { if (el.style.clipPath) el.style.clipPath = ''; continue }
-        const x = ((1 - p) * (narrow ? 7 : 14)).toFixed(2), r = ((1 - p) * (narrow ? 32 : 64)).toFixed(1)
-        el.style.clipPath = `inset(0 ${x}% 0 ${x}% round ${r}px ${r}px 0 0)`
+      const vh = window.innerHeight
+      const els = ORDER.map(id => document.getElementById(id)).filter((e): e is HTMLElement => !!e)
+      for (let i = 0; i < els.length - 1; i++) {
+        const a = els[i], b = els[i + 1]
+        const last = b.id === 'footer'
+        // only sections that sit directly above the next one can be slid over (when something else is between them, such as the
+        // welcome box for logged-in people, the section underneath would show through the gaps)
+        if (!SLIDE_OVER.has(a.id) || a.nextElementSibling !== b) {   // plain section: make sure no pinning or shrinking is left over
+          // 'relative' (not static): pinned sections are positioned, and a positioned section paints above a non-positioned one,
+          // so every section must be positioned for the later one to cover the earlier one
+          a.style.position = 'relative'; a.style.top = ''; a.style.transform = ''; a.style.filter = ''; a.style.borderRadius = ''; a.style.visibility = ''
+          b.style.boxShadow = ''; b.style.borderRadius = ''
+          continue
+        }
+        // pin the first section when its bottom reaches the bottom of the screen (or its top, if it is shorter than the screen)
+        a.style.position = 'sticky'
+        a.style.top = `${Math.min(0, vh - a.offsetHeight)}px`
+        if (last) b.style.position = 'relative'   // (the others are set to sticky on their own turn; changing it back and forth would shift them)
+        // where the next section starts on the page. offsetTop ignores scaling, so a section shrinking does not disturb its own measurement
+        const baseY = b.offsetParent ? b.offsetParent.getBoundingClientRect().top + window.scrollY : 0
+        const bTop = baseY + b.offsetTop - window.scrollY      // its distance from the top of the screen
+        const q = Math.min(1, Math.max(0, (vh - bTop) / (last ? Math.min(vh, b.offsetHeight + 200) : vh)))   // 0 = next not in view, 1 = covering
+        const shrink = last ? 0.12 : 0.05
+        a.style.transformOrigin = '50% 100%'
+        a.style.transform = q > 0 ? `scale(${(1 - shrink * q).toFixed(4)})` : ''
+        a.style.filter = q > 0 ? `brightness(${(1 - (last ? 0.08 : 0.18) * q).toFixed(3)})` : ''
+        a.style.borderRadius = q > 0 && last ? `${(36 * q).toFixed(1)}px` : ''
+        a.style.visibility = q >= 1 && !last ? 'hidden' : ''   // once the next section fully covers it, stop painting it (so it can never show through)
+        b.style.boxShadow = q > 0 && q < 1 && !last ? '0 -24px 60px rgba(44,74,92,.18)' : ''
+        b.style.borderRadius = q > 0 && q < 1 && !last ? '28px 28px 0 0' : ''
       }
     }
-    const onScroll = () => { if (!ticking) { ticking = true; requestAnimationFrame(open) } }
-    open()
-    window.addEventListener('scroll', onScroll, { passive: true })
-    window.addEventListener('resize', onScroll)
+    const onStack = () => { if (!ticking) { ticking = true; requestAnimationFrame(stack) } }
+    stack()
+    window.addEventListener('scroll', onStack, { passive: true })
+    window.addEventListener('resize', onStack)
+
+    // Links to a section (#destination and so on): sections that are pinned by the stacking effect are not where they normally sit,
+    // so work out where the section really starts and scroll there ourselves.
+    const onLink = (e: MouseEvent) => {
+      const a = (e.target as Element | null)?.closest?.('a[href^="#"]') as HTMLAnchorElement | null
+      if (!a || e.defaultPrevented || e.metaKey || e.ctrlKey || a.hasAttribute('data-wipe')) return
+      const id = a.getAttribute('href')!.slice(1)
+      const el = id ? document.getElementById(id) : null
+      if (!el) return
+      e.preventDefault()
+      window.scrollTo({ top: Math.max(0, naturalTop(el)), behavior: 'smooth' })
+      try { history.replaceState(null, '', '#' + id) } catch { /* ignore */ }
+    }
+    document.addEventListener('click', onLink, true)
 
     // 2) card tilt + glow, and 3) the mouse light (only for real mice, not touch screens)
     const fine = window.matchMedia('(pointer: fine)').matches
@@ -108,7 +148,7 @@ export function useSiteFx() {
       }
       window.addEventListener('pointermove', move, { passive: true })
     }
-    return () => { window.removeEventListener('scroll', onScroll); window.removeEventListener('resize', onScroll); secs.forEach(el => { el.style.clipPath = '' }); io.disconnect(); mo.disconnect(); if (move) window.removeEventListener('pointermove', move); glow?.remove() }
+    return () => { document.removeEventListener('click', onLink, true); window.removeEventListener('scroll', onStack); window.removeEventListener('resize', onStack); io.disconnect(); mo.disconnect(); if (move) window.removeEventListener('pointermove', move); glow?.remove() }
   }, [reduce])
 }
 
@@ -171,19 +211,27 @@ export function Intro() {
 }
 
 
-/** After a menu link is clicked: once the page has scrolled to the section, it wipes in diagonally and its title un-blurs. */
+/**
+ * A menu link: jump straight to the section (no visible scrolling, the menu is still covering the page),
+ * then the section wipes in diagonally and its title un-blurs.
+ */
 export function revealSection(href: string) {
-  if (typeof window === 'undefined' || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+  if (typeof window === 'undefined') return
   const el = document.querySelector<HTMLElement>(href)
   if (!el) return
-  const start = performance.now()
-  const wait = () => {
-    const near = Math.abs(el.getBoundingClientRect().top) < 140
-    if (near || performance.now() - start > 1800) {
-      el.classList.remove('page-in'); void el.offsetWidth
-      el.classList.add('page-in')
-      setTimeout(() => el.classList.remove('page-in'), 1700)
-    } else requestAnimationFrame(wait)
-  }
-  setTimeout(() => requestAnimationFrame(wait), 120)
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  if (!reduce) { el.classList.remove('page-in'); void el.offsetWidth; el.classList.add('page-in') }   // starts hidden, wipes in after a short delay
+  if (!reduce) document.documentElement.classList.add('wiping')   // hides the other sections so only a plain background shows behind the wipe
+  window.scrollTo({ top: Math.max(0, naturalTop(el)), behavior: 'instant' as ScrollBehavior })
+  try { history.replaceState(null, '', href) } catch { /* ignore */ }
+  setTimeout(() => { el.classList.remove('page-in'); document.documentElement.classList.remove('wiping') }, 1900)
+}
+
+/** Where a section starts on the page when it is not pinned or shrunk by the stacking effect. */
+export function naturalTop(el: HTMLElement) {
+  const { position, transform, top } = el.style
+  el.style.position = 'relative'; el.style.transform = 'none'; el.style.top = 'auto'
+  const y = el.getBoundingClientRect().top + window.scrollY
+  el.style.position = position; el.style.transform = transform; el.style.top = top
+  return y
 }

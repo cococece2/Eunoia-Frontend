@@ -1852,7 +1852,7 @@ function ShoreSection({ destination }:{destination:string|null}) {
 function Footer() {
   const { t } = useI18n()
   return (
-    <footer style={{background:'#dfeaeb',padding:'48px 24px 32px',textAlign:'center',borderTop:'1px solid rgba(154,179,202,.2)'}}>
+    <footer id="footer" className="frost-footer" style={{padding:'48px 24px 32px',textAlign:'center'}}>
       <div style={{marginBottom:16,display:'flex',justifyContent:'center'}}><ArtIcon src={AnchorImage} alt="Anchor Icon" canvas={[447,244]} bbox={[130,3,316,240]} size={40} /></div>
       <div className="font-display" style={{fontSize:20,color:'#2c4a5c',marginBottom:12,fontStyle:'italic',fontWeight:300}}>Eunora</div>
       <p style={{fontSize:13,color:'#6a8a98',lineHeight:1.7,maxWidth:480,margin:'0 auto 28px'}}>{t("This website is a supportive space, not a substitute for medical care. If you are struggling, please reach out to a healthcare professional or one of the resources in the Lighthouse section.")}</p>

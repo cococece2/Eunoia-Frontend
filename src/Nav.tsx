@@ -87,7 +87,7 @@ export default function Nav({ active, destChip, user, onLogin, onAccount, onLogo
     setOpen(null)
   }
   // A menu link: close the menu, then let the section wipe in
-  const go = (href: string) => () => { close(); revealSection(href) }
+  const go = (href: string) => (e: React.MouseEvent) => { e.preventDefault(); close(); revealSection(href) }
   function toggleMenu() {
     if (open === 'menu') return close()
     // open with the part you are currently reading already expanded
@@ -201,7 +201,7 @@ export default function Nav({ active, destChip, user, onLogin, onAccount, onLogo
         <div role="dialog" aria-modal="true" aria-label={t("Main menu")} className={open === 'menu' ? 'menu-in' : 'menu-out'} style={{ position: 'fixed', inset: 0, zIndex: 45, background: '#f8f6f2', display: 'flex', flexDirection: 'column' }}>
           <div style={{ flex: 1, overflowY: 'auto', padding: '84px 0 24px' }}>
             <div style={{ maxWidth: 820, margin: '0 auto', padding: '8px clamp(24px, 8vw, 80px) 24px' }}>
-              <a href="#hero" onClick={go('#hero')} className="font-display menu-title" style={{ ...bigStyle(false), display: 'block', textDecoration: 'none', ['--i' as string]: 0 }}>{t("Home")}</a>
+              <a href="#hero" data-wipe onClick={go('#hero')} className="font-display menu-title" style={{ ...bigStyle(false), display: 'block', textDecoration: 'none', ['--i' as string]: 0 }}>{t("Home")}</a>
               {GROUPS.map((g, gi) => {
                 const isOpen = group === g.id
                 return (
@@ -216,7 +216,7 @@ export default function Nav({ active, destChip, user, onLogin, onAccount, onLogo
                         {g.items.map(i => {
                           const on = i.href.slice(1) === active
                           return (
-                            <a key={i.href} href={i.href} onClick={go(i.href)}
+                            <a key={i.href} href={i.href} data-wipe onClick={go(i.href)}
                               style={{ fontFamily: 'Quicksand,sans-serif', fontSize: 'clamp(18px, 3.4vw, 22px)', fontWeight: on ? 700 : 600, color: on ? ink : '#4a6a82', textDecoration: 'none', padding: '10px 0 10px 16px', borderLeft: `3px solid ${on ? '#9AB3CA' : 'rgba(154,179,202,.35)'}` }}>
                               {t(i.label)}
                             </a>
@@ -231,7 +231,7 @@ export default function Nav({ active, destChip, user, onLogin, onAccount, onLogo
           </div>
 
           <div style={{ background: '#eef1f5', display: 'flex', flexWrap: 'wrap', justifyContent: 'center', alignItems: 'center', padding: '6px 12px', borderTop: '1px solid rgba(154,179,202,.3)' }}>
-            <a href="#lighthouse" onClick={go('#lighthouse')} style={strip}>{t("Get help now")}</a>
+            <a href="#lighthouse" data-wipe onClick={go('#lighthouse')} style={strip}>{t("Get help now")}</a>
             <span style={divider} />
             <LanguageToggle style={{ ...strip, padding: '10px 14px' }} />
             <span style={divider} />
