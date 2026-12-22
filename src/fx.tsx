@@ -1,5 +1,5 @@
 // Gentle page-wide effects, built on Motion. Everything here switches itself off when the device is set to "reduce motion".
-import { useEffect, useState, type CSSProperties, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { motion, useReducedMotion, useScroll, useSpring, useTransform } from 'motion/react'
 
 /** Wrap hero decorations in this and they drift at their own speed as you scroll (a depth effect). Positive speed = lags behind the page. */
@@ -234,4 +234,76 @@ export function naturalTop(el: HTMLElement) {
   const y = el.getBoundingClientRect().top + window.scrollY
   el.style.position = position; el.style.transform = transform; el.style.top = top
   return y
+}
+
+
+/* ── Odometer: numbers whose digits roll like a counter. Counts up the first time it scrolls into view, then rolls on every change. ── */
+const withCommas = (digits: string) => digits.replace(/\B(?=(\d{3})+(?!\d))/g, ',')
+
+export function Odometer({ value, style }: { value: number; style?: CSSProperties }) {
+  const reduce = useReducedMotion()
+  const target = Math.max(0, Math.round(Number.isFinite(value) ? value : 0))
+  const [shown, setShown] = useState(reduce ? target : 0)
+  const shownRef = useRef(shown); shownRef.current = shown
+  const ref = useRef<HTMLSpanElement>(null)
+
+  // Plain text that counts up (or down) to the new value, so it always looks exactly like the text around it
+  useEffect(() => {
+    if (reduce) { setShown(target); return }
+    let raf = 0, io: IntersectionObserver | undefined
+    const run = () => {
+      const from = shownRef.current, t0 = performance.now(), dur = Math.min(1600, 700 + Math.abs(target - from) * 4)
+      const tick = (now: number) => {
+        const p = Math.min(1, (now - t0) / dur)
+        setShown(Math.round(from + (target - from) * (1 - Math.pow(1 - p, 3))))
+        if (p < 1) raf = requestAnimationFrame(tick)
+      }
+      raf = requestAnimationFrame(tick)
+    }
+    const el = ref.current
+    if (!el || !('IntersectionObserver' in window)) run()
+    else { io = new IntersectionObserver(es => { if (es[0].isIntersecting) { io?.disconnect(); run() } }, { threshold: 0.2 }); io.observe(el) }
+    return () => { io?.disconnect(); cancelAnimationFrame(raf) }
+  }, [target, reduce])
+
+  return <span ref={ref} aria-label={withCommas(String(target))} style={style}>{withCommas(String(shown))}</span>
+}
+
+/** Turns a translated sentence into text with rolling numbers. Call t() with the marker as the value, e.g. t('{n} to go', { n: '§n§' }), then pass the result here. */
+export const mark = (name: string) => `§${name}§`
+export function NumText({ text, nums }: { text: string; nums: Record<string, number> }) {
+  const parts = text.split(/§(\w+)§/)
+  return <>{parts.map((p, i) => (i % 2 ? (p in nums ? <Odometer key={i} value={nums[p]} /> : p) : p))}</>
+}
+
+/* ── Confetti: a little burst from a point on the screen (x, y in viewport pixels). ── */
+const CONFETTI_COLORS = ['#9AB3CA', '#c49a42', '#f0d080', '#6a9a82', '#e0894a', '#ffffff', '#7a9ab0']
+export function burstConfetti(x?: number, y?: number, count = 34) {
+  if (typeof document === 'undefined') return
+  if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return
+  const cx = x ?? innerWidth / 2, cy = y ?? innerHeight / 2
+  const layer = document.createElement('div')
+  layer.setAttribute('aria-hidden', 'true')
+  layer.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:9999;overflow:hidden'
+  document.body.appendChild(layer)
+  let left = count
+  for (let i = 0; i < count; i++) {
+    const p = document.createElement('div')
+    const size = 6 + Math.random() * 6
+    const round = Math.random() < 0.3
+    p.style.cssText = `position:absolute;left:${cx}px;top:${cy}px;width:${size}px;height:${round ? size : size * 0.55}px;border-radius:${round ? '50%' : '2px'};background:${CONFETTI_COLORS[i % CONFETTI_COLORS.length]}`
+    layer.appendChild(p)
+    const angle = -Math.PI / 2 + (Math.random() - 0.5) * Math.PI * 1.25   // mostly upwards, fanning out
+    const speed = 160 + Math.random() * 260
+    const dx = Math.cos(angle) * speed, up = Math.sin(angle) * speed
+    const fall = 220 + Math.random() * 260
+    const spin = (Math.random() - 0.5) * 900
+    const anim = p.animate([
+      { transform: 'translate(0,0) rotate(0deg)', opacity: 1 },
+      { transform: `translate(${dx * 0.7}px,${up}px) rotate(${spin * 0.5}deg)`, opacity: 1, offset: 0.4, easing: 'ease-in' },
+      { transform: `translate(${dx}px,${up + fall}px) rotate(${spin}deg)`, opacity: 0 },
+    ], { duration: 1100 + Math.random() * 700, easing: 'cubic-bezier(.2,.7,.4,1)', fill: 'forwards' })
+    anim.onfinish = () => { if (--left === 0) layer.remove() }
+  }
+  setTimeout(() => layer.remove(), 2600)
 }

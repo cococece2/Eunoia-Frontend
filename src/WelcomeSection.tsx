@@ -1,4 +1,5 @@
 import { useI18n } from './i18n'
+import { Odometer, NumText, mark } from './fx'
 
 type Props = {
   name: string        // the sailor's name
@@ -61,7 +62,7 @@ export default function WelcomeSection({ name, rank, xp, nextXp, isTop, done, to
               <div style={{ width: `${pct}%`, height: '100%', background: 'linear-gradient(90deg,#9AB3CA,#c49a42)', borderRadius: 10, transition: 'width .6s' }} />
             </div>
             <div style={{ fontSize: 13, color: '#4a6a82' }}>
-              {isTop ? t('You have reached the highest rank. Captain!') : t('{xp} XP, with {n} to go for your next rank', { xp, n: Math.max(0, nextXp - xp) })}
+              {isTop ? t('You have reached the highest rank. Captain!') : <NumText text={t('{xp} XP, with {n} to go for your next rank', { xp: mark('xp'), n: mark('n') })} nums={{ xp, n: Math.max(0, nextXp - xp) }} />}
             </div>
           </div>
           <div style={{ background: 'rgba(223,234,235,.6)', borderRadius: 18, padding: '16px 18px' }}>
@@ -69,7 +70,7 @@ export default function WelcomeSection({ name, rank, xp, nextXp, isTop, done, to
             <div style={{ height: 10, background: 'rgba(154,179,202,.3)', borderRadius: 10, overflow: 'hidden', marginBottom: 8 }}>
               <div style={{ width: `${questPct}%`, height: '100%', background: 'linear-gradient(90deg,#9AB3CA,#6a9a82)', borderRadius: 10, transition: 'width .6s' }} />
             </div>
-            <div style={{ fontSize: 13, color: '#4a6a82' }}>{t('{done} of {total} quests done today', { done, total })}</div>
+            <div style={{ fontSize: 13, color: '#4a6a82' }}><NumText text={t('{done} of {total} quests done today', { done: mark('done'), total: mark('total') })} nums={{ done, total }} /></div>
           </div>
           {streak && streak.count > 0 && (
             <div style={{ background: 'rgba(240,208,128,.28)', borderRadius: 18, padding: '16px 18px' }}>
@@ -79,12 +80,12 @@ export default function WelcomeSection({ name, rank, xp, nextXp, isTop, done, to
                   <path d="M12 1c1 5-5 7-5 14a7 7 0 0 0 14 0c0-3-1.5-5-3-6.500-.3 2-1.300 3.200-2.500 3.500C16 7 14 3.500 12 1z" fill="#e0894a" />
                   <path d="M12 14c.6 2.500-2.500 3.500-2.500 6a2.500 2.500 0 0 0 5 0c0-1.800-1.300-2.800-2.500-6z" fill="#f6d27a" />
                 </svg>
-                <div className="font-display" style={{ fontSize: 34, lineHeight: 1, color: '#2c4a5c' }}>{streak.count}</div>
+                <div className="font-display" style={{ fontSize: 34, lineHeight: 1, color: '#2c4a5c' }}><Odometer value={streak.count} /></div>
               </div>
               <div style={{ fontSize: 13, color: '#4a6a82' }}>
-                {streak.gained > 0 ? t('+{n} XP for coming back today!', { n: streak.gained }) : t('You already checked in today. See you tomorrow!')}
+                {streak.gained > 0 ? <NumText text={t('+{n} XP for coming back today!', { n: mark('n') })} nums={{ n: streak.gained }} /> : t('You already checked in today. See you tomorrow!')}
                 {streak.gained > 0 && streak.special && <span style={{ display: 'block', fontSize: 12, color: '#9a6a20', fontWeight: 700, marginTop: 2 }}>{t(SPECIAL[streak.special] ?? SPECIAL.milestone)}</span>}
-                {streak.best > streak.count && <span style={{ display: 'block', fontSize: 12, color: '#7a8a98', marginTop: 2 }}>{t('Best streak: {n} days', { n: streak.best })}</span>}
+                {streak.best > streak.count && <span style={{ display: 'block', fontSize: 12, color: '#7a8a98', marginTop: 2 }}>{<NumText text={t('Best streak: {n} days', { n: mark('n') })} nums={{ n: streak.best }} />}</span>}
               </div>
             </div>
           )}

@@ -444,9 +444,12 @@ body[data-dd] .nav-nudge{display:none}
 .res-card:hover::after, .dest-card:hover::after { opacity: 1; }
 .dest-card { position: relative; }
 
-section button:not(:disabled) { transition: transform .25s cubic-bezier(.34,1.56,.64,1), box-shadow .25s, background .2s, opacity .2s; }
-section button:not(:disabled):hover { transform: translateY(-2px); }
-section button:not(:disabled):active { transform: scale(.96); }
+/* Every button and pill-shaped link springs up on hover, squishes on press and gets a soft glow (same feel as "Join crew") */
+:is(button:not(:disabled), a[style*="border-radius: 50px"]):not(.topbar *, .nofx, .menu-in *, .menu-out *) {
+  transition: transform .25s cubic-bezier(.34,1.56,.64,1), box-shadow .25s, background .2s, opacity .2s, filter .2s !important;
+}
+:is(button:not(:disabled), a[style*="border-radius: 50px"]):not(.topbar *, .nofx, .menu-in *, .menu-out *):hover { transform: translateY(-2px); box-shadow: 0 8px 18px rgba(44,74,92,.16); filter: brightness(1.04); }
+:is(button:not(:disabled), a[style*="border-radius: 50px"]):not(.topbar *, .nofx, .menu-in *, .menu-out *):active { transform: scale(.95); box-shadow: 0 2px 6px rgba(44,74,92,.12); }
 
 @keyframes boat-bob { 0%,100% { transform: translateY(0) rotate(-3deg); } 50% { transform: translateY(2.5px) rotate(3deg); } }
 .boat-bob { animation: boat-bob 3.2s ease-in-out infinite; transform-origin: 50% 90%; display: block; }
@@ -454,7 +457,7 @@ section button:not(:disabled):active { transform: scale(.96); }
 @media (prefers-reduced-motion: reduce) {
   .hl { opacity: 1 !important; transform: none !important; filter: none !important; letter-spacing: normal !important; transition: none !important; }
   .boat-bob { animation: none; } .mouse-glow { display: none; }
-  section button:not(:disabled):hover, section button:not(:disabled):active { transform: none; }
+  :is(button, a):hover, :is(button, a):active { transform: none !important; }
 }
 
 /* Opening animation (see Intro in fx.tsx): the hero is hidden while the logo plays, then a small frame grows into it */

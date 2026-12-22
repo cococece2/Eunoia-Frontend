@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { useI18n } from './i18n'
+import { NumText, mark } from './fx'
 import { LAND_RINGS } from './worldLand'
 import {
   UNITS, START, NM_PER_DAY, XP_PER_DAY, toUnits, routeInfo, pointAt, headingAt, sailedPoints,
@@ -239,8 +240,8 @@ export function VoyagePanel({ dest, sailedNm, loggedIn }: { dest: VoyageDest; sa
         ) : (
           <>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 10 }}>
-              {[[t('Sailed'), t('{n} nm', { n: nf(sailed) })], [t('To go'), t('{n} nm', { n: nf(remaining) })], [t('Progress'), `${done}%`]].map(([k, v]) => (
-                <div key={k} style={{ flex: '1 1 110px' }}>
+              {[[t('Sailed'), <NumText text={t('{n} nm', { n: mark('n') })} nums={{ n: sailed }} />], [t('To go'), <NumText text={t('{n} nm', { n: mark('n') })} nums={{ n: remaining }} />], [t('Progress'), <NumText text={t('{n}%', { n: mark('n') })} nums={{ n: done }} />]].map(([k, v], i) => (
+                <div key={i} style={{ flex: '1 1 110px' }}>
                   <div style={{ fontSize: 12, color: '#6a8a98', marginBottom: 2 }}>{k}</div>
                   <div style={{ fontSize: 17, fontWeight: 800, color: '#2c4a5c' }}>{v}</div>
                 </div>

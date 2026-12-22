@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState, type CSSProperties } from 'react'
 import { Icon, Emo } from './icons'
 import { supabase } from './lib/supabase'
+import { Odometer } from './fx'
 import type { LetterStatus } from './MyLetters'
 import { RISKY, RISKY_MESSAGE } from './safety'
 import { translateText, setTranslateEmail, LANG_NAMES, type Lang } from './translate'
@@ -962,7 +963,7 @@ function VisitStats({ email, onSignOut, switcher }: { email?: string; onSignOut:
   const card = (label: string, n: number | undefined, sub?: string) => (
     <div style={{ background: 'rgba(255,255,255,.75)', border: '1.5px solid rgba(154,179,202,.3)', borderRadius: 18, padding: '16px 18px' }}>
       <div style={{ fontSize: 12, fontWeight: 700, letterSpacing: '.08em', textTransform: 'uppercase', color: '#5a7a82' }}>{label}</div>
-      <div className="font-display" style={{ fontSize: 38, lineHeight: 1.1, color: '#2c4a5c', margin: '4px 0' }}>{n ?? '–'}</div>
+      <div className="font-display" style={{ fontSize: 38, lineHeight: 1.1, color: '#2c4a5c', margin: '4px 0' }}>{n === undefined ? '–' : <Odometer value={n} />}</div>
       {sub && <div style={{ fontSize: 12, color: '#7a8a98' }}>{sub}</div>}
     </div>
   )

@@ -72,7 +72,7 @@ import AccountPanel from './AccountPanel'
 import Nav from './Nav'
 import RecoveryCodeModal from './RecoveryCodeModal'
 import AdminPage from './AdminPage'
-import { Drift, HeroFade, ScrollBoat, Intro, useSiteFx } from './fx'
+import { Drift, HeroFade, ScrollBoat, Intro, useSiteFx, Odometer, NumText, mark, burstConfetti } from './fx'
 import { supabase } from './lib/supabase'
 import { VoyagePanel, VoyageMap } from './Voyage'
 import { routeInfo, NM_PER_XP, daysAtSteadyPace } from './sailing'
@@ -1040,7 +1040,7 @@ function SailorSection({ totalXP, look, onSaveLook, locked, onLocked }:{ totalXP
               <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:10,marginBottom:16}}>
                 <div style={{background:'rgba(248,243,238,.8)',borderRadius:12,padding:'12px 14px'}}>
                   <div style={{fontSize:11,color:'#8a9aa8',marginBottom:4}}>{t("Currency")}</div>
-                  <div style={{fontSize:22,fontWeight:800,color:'#2c4a5c'}}>{goldAnchors}</div>
+                  <div style={{fontSize:22,fontWeight:800,color:'#2c4a5c'}}><Odometer value={goldAnchors}/></div>
                   <div style={{fontSize:11,color:'#8a9aa8'}}>{t("Gold Anchors")}</div>
                 </div>
                 <div style={{background:'rgba(248,243,238,.8)',borderRadius:12,padding:'12px 14px'}}>
@@ -1070,7 +1070,7 @@ function SailorSection({ totalXP, look, onSaveLook, locked, onLocked }:{ totalXP
               {nextReward && (
                 <div style={{background:'rgba(248,243,238,.8)',borderRadius:14,padding:'14px'}}>
                   <div style={{fontSize:12,fontWeight:700,color:'#6a8a98',marginBottom:8}}>{t("Next Reward")}</div>
-                  <div style={{fontSize:13,color:'#2c4a5c',marginBottom:10,display:'flex',flexWrap:'wrap',alignItems:'center',gap:5}}>{t("Earn {n} more",{n:nextReward.cost - goldAnchors})} <img src={AnchorImage} alt="Anchor Image" style={{ width: '20px', height: '14px', verticalAlign: 'middle' }} /> {t('to unlock "{item}"',{item:t(nextReward.label)})}</div>
+                  <div style={{fontSize:13,color:'#2c4a5c',marginBottom:10,display:'flex',flexWrap:'wrap',alignItems:'center',gap:5}}><NumText text={t("Earn {n} more",{n:mark('n')})} nums={{n:nextReward.cost - goldAnchors}}/> <img src={AnchorImage} alt="Anchor Image" style={{ width: '20px', height: '14px', verticalAlign: 'middle' }} /> {t('to unlock "{item}"',{item:t(nextReward.label)})}</div>
                   <div style={{height:8,borderRadius:8,background:'rgba(154,179,202,.2)',overflow:'hidden'}}>
                     <div style={{height:'100%',borderRadius:8,background:'linear-gradient(90deg,#c49a42,#f0d080)',width:`${Math.min(100,(goldAnchors/nextReward.cost)*100)}%`,transition:'width .5s ease'}}/>
                   </div>
@@ -1207,8 +1207,8 @@ function DestinationSection({ selected, onSelect, progressXp, loggedIn, locked=f
               <VoyageMap dest={selDest} sailedNm={sailedNm} all={voyageDests}/>
               <div style={{padding:'16px 24px',background:'rgba(248,243,238,.9)',borderTop:'1px solid rgba(154,179,202,.2)',display:'flex',flexWrap:'wrap'}}>
                 {(()=>{ const d=DESTINATIONS.find(x=>x.id===selDest.id)!; return [
-                  {icon:<Icon name="map" size={18}/>,label:t('Distance'),val:t('{n} nm',{n:nf(info.total)})},
-                  {icon:<Icon name="boat" size={18}/>,label:t('Sailing time'),val:t('about {n} days',{n:daysAtSteadyPace(info)})},
+                  {icon:<Icon name="map" size={18}/>,label:t('Distance'),val:<NumText text={t('{n} nm',{n:mark('n')})} nums={{n:info.total}}/>},
+                  {icon:<Icon name="boat" size={18}/>,label:t('Sailing time'),val:<NumText text={t('about {n} days',{n:mark('n')})} nums={{n:daysAtSteadyPace(info)}}/>},
                   {icon:<Icon name="shimmer" size={18}/>,label:t('Seas'),val:t(d.seas)},
                   {icon:<Icon name="wave2" size={18}/>,label:t('Vibe'),val:t(d.vibe)},
                 ] })().map((st,i)=>(
@@ -1274,6 +1274,7 @@ function QuestSection({ totalXP, onXP, savedCompleted, onCompletedChange, locked
     if(userId) saveReflection(userId,{id:qid,text:q.text},answer,day).catch(()=>{})  // best effort: the task counts even if saving fails
     const next=new Set(completed); next.add(qid)
     setCompleted(next); onXP(xp); onCompletedChange?.([...next],xp)
+    { const b=el&&el.isConnected?el.getBoundingClientRect():null; burstConfetti(b?Math.min(b.right-40,innerWidth-40):undefined, b?b.top+b.height/2:undefined) }
     if(el&&el.isConnected){ const r=el.getBoundingClientRect(),pr=el.closest('section')!.getBoundingClientRect(); setFloats(f=>[...f,{id:fid.current++,x:r.right-pr.left,y:r.top-pr.top,val:xp}]); setTimeout(()=>setFloats(f=>f.slice(1)),1000) }
     if(everyDone(next)){ setTimeout(()=>setShowConfetti(true),200); setTimeout(()=>setShowConfetti(false),3000) }
   }
@@ -1297,7 +1298,7 @@ function QuestSection({ totalXP, onXP, savedCompleted, onCompletedChange, locked
             <div className="rank-head" style={{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:12}}>
               <div style={{display:'flex',alignItems:'center',gap:10}}>
                 <span style={{fontSize:22}}>{lv.icon}</span>
-                <div><div style={{fontWeight:800,fontSize:16,color:'#2c4a5c'}}>{t(lv.rank)}</div><div style={{fontSize:12,color:'#6a8a98'}}>{t("{xp} / {max} XP · {gold} Gold Anchors",{xp:totalXP,max:MAX_XP,gold:totalXP})} 
+                <div><div style={{fontWeight:800,fontSize:16,color:'#2c4a5c'}}>{t(lv.rank)}</div><div style={{fontSize:12,color:'#6a8a98'}}><NumText text={t("{xp} / {max} XP · {gold} Gold Anchors",{xp:mark('xp'),max:mark('max'),gold:mark('gold')})} nums={{xp:totalXP,max:MAX_XP,gold:totalXP}}/> 
                 <span style={{marginLeft:4,verticalAlign:'middle',display:'inline-block',lineHeight:0}}><ArtIcon src={AnchorImage} alt="Anchor" canvas={[447,244]} bbox={[130,3,316,240]} size={16} /></span></div></div>
               </div>
               <div className="rank-badges" style={{display:'flex',gap:8}}>{BADGES.map(b=><div key={b.id} title={t(b.label)} style={{fontSize:20,opacity:earnedBadges.find(e=>e.id===b.id)?1:.22,transition:'opacity .4s'}}>{b.icon}</div>)}</div>
