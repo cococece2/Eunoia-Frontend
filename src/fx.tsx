@@ -56,7 +56,7 @@ export function useSiteFx() {
     if (reduce) return
     // 1) headings
     const io = new IntersectionObserver(entries => {
-      for (const e of entries) if (e.isIntersecting) { e.target.classList.add('hl-in'); io.unobserve(e.target) }
+      for (const e of entries) e.target.classList.toggle('hl-in', e.isIntersecting)   // plays again every time it scrolls into view
     }, { threshold: 0.2 })
     const seen = new WeakSet<Element>()
     const scan = () => document.querySelectorAll('h2.font-display').forEach(h => { if (!seen.has(h)) { seen.add(h); h.classList.add('hl'); io.observe(h) } })
@@ -262,7 +262,7 @@ export function Odometer({ value, style }: { value: number; style?: CSSPropertie
     }
     const el = ref.current
     if (!el || !('IntersectionObserver' in window)) run()
-    else { io = new IntersectionObserver(es => { if (es[0].isIntersecting) { io?.disconnect(); run() } }, { threshold: 0.2 }); io.observe(el) }
+    else { io = new IntersectionObserver(es => { if (es[0].isIntersecting) run(); else { cancelAnimationFrame(raf); setShown(0) } }, { threshold: 0.2 }); io.observe(el) }
     return () => { io?.disconnect(); cancelAnimationFrame(raf) }
   }, [target, reduce])
 

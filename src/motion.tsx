@@ -9,7 +9,7 @@ const ease = [0.22, 1, 0.36, 1] as const
 
 type RevealProps = { children: ReactNode; style?: CSSProperties; className?: string; delay?: number; y?: number }
 
-/** Fades and floats its content up gently the first time it scrolls into view. */
+/** Fades and floats its content up gently every time it scrolls into view. */
 export function Reveal({ children, style, className, delay = 0, y = 64 }: RevealProps) {
   const reduce = useReducedMotion()
   if (reduce) return <div style={style} className={className}>{children}</div>
@@ -19,7 +19,7 @@ export function Reveal({ children, style, className, delay = 0, y = 64 }: Reveal
       style={style}
       initial={{ opacity: 0, y, scale: 0.96 }}
       whileInView={{ opacity: 1, y: 0, scale: 1 }}
-      viewport={{ once: true, amount: 0.05 }}
+      viewport={{ once: false, amount: 0.05 }}
       transition={{ duration: 1.2, ease, delay }}
     >
       {children}
@@ -39,7 +39,7 @@ export function Card({ children, style, className, index = 0, calm = false, ...r
       style={style}
       initial={{ opacity: 0, y: 70, scale: 0.92 }}
       whileInView={{ opacity: 1, y: 0, scale: 1 }}
-      viewport={{ once: true, amount: 0.15 }}
+      viewport={{ once: false, amount: 0.15 }}
       transition={{ duration: 0.9, ease, delay: Math.min(index, 8) * 0.12 }}
       whileHover={calm ? undefined : { y: -6, transition: { duration: 0.25 } }}
       whileTap={calm ? undefined : { scale: 0.97 }}
