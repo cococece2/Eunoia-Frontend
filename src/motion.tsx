@@ -27,9 +27,9 @@ export function Reveal({ children, style, className, delay = 0, y = 64 }: Reveal
   )
 }
 
-/** A card that rises into place (use `index` to stagger a row), lifts on hover and dips when pressed. */
-export function Card({ children, style, className, index = 0, ...rest }: {
-  children: ReactNode; style?: CSSProperties; className?: string; index?: number
+/** A card that rises into place (use `index` to stagger a row), lifts on hover and dips when pressed. `calm` turns off the hover and press movement (for big cards full of buttons). */
+export function Card({ children, style, className, index = 0, calm = false, ...rest }: {
+  children: ReactNode; style?: CSSProperties; className?: string; index?: number; calm?: boolean
 } & Omit<HTMLAttributes<HTMLDivElement>, 'style' | 'className' | 'onDrag' | 'onDragStart' | 'onDragEnd' | 'onAnimationStart'>) {
   const reduce = useReducedMotion()
   if (reduce) return <div style={style} className={className} {...rest}>{children}</div>
@@ -41,8 +41,8 @@ export function Card({ children, style, className, index = 0, ...rest }: {
       whileInView={{ opacity: 1, y: 0, scale: 1 }}
       viewport={{ once: true, amount: 0.15 }}
       transition={{ duration: 0.9, ease, delay: Math.min(index, 8) * 0.12 }}
-      whileHover={{ y: -6, transition: { duration: 0.25 } }}
-      whileTap={{ scale: 0.97 }}
+      whileHover={calm ? undefined : { y: -6, transition: { duration: 0.25 } }}
+      whileTap={calm ? undefined : { scale: 0.97 }}
       {...rest}
     >
       {children}

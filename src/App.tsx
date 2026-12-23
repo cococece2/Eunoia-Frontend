@@ -982,7 +982,7 @@ function SailorSection({ totalXP, look, onSaveLook, locked, onLocked }:{ totalXP
 
         <div className="sailor-grid" style={{display:'grid',gridTemplateColumns:'1fr 320px',gap:20,marginBottom:20}}>
           {/* Avatar card */}
-          <div style={card}>
+          <Card calm index={0} style={card}>
             <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:20}}>
               <div style={{fontWeight:700,fontSize:16,color:'#2c4a5c'}}>{t("Sailor Avatar")}</div>
               <div style={{background:'rgba(196,154,66,.15)',color:'#8a6020',padding:'5px 14px',borderRadius:50,fontSize:12,fontWeight:700,border:'1px solid rgba(196,154,66,.3)'}}>{t("Edit")}</div>
@@ -1027,11 +1027,11 @@ function SailorSection({ totalXP, look, onSaveLook, locked, onLocked }:{ totalXP
                 </div>
               </div>
             </div>
-          </div>
+          </Card>
 
           {/* Rewards panel */}
           <div style={{display:'flex',flexDirection:'column',gap:16}}>
-            <div style={card}>
+            <Card calm index={1} style={card}>
               <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:16}}>
                 <div style={{fontWeight:700,fontSize:15,color:'#2c4a5c'}}>{t("Rewards & Inventory")}</div>
                 <div style={{background:'rgba(154,179,202,.2)',color:'#3a5a72',padding:'4px 12px',borderRadius:50,fontSize:11,fontWeight:700}}>{t("Open")}</div>
@@ -1080,12 +1080,12 @@ function SailorSection({ totalXP, look, onSaveLook, locked, onLocked }:{ totalXP
                 <div style={{background:'rgba(196,154,66,.08)',border:'1px solid rgba(196,154,66,.3)',borderRadius:12,padding:'12px',fontSize:13,color:'#8a6020',fontWeight:600,textAlign:'center'}}> <Icon name="trophy" size={30} label="Trophy"/>
                  {t("All items unlocked! You are a Captain!")}</div>
               )}
-            </div>
+            </Card>
           </div>
         </div>
 
         {/* Cabin card */}
-        <div style={card}>
+        <Card calm index={2} style={card}>
           <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:16}}>
             <div style={{fontWeight:700,fontSize:16,color:'#2c4a5c'}}>{t("Boat Cabin Interior")}</div>
             <div style={{background:'rgba(154,179,202,.18)',color:'#3a5a72',padding:'5px 14px',borderRadius:50,fontSize:12,fontWeight:700,border:'1px solid rgba(154,179,202,.28)'}}>{t("Decorate")}</div>
@@ -1111,7 +1111,7 @@ function SailorSection({ totalXP, look, onSaveLook, locked, onLocked }:{ totalXP
               )
             })}
           </div>
-        </div>
+        </Card>
       </div>
       <Waves h={110} c1="#ede8e2" c2="#E0D8D0" c3="#C6DDED"/>
     </section>
@@ -1312,8 +1312,8 @@ function QuestSection({ totalXP, onXP, savedCompleted, onCompletedChange, locked
           </div>
         </div>
         <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(280px,1fr))',gap:20}}>
-          {cats.map(cat=>(
-            <div key={cat.id} style={{background:'rgba(255,255,255,.72)',borderRadius:20,padding:'24px',border:`1.5px solid ${cat.color}28`,backdropFilter:'blur(8px)'}}>
+          {cats.map((cat,ci)=>(
+            <Card calm index={ci} key={cat.id} style={{background:'rgba(255,255,255,.72)',borderRadius:20,padding:'24px',border:`1.5px solid ${cat.color}28`,backdropFilter:'blur(8px)'}}>
               <div style={{display:'flex',alignItems:'center',gap:10,marginBottom:6}}>
                 <span style={{fontSize:22}}>{cat.icon}</span>
                 <div><div style={{fontWeight:800,fontSize:15,color:'#2c4a5c'}}>{t(cat.label)}</div><div style={{fontSize:12,color:'#6a8a98'}}>{t(cat.desc)}</div></div>
@@ -1339,7 +1339,7 @@ function QuestSection({ totalXP, onXP, savedCompleted, onCompletedChange, locked
                   </div>
                 )
               })}
-            </div>
+            </Card>
           ))}
         </div>
         <GumballMachine/>
@@ -1401,14 +1401,14 @@ function StormSection() {
         <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(200px,1fr))',gap:20,marginBottom:52}}>
 
 
-          {[{stat:'Millions',label:'of young people live with an eating disorder. You are not alone',icon:<img src={Wave} alt="Wave" style={STAT_ICON} />},{stat:'Treatable',label:'with the right support, full recovery is possible',icon: <img src={Anchor} alt="Anchor" style={STAT_ICON} />},{stat:'Right now',label:'is the right time to reach out',icon: <img src={Sunset} alt="Sunset" style={STAT_ICON} />}].map(it=>(
-            <div key={it.stat} style={{background:'#fff',border:'1px solid rgba(198,221,237,.18)',borderRadius:16,padding:'26px 20px',textAlign:'center'}}>
+          {[{stat:'Millions',label:'of young people live with an eating disorder. You are not alone',icon:<img src={Wave} alt="Wave" style={STAT_ICON} />},{stat:'Treatable',label:'with the right support, full recovery is possible',icon: <img src={Anchor} alt="Anchor" style={STAT_ICON} />},{stat:'Right now',label:'is the right time to reach out',icon: <img src={Sunset} alt="Sunset" style={STAT_ICON} />}].map((it,i)=>(
+            <Card index={i} key={it.stat} style={{background:'#fff',border:'1px solid rgba(198,221,237,.18)',borderRadius:16,padding:'26px 20px',textAlign:'center'}}>
               
               
               <div style={{display:'flex',justifyContent:'center',marginBottom:8}}>{it.icon}</div>
               <div className="font-display" style={{fontSize:28,fontWeight:600,color:'#b8892b',marginBottom:8}}>{t(it.stat)}</div>
               <div style={{fontSize:14,color:'#5f7f92',lineHeight:1.5}}>{t(it.label)}</div>
-            </div>
+            </Card>
           ))}
         </div>
         <div style={{background:'rgba(198,221,237,.07)',border:'1px solid rgba(198,221,237,.18)',borderLeft:'3px solid #9AB3CA',borderRadius:16,padding:'22px 28px'}}>
@@ -1649,7 +1649,7 @@ function LighthouseSection() {
                 {name:'Childhelp Hotline',    sub:'Youth Crisis',       phone:'1-800-422-4453',       text:null,                   icon: <TrimImg src={Starfish} alt="Starfish" h={26}/>,  color:'#9a8070', desc:"24/7 crisis intervention for children and teens. Also helps connect with local resources."},
                 {name:'988 Suicide & Crisis', sub:'Mental Health Crisis',phone:'988',                  text:'988',                 icon: <TrimImg src={Coral} alt="Coral" h={26}/>,  color:'#6a8a78', desc:"The Suicide and Crisis Lifeline is available 24/7 for anyone in emotional distress or suicidal crisis."},
               ].map((h,i)=>(
-                <div key={i} style={{background:'rgba(255,255,255,.75)',border:`1.5px solid ${h.color}30`,borderRadius:20,padding:'22px 24px',backdropFilter:'blur(8px)'}}>
+                <Card index={i} key={i} style={{background:'rgba(255,255,255,.75)',border:`1.5px solid ${h.color}30`,borderRadius:20,padding:'22px 24px',backdropFilter:'blur(8px)'}}>
                   <div style={{display:'flex',alignItems:'center',gap:12,marginBottom:12}}>
                     <div style={{width:44,height:44,borderRadius:12,background:`${h.color}20`,display:'flex',alignItems:'center',justifyContent:'center',fontSize:22,flexShrink:0}}>{h.icon}</div>
                     <div><div style={{fontWeight:800,fontSize:15,color:'#2c4a5c'}}>{h.name}</div><div style={{fontSize:12,color:h.color,fontWeight:600}}>{t(h.sub)}</div></div>
@@ -1659,7 +1659,7 @@ function LighthouseSection() {
                     {h.phone&&<a href={`tel:${h.phone.replace(/\D/g,'')}`} style={{display:'inline-flex',alignItems:'center',gap:6,background:`${h.color}18`,color:'#2c4a5c',padding:'8px 16px',borderRadius:50,fontSize:13,fontWeight:700,textDecoration:'none',border:`1px solid ${h.color}35`}}><TrimImg src={OldPhone} alt="Phone Icon" h={16}/> {h.phone}</a>}
                     {h.text&&<div style={{display:'inline-flex',alignItems:'center',gap:6,background:'rgba(248,243,238,.8)',color:'#2c4a5c',padding:'8px 16px',borderRadius:50,fontSize:13,fontWeight:600,border:'1px solid rgba(154,179,202,.2)'}}><TrimImg src={Text} alt="Text" h={16}/> {t("Text:")} {t(h.text)}</div>}
                   </div>
-                </div>
+                </Card>
               ))}
             </div>
             <div style={{marginTop:24,background:'rgba(198,221,237,.12)',border:'1px solid rgba(154,179,202,.25)',borderRadius:16,padding:'18px 24px',fontSize:14,color:'#5a7a82',lineHeight:1.65,textAlign:'center'}}>
