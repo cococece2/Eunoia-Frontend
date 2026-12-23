@@ -62,6 +62,66 @@ const pillBtn = (on: boolean): React.CSSProperties => ({
   fontFamily: 'Quicksand,sans-serif', whiteSpace: 'nowrap', transition: 'all .2s',
 })
 
+/** The crews as a slider: the middle crew is tall and shows its details, its neighbours shrink and fade, and the text slides in. */
+function RoomSlider({ rooms, joined, onOpen, onJoin }: { rooms: Room[]; joined: Set<string>; onOpen: (r: Room) => void; onJoin: (r: Room) => void }) {
+  const { t } = useI18n()
+  const [idx, setIdx] = useState(0)
+  const [vw, setVw] = useState(typeof innerWidth !== 'undefined' ? innerWidth : 1200)
+  const drag = useRef<{ x: number; moved: boolean } | null>(null)
+  useEffect(() => { const f = () => setVw(innerWidth); addEventListener('resize', f); return () => removeEventListener('resize', f) }, [])
+  useEffect(() => { if (idx > rooms.length - 1) setIdx(Math.max(0, rooms.length - 1)) }, [rooms.length, idx])
+  const W = vw < 640 ? Math.min(270, vw * 0.7) : 320, G = vw < 640 ? 14 : 22
+  const go = (d: number) => setIdx(i => Math.max(0, Math.min(rooms.length - 1, i + d)))
+  const shift = -(idx * (W + G) + W / 2)
+  const arrow = (dir: 1 | -1, off: boolean): React.CSSProperties => ({
+    position: 'absolute', top: '50%', [dir < 0 ? 'left' : 'right']: 0, transform: 'translateY(-50%)', zIndex: 5, width: 44, height: 44, borderRadius: '50%',
+    border: '1.5px solid rgba(154,179,202,.5)', background: 'rgba(255,255,255,.8)', color: '#3a5a72', fontSize: 20, cursor: off ? 'default' : 'pointer',
+    opacity: off ? 0 : 1, pointerEvents: off ? 'none' : 'auto', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 6px 18px rgba(44,74,92,.15)', transition: 'opacity .25s',
+  })
+  return (
+    <div role="region" aria-roledescription="carousel" aria-label={t("Find your crew")} tabIndex={0} style={{ position: 'relative', outline: 'none' }}
+      onKeyDown={e => { if (e.key === 'ArrowRight') { e.preventDefault(); go(1) } if (e.key === 'ArrowLeft') { e.preventDefault(); go(-1) } }}>
+      <button aria-label={t("Previous letters")} onClick={() => go(-1)} style={arrow(-1, idx === 0)}>‹</button>
+      <button aria-label={t("Next letters")} onClick={() => go(1)} style={arrow(1, idx >= rooms.length - 1)}>›</button>
+      <div style={{ overflow: 'hidden', height: 310, touchAction: 'pan-y', cursor: 'grab' }}
+        onPointerDown={e => { drag.current = { x: e.clientX, moved: false } }}
+        onPointerMove={e => { if (drag.current && Math.abs(e.clientX - drag.current.x) > 8) drag.current.moved = true }}
+        onPointerUp={e => { const d = drag.current; drag.current = null; if (d && d.moved) { const dx = e.clientX - d.x; if (Math.abs(dx) > 40) go(dx < 0 ? 1 : -1) } }}
+        onPointerLeave={() => { drag.current = null }}>
+        <div className="rs-track" style={{ position: 'relative', left: '50%', height: '100%', display: 'flex', alignItems: 'center', gap: G, width: 'max-content', transform: `translateX(${shift}px)` }}>
+          {rooms.map((room, i) => {
+            const d = Math.abs(i - idx), on = d === 0
+            const h = on ? 270 : d === 1 ? 225 : 190
+            return (
+              <div key={room.id} className="rs-card" aria-current={on} aria-label={t(room.name)}
+                onClick={() => { if (drag.current?.moved) return; if (!on) setIdx(i); else if (!room.pending) onOpen(room) }}
+                style={{ flex: `0 0 ${W}px`, height: h, opacity: on ? 1 : d === 1 ? 0.8 : 0.5, background: on ? 'rgba(255,255,255,.88)' : 'rgba(255,255,255,.6)',
+                  borderRadius: 24, padding: 24, backdropFilter: 'blur(8px)', cursor: 'pointer', display: 'flex', flexDirection: 'column', overflow: 'hidden',
+                  boxShadow: on ? '0 18px 44px rgba(44,74,92,.16)' : '0 4px 14px rgba(44,74,92,.06)' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                  <span style={{ fontSize: on ? 34 : 26, transition: 'font-size .5s' }}><Emo em={1.15}>{room.emoji}</Emo></span>
+                  <div style={{ fontWeight: 800, fontSize: on ? 19 : 15, color: '#2c4a5c', transition: 'font-size .5s' }}>{t(room.name)}</div>
+                </div>
+                <div style={{ fontSize: on ? 14 : 12.5, color: '#6a8a98', lineHeight: 1.65, marginTop: 14, flex: 1, overflow: 'hidden', transition: 'font-size .5s',
+                  display: '-webkit-box', WebkitBoxOrient: 'vertical', WebkitLineClamp: on ? 6 : 3 }}>{t(room.description)}</div>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: 8, minHeight: 34 }}>
+                  <span style={{ fontSize: 12, fontWeight: 700, color: '#8aa4b0' }}>{t("{n} sailors", { n: room.members })}</span>
+                  <span className={`rs-in ${on ? 'on' : ''}`} style={{ ['--d' as string]: '.2s' }}>
+                  {room.pending
+                    ? <span style={{ fontSize: 12, fontWeight: 700, color: '#7a6a40', background: 'rgba(196,154,66,.14)', borderRadius: 50, padding: '6px 14px' }}>{t("Waiting for approval")}</span>
+                    : <button tabIndex={on ? 0 : -1} onClick={e => { e.stopPropagation(); joined.has(room.id) ? onOpen(room) : onJoin(room) }} style={pillBtn(joined.has(room.id))}>{joined.has(room.id) ? t("Open") : t("Join")}</button>}
+                  </span>
+                </div>
+              </div>
+            )
+          })}
+        </div>
+      </div>
+      <div aria-live="polite" style={{ textAlign: 'center', fontSize: 12.5, color: '#6a8a98', marginTop: 8, fontWeight: 700 }}>{idx + 1} / {rooms.length}</div>
+    </div>
+  )
+}
+
 const CREW_EMOJIS = ['⚓', '🌊', '🐚', '🐬', '🐢', '🌅', '🔭', '⭐', '🐙', '🪸', '📚', '🌱', '🐾', '☕', '💙', '⛵']  // each one is shown as a picture (see icons.tsx)
 
 function NewCrewModal({ onClose, onDone }: { onClose: () => void; onDone: () => void }) {
@@ -392,27 +452,7 @@ export default function CrewRooms({ user, onLogin, decor, waves }: Props) {
           <>
             {loading && <div style={{ textAlign: 'center', color: '#6a8a98', fontSize: 14 }}>{t("Loading the crews…")}</div>}
             {!loading && rooms.length === 0 && <div style={{ textAlign: 'center', color: '#6a8a98', fontSize: 14 }}>No crews yet. Run the setup SQL to add some.</div>}
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(260px,1fr))', gap: 20 }}>
-              {rooms.map(room => (
-                <div key={room.id} className="res-card" role="button" tabIndex={0}
-                  onClick={() => { if (!room.pending) setActive(room) }} onKeyDown={e => { if (e.key === 'Enter' && !room.pending) setActive(room) }}
-                  style={{ background: 'rgba(255,255,255,.72)', borderRadius: 20, padding: 24, backdropFilter: 'blur(8px)', cursor: 'pointer', display: 'flex', flexDirection: 'column', gap: 10 }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                    <span style={{ fontSize: 26 }}><Emo em={1.15}>{room.emoji}</Emo></span>
-                    <div style={{ fontWeight: 800, fontSize: 16, color: '#2c4a5c' }}>{t(room.name)}</div>
-                  </div>
-                  <div style={{ fontSize: 13, color: '#6a8a98', lineHeight: 1.6, flex: 1 }}>{t(room.description)}</div>
-                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: 4 }}>
-                    <span style={{ fontSize: 12, fontWeight: 700, color: '#8aa4b0' }}>{t("{n} sailors", { n: room.members })}</span>
-                    {room.pending
-                      ? <span style={{ fontSize: 12, fontWeight: 700, color: '#7a6a40', background: 'rgba(196,154,66,.14)', borderRadius: 50, padding: '6px 14px' }}>{t("Waiting for approval")}</span>
-                      : <button onClick={e => { e.stopPropagation(); joined.has(room.id) ? setActive(room) : join(room) }} style={pillBtn(joined.has(room.id))}>
-                          {joined.has(room.id) ? t("Open") : t("Join")}
-                        </button>}
-                  </div>
-                </div>
-              ))}
-            </div>
+            {rooms.length > 0 && <RoomSlider rooms={rooms} joined={joined} onOpen={setActive} onJoin={join} />}
             {demo && <p style={{ textAlign: 'center', fontSize: 12, color: '#8a9aaa', marginTop: 18 }}>Preview mode: messages stay on this device until login is connected.</p>}
             {error && <p style={{ textAlign: 'center', fontSize: 13, color: '#8a5a5a', marginTop: 14 }}>{error}</p>}
             {creating && createPortal(<NewCrewModal onClose={() => setCreating(false)} onDone={loadRooms} />, document.body)}
