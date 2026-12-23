@@ -771,4 +771,9 @@ export const zh: Record<string, string> = {
   "Create a free account": "创建免费账号",
   "I already have an account": "我已有账号",
   "Visitors without an account can read the 6 newest messages of a crew. Only your sailor name is shown, never anything else about you.": "没有账号的访客可以阅读船员组最新的 6 条消息。只会显示你的水手名，不会显示任何其他信息。",
+  "All letters": "所有信件",
+  "Search letters": "搜索信件",
+  "Read all {n} letters": "阅读全部 {n} 封信",
+  "Show more": "显示更多",
+  "No letters match.": "没有匹配的信件。",
 }

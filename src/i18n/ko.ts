@@ -771,4 +771,9 @@ export const ko: Record<string, string> = {
   "Create a free account": "무료 계정 만들기",
   "I already have an account": "이미 계정이 있어요",
   "Visitors without an account can read the 6 newest messages of a crew. Only your sailor name is shown, never anything else about you.": "계정이 없는 방문자는 크루의 최신 메시지 6개까지 읽을 수 있어요. 선원 이름만 보이고, 다른 정보는 절대 보이지 않아요.",
+  "All letters": "모든 편지",
+  "Search letters": "편지 검색",
+  "Read all {n} letters": "편지 {n}통 모두 읽기",
+  "Show more": "더 보기",
+  "No letters match.": "일치하는 편지가 없어요.",
 }

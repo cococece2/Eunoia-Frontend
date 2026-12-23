@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useCallback, isValidElement, cloneElement, type ReactNode, type ReactElement, type CSSProperties } from 'react'
+import { useState, useEffect, useRef, useCallback, useMemo, isValidElement, cloneElement, type ReactNode, type ReactElement, type CSSProperties } from 'react'
 import EiffelTower from './imports/Tower.png';
 import Kyoto from './imports/CherryBlossom.png';
 import { Icon, Emo, TrimImg } from './icons'
@@ -72,7 +72,7 @@ import AccountPanel from './AccountPanel'
 import Nav from './Nav'
 import RecoveryCodeModal from './RecoveryCodeModal'
 import AdminPage from './AdminPage'
-import { Drift, HeroFade, ScrollBoat, Intro, useSiteFx, Odometer, NumText, mark, burstConfetti } from './fx'
+import { Drift, HeroFade, ScrollBoat, Intro, useSiteFx, Odometer, NumText, mark, burstConfetti, FloatingGallery } from './fx'
 import { supabase } from './lib/supabase'
 import { VoyagePanel, VoyageMap } from './Voyage'
 import { routeInfo, NM_PER_XP, daysAtSteadyPace } from './sailing'
@@ -1420,63 +1420,41 @@ function StormSection() {
   )
 }
 
-// A slideable row of bottles: swipe or drag on touch screens, arrow buttons or ← → keys elsewhere.
-function BottleCarousel({ letters, onOpen }:{letters:typeof LETTERS;onOpen:(l:typeof LETTERS[0])=>void}) {
-  const { t } = useI18n()
-  const track = useRef<HTMLDivElement>(null)
-  const [pos, setPos] = useState({ atStart:true, atEnd:true, thumbLeft:0, thumbWidth:1 })
-  const update = useCallback(()=>{
-    const el = track.current
-    if(!el) return
-    const max = el.scrollWidth - el.clientWidth
-    setPos({
-      atStart: el.scrollLeft <= 4,
-      atEnd: el.scrollLeft >= max - 4,
-      thumbWidth: el.scrollWidth ? el.clientWidth / el.scrollWidth : 1,
-      thumbLeft: el.scrollWidth ? el.scrollLeft / el.scrollWidth : 0,
-    })
-  },[])
+// Every letter, in a searchable grid, so the page can hold hundreds of letters without crowding
+function LetterShelf({ letters, onOpen, onClose }:{letters:typeof LETTERS;onOpen:(l:typeof LETTERS[0])=>void;onClose:()=>void}) {
+  const { t, lang } = useI18n()
+  const [q,setQ] = useState('')
+  const [count,setCount] = useState(24)
   useEffect(()=>{
-    const el = track.current
-    update()
-    el?.addEventListener('scroll',update,{passive:true})
-    window.addEventListener('resize',update)
-    return ()=>{ el?.removeEventListener('scroll',update); window.removeEventListener('resize',update) }
-  },[update,letters.length])
-  function slide(dir:1|-1) {
-    const el = track.current
-    if(!el) return
-    el.scrollBy({ left: dir * Math.max(172, el.clientWidth - 172), behavior:'smooth' })
-  }
-  const scrollable = !(pos.atStart && pos.atEnd)
-  const fade = `linear-gradient(90deg, ${pos.atStart?'#000':'transparent'} 0, #000 48px, #000 calc(100% - 48px), ${pos.atEnd?'#000':'transparent'} 100%)`
-  const arrow = (dir:1|-1, hidden:boolean): CSSProperties => ({
-    position:'absolute', top:160+105, [dir<0?'left':'right']:-6, transform:'translateY(-50%)', zIndex:5,
-    width:44, height:44, borderRadius:'50%', border:'1.5px solid rgba(154,179,202,.5)', background:'rgba(255,255,255,.75)',
-    color:'#3a5a72', fontSize:20, cursor:'pointer', backdropFilter:'blur(8px)', boxShadow:'0 6px 18px rgba(44,74,92,.15)',
-    display:'flex', alignItems:'center', justifyContent:'center', opacity:hidden?0:1, pointerEvents:hidden?'none':'auto', transition:'opacity .25s',
-  })
+    const h=(e:KeyboardEvent)=>{ if(e.key==='Escape') onClose() }
+    window.addEventListener('keydown',h); const o=document.body.style.overflow; document.body.style.overflow='hidden'
+    return ()=>{ window.removeEventListener('keydown',h); document.body.style.overflow=o }
+  },[onClose])
+  const prev=(l:any)=>l.previewTr?.[lang]||t(l.preview)
+  const list=letters.filter(l=>!q.trim()||`${l.name} ${prev(l)}`.toLowerCase().includes(q.trim().toLowerCase()))
   return (
-    <div role="region" aria-roledescription="carousel" aria-label={t("Letters in Bottles")} style={{position:'relative',marginTop:-160}}>
-      <button aria-label={t("Previous letters")} onClick={()=>slide(-1)} style={arrow(-1,!scrollable||pos.atStart)}>‹</button>
-      <button aria-label={t("Next letters")} onClick={()=>slide(1)} style={arrow(1,!scrollable||pos.atEnd)}>›</button>
-      <div ref={track} className="bottle-track" tabIndex={0}
-        onKeyDown={e=>{ if(e.key==='ArrowRight'){e.preventDefault();slide(1)} if(e.key==='ArrowLeft'){e.preventDefault();slide(-1)} }}
-        style={{overflowX:'auto',scrollSnapType:'x mandatory',scrollPaddingInline:44,paddingTop:160,paddingBottom:24,outline:'none',WebkitMaskImage:scrollable?fade:undefined,maskImage:scrollable?fade:undefined}}>
-        <div style={{display:'flex',gap:32,width:'max-content',margin:'0 auto',padding:'0 44px'}}>
-          {letters.map(letter=>(
-            <div key={letter.id} style={{flex:'0 0 140px',scrollSnapAlign:'start'}}>
-              <BottleCard letter={letter} onClick={()=>onOpen(letter)}/>
+    <div role="dialog" aria-modal="true" aria-label={t("All letters")} onClick={onClose} style={{position:'fixed',inset:0,zIndex:300,background:'rgba(44,74,92,.55)',backdropFilter:'blur(6px)',display:'flex',alignItems:'center',justifyContent:'center',padding:16}}>
+      <div onClick={e=>e.stopPropagation()} style={{background:'#f8f3ee',borderRadius:24,width:'min(960px,100%)',maxHeight:'88vh',display:'flex',flexDirection:'column',boxShadow:'0 30px 80px rgba(20,40,60,.4)'}}>
+        <div style={{display:'flex',alignItems:'center',gap:12,padding:'18px 22px',borderBottom:'1px solid rgba(154,179,202,.3)',flexWrap:'wrap'}}>
+          <div className="font-display" style={{fontSize:24,color:'#2c4a5c',flex:'1 1 auto'}}>{t("All letters")} <span style={{fontSize:15,color:'#6a8a98'}}>({letters.length})</span></div>
+          <input value={q} onChange={e=>{setQ(e.target.value);setCount(24)}} placeholder={t("Search letters")} aria-label={t("Search letters")} style={{flex:'1 1 200px',maxWidth:300,padding:'9px 16px',borderRadius:50,border:'1.5px solid rgba(154,179,202,.5)',fontSize:14,fontFamily:'inherit',outline:'none',background:'white'}}/>
+          <button onClick={onClose} aria-label={t("Close")} style={{width:38,height:38,borderRadius:'50%',border:'none',background:'rgba(154,179,202,.25)',color:'#3a5a72',fontSize:18,cursor:'pointer'}}>✕</button>
+        </div>
+        <div style={{overflowY:'auto',padding:22}}>
+          {list.length===0 ? <div style={{textAlign:'center',color:'#6a8a98',padding:30}}>{t("No letters match.")}</div> : (
+            <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(220px,1fr))',gap:12}}>
+              {list.slice(0,count).map(l=>(
+                <button key={l.id} onClick={()=>onOpen(l)} style={{textAlign:'left',background:'white',border:'1.5px solid rgba(154,179,202,.3)',borderRadius:16,padding:'14px 16px',cursor:'pointer',fontFamily:'inherit',display:'flex',gap:12,alignItems:'flex-start'}}>
+                  <span aria-hidden="true" style={{flexShrink:0,width:14,height:34,borderRadius:'6px 6px 8px 8px',background:l.glassColor,marginTop:2,boxShadow:'inset -3px 0 0 rgba(255,255,255,.25)'}}/>
+                  <span><span style={{display:'block',fontSize:14,fontWeight:700,color:'#2c4a5c'}}>{l.name}</span>
+                  <span style={{display:'block',fontSize:12.5,color:'#6a8a98',marginTop:3,lineHeight:1.45}}>{prev(l)}</span></span>
+                </button>
+              ))}
             </div>
-          ))}
+          )}
+          {list.length>count && <div style={{textAlign:'center',marginTop:18}}><button onClick={()=>setCount(c=>c+24)} style={{padding:'10px 26px',borderRadius:50,border:'1.5px solid rgba(154,179,202,.5)',background:'white',color:'#3a5a72',fontWeight:700,fontSize:14,cursor:'pointer',fontFamily:'inherit'}}>{t("Show more")}</button></div>}
         </div>
       </div>
-      {scrollable && (
-        <div aria-hidden="true" style={{position:'relative',height:4,maxWidth:260,margin:'4px auto 0',borderRadius:2,background:'rgba(255,255,255,.4)'}}>
-          <div style={{position:'absolute',top:0,bottom:0,borderRadius:2,background:'#5a7a92',left:`${pos.thumbLeft*100}%`,width:`${pos.thumbWidth*100}%`,transition:'left .15s'}}/>
-        </div>
-      )}
-      <div style={{textAlign:'center',fontSize:12.5,color:'#4a6a82',marginTop:10}}>{t("{n} letters · slide to see more",{n:letters.length})}</div>
     </div>
   )
 }
@@ -1486,25 +1464,34 @@ function BottlesSection({ user, onLogin }:{user:{id:string;sailor:string}|null;o
   const userLetters = useUserLetters()
   const [openLetter, setOpenLetter] = useState<typeof LETTERS[0]|null>(null)
   const [poppingId, setPoppingId] = useState<number|null>(null)
+  const [shelf, setShelf] = useState(false)
+  const all = useMemo(()=>[...LETTERS,...userLetters],[userLetters])
+  // The floating bottles: the newest two community letters first, then a fresh random mix each visit
+  const featured = useMemo(()=>{
+    const fresh=userLetters.slice(0,2)
+    const rest=[...LETTERS,...userLetters.slice(2)].map(l=>({l,r:Math.random()})).sort((a,b)=>a.r-b.r).map(x=>x.l)
+    return [...fresh,...rest]
+  },[userLetters])
   function handleBottleClick(letter: typeof LETTERS[0]) {
     if(poppingId!==null) return
     setPoppingId(letter.id)
     setTimeout(()=>{ setOpenLetter(letter); setPoppingId(null) },720)
   }
   return (
-    <section id="letters" style={{position:'relative',background:'linear-gradient(180deg,#dfeaeb 0%,#C6DDED 45%,#9AB3CA 100%)',padding:'120px 24px 110px',overflow:'hidden'}}>
+    <section id="letters" style={{position:'relative',background:'linear-gradient(180deg,#dfeaeb 0%,#C6DDED 45%,#9AB3CA 100%)',padding:'0 24px 110px',overflow:'clip'}}>
       <OceanLife/>
-      <Reveal style={{maxWidth:1100,margin:'0 auto',position:'relative',zIndex:2}}>
-        <div style={{textAlign:'center',marginBottom:60}}>
-          <div style={{fontSize:12,letterSpacing:'.2em',color:'#4a6a82',textTransform:'uppercase',fontWeight:700,marginBottom:16}}>{t("Messages from survivors")}</div>
-          <h2 className="font-display" style={{fontSize:'clamp(30px,5vw,50px)',fontWeight:400,color:'#2c4a5c',marginBottom:18,lineHeight:1.2}}>{t("Letters in")} <em style={{fontStyle:'italic',color:'#5a7a92'}}>{t("Bottles")}</em></h2>
-          <p style={{fontSize:16,color:'#6a8a98',lineHeight:1.7,maxWidth:500,margin:'0 auto'}}>{t("Survivors have sealed their stories in these bottles. Click a bottle, watch the cork fly, and let the letter unfurl.")}</p>
+      <FloatingGallery items={featured} render={l=><BottleCard letter={l} onClick={()=>handleBottleClick(l)}/>}>
+        <div style={{fontSize:12,letterSpacing:'.2em',color:'#4a6a82',textTransform:'uppercase',fontWeight:700,marginBottom:16}}>{t("Messages from survivors")}</div>
+        <h2 className="font-display" style={{fontSize:'clamp(30px,5vw,50px)',fontWeight:400,color:'#2c4a5c',marginBottom:18,lineHeight:1.2}}>{t("Letters in")} <em style={{fontStyle:'italic',color:'#5a7a92'}}>{t("Bottles")}</em></h2>
+        <p className="gallery-p" style={{fontSize:16,color:'#6a8a98',lineHeight:1.7,margin:'0 auto 22px'}}>{t("Survivors have sealed their stories in these bottles. Click a bottle, watch the cork fly, and let the letter unfurl.")}</p>
+        <div style={{display:'flex',flexDirection:'column',alignItems:'center',gap:10}}>
+          <button onClick={()=>setShelf(true)} style={{padding:'12px 28px',borderRadius:50,border:'1.5px solid rgba(90,122,146,.45)',background:'rgba(255,255,255,.7)',color:'#2c4a5c',fontWeight:700,fontSize:14,cursor:'pointer',fontFamily:'inherit',backdropFilter:'blur(6px)'}}>{t("Read all {n} letters",{n:all.length})}</button>
+          <WriteLetterButton user={user} onLogin={onLogin}/>
         </div>
-        <BottleCarousel letters={[...LETTERS,...userLetters]} onOpen={handleBottleClick}/>
-        <div style={{textAlign:'center',marginTop:20}}><WriteLetterButton user={user} onLogin={onLogin}/></div>
-      </Reveal>
+      </FloatingGallery>
       <SeabedDecor/>
       {openLetter&&<ScrollModal letter={openLetter} onClose={()=>setOpenLetter(null)}/>}
+      {shelf&&<LetterShelf letters={all} onClose={()=>setShelf(false)} onOpen={l=>{setShelf(false);handleBottleClick(l)}}/>}
       <Waves h={100} c1="#9AB3CA" c2="#7a9ab0" c3="#5a7a92"/>
     </section>
   )

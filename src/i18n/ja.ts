@@ -771,4 +771,9 @@ export const ja: Record<string, string> = {
   "Create a free account": "無料アカウントを作る",
   "I already have an account": "アカウントを持っています",
   "Visitors without an account can read the 6 newest messages of a crew. Only your sailor name is shown, never anything else about you.": "アカウントのない訪問者は、クルーの最新メッセージ6件まで読めます。表示されるのはセーラー名だけで、他の情報は表示されません。",
+  "All letters": "すべての手紙",
+  "Search letters": "手紙を検索",
+  "Read all {n} letters": "{n}通の手紙をすべて読む",
+  "Show more": "もっと見る",
+  "No letters match.": "一致する手紙はありません。",
 }

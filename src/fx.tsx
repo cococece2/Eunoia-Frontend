@@ -307,3 +307,78 @@ export function burstConfetti(x?: number, y?: number, count = 34) {
   }
   setTimeout(() => layer.remove(), 2600)
 }
+
+
+/* ── Floating gallery: as you scroll, the items fly in along a circle and settle around the content in the middle. ──
+   Only the first few items are shown (6 on a computer, 4 on a phone), so it never gets crowded however many there are. */
+const WIDE_SLOTS = [[-.95, -.75], [.95, -.75], [-1.05, .55], [1.05, .55], [-.42, 1.05], [.42, 1.05]]   // [x, y] as a share of the ring size
+const FEW_SLOTS = [[-.95, -.3], [.95, -.3], [-.5, 1], [.5, 1]]
+const PHONE_SLOTS = [[-.6, -1], [.6, -1], [-.6, 1], [.6, 1]]
+const clamp01 = (v: number) => Math.max(0, Math.min(1, v))
+
+export function useGalleryCount() {
+  const [n, setN] = useState(() => (typeof innerWidth !== 'undefined' && innerWidth < 640 ? 4 : 6))
+  useEffect(() => { const f = () => setN(innerWidth < 640 ? 4 : 6); f(); addEventListener('resize', f); return () => removeEventListener('resize', f) }, [])
+  return n
+}
+
+export function FloatingGallery<T extends { id: number | string }>({ items, render, children }: { items: T[]; render: (item: T) => ReactNode; children: ReactNode }) {
+  const reduce = useReducedMotion()
+  const zone = useRef<HTMLDivElement>(null)
+  const els = useRef<(HTMLDivElement | null)[]>([])
+  const [box, setBox] = useState({ w: typeof innerWidth !== 'undefined' ? innerWidth : 1200, h: typeof innerHeight !== 'undefined' ? innerHeight : 800 })
+  useEffect(() => { const f = () => setBox({ w: innerWidth, h: innerHeight }); addEventListener('resize', f); return () => removeEventListener('resize', f) }, [])
+  const phone = box.w < 640
+  const shown = items.slice(0, phone ? 4 : 6)
+  const slots = phone ? PHONE_SLOTS : shown.length <= 4 ? FEW_SLOTS : WIDE_SLOTS
+  const { scrollYProgress } = useScroll({ target: zone, offset: ['start start', 'end end'] })
+
+  const rx = phone ? box.w * 0.27 : Math.min(box.w * 0.4, 520)
+  const ry = phone ? Math.min(box.h * 0.3, 230) : Math.min(box.h * 0.3, 250)
+  const size = phone ? 0.55 : box.w < 1000 ? 0.75 : 0.9
+
+  useEffect(() => {
+    if (reduce) return
+    const apply = (p: number) => {
+      shown.forEach((_, i) => {
+        const el = els.current[i]; const slot = slots[i]
+        if (!el || !slot) return
+        const q0 = clamp01((p - i * 0.05) / 0.5), q = 1 - Math.pow(1 - q0, 3)
+        const tx = slot[0] * rx, ty = slot[1] * ry
+        const ang = Math.atan2(ty, tx) - (1 - q) * 1.9, rad = Math.hypot(tx, ty) * (1 + (1 - q) * 0.5)
+        const x = Math.cos(ang) * rad, y = Math.sin(ang) * rad
+        el.style.transform = `translate(-50%,-50%) translate(${x.toFixed(1)}px,${y.toFixed(1)}px) scale(${(size * (0.45 + 0.55 * q)).toFixed(3)}) rotate(${((1 - q) * -35).toFixed(1)}deg)`
+        el.style.opacity = String(q)
+        el.style.pointerEvents = q > 0.9 ? 'auto' : 'none'
+      })
+    }
+    apply(scrollYProgress.get())
+    return scrollYProgress.on('change', apply)
+  }, [reduce, shown.length, rx, ry, size, phone, scrollYProgress]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  if (reduce) {
+    return (
+      <div style={{ position: 'relative', zIndex: 2, padding: '0 0 20px' }}>
+        <div style={{ maxWidth: 520, margin: '0 auto', textAlign: 'center' }}>{children}</div>
+        <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 28, marginTop: 36 }}>
+          {shown.map(it => <div key={it.id} style={{ width: 140 }}>{render(it)}</div>)}
+        </div>
+      </div>
+    )
+  }
+  return (
+    <div ref={zone} style={{ position: 'relative', height: '230vh', zIndex: 2 }}>
+      <div style={{ position: 'sticky', top: 0, height: '100vh', minHeight: 560, overflow: 'hidden' }}>
+        {shown.map((it, i) => (
+          <div key={it.id} ref={e => { els.current[i] = e }}
+            style={{ position: 'absolute', left: '50%', top: '50%', width: 140, opacity: 0, zIndex: 2, willChange: 'transform, opacity', transformOrigin: '50% 50%' }}>
+            {render(it)}
+          </div>
+        ))}
+        <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 3, pointerEvents: 'none' }}>
+          <div style={{ maxWidth: phone ? 300 : 460, textAlign: 'center', pointerEvents: 'auto', padding: '0 8px' }}>{children}</div>
+        </div>
+      </div>
+    </div>
+  )
+}

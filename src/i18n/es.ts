@@ -771,4 +771,9 @@ export const es: Record<string, string> = {
   "Create a free account": "Crear una cuenta gratis",
   "I already have an account": "Ya tengo una cuenta",
   "Visitors without an account can read the 6 newest messages of a crew. Only your sailor name is shown, never anything else about you.": "Los visitantes sin cuenta pueden leer los 6 mensajes más recientes de una tripulación. Solo se muestra tu nombre de marinero, nada más sobre ti.",
+  "All letters": "Todas las cartas",
+  "Search letters": "Buscar cartas",
+  "Read all {n} letters": "Leer las {n} cartas",
+  "Show more": "Ver más",
+  "No letters match.": "Ninguna carta coincide.",
 }

@@ -26,7 +26,7 @@ export function useUserLetters(): UserLetter[] {
       .select('id,body,translations,profiles(sailor_name)')
       .eq('status', 'approved')
       .order('created_at', { ascending: false })
-      .limit(50)
+      .limit(300)
       .then(({ data }: { data: UserLetterRow[] | null }) => {
         if (cancelled || !data) return
         setLetters(data.map((r, i: number) => {
