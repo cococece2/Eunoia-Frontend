@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { Icon, Emo } from './icons'
 import { supabase } from './lib/supabase'
 import { useI18n } from './i18n'
-import { LETTER_PROMPTS } from './Extras'
+import { LETTER_PROMPTS, rulesAccepted, acceptRules, RulesModal } from './Extras'
 
 // Same shape as the built-in LETTERS in App.tsx, so the existing bottles and scroll can show them.
 export type UserLetter = { id: number; name: string; preview: string; glassColor: string; delay: string; text: string; translations?: Record<string, string> | null; previewTr?: Record<string, string> }
@@ -78,8 +78,10 @@ function WriteLetterModal({ user, onClose }: { user: { id: string; sailor: strin
   const len = text.trim().length
   const valid = len >= MIN && len <= MAX && agree
 
+  const [showRules, setShowRules] = useState(false)
   async function submit() {
     if (!valid || busy) return
+    if (supabase && user && !(await rulesAccepted())) { setShowRules(true); return }
     setBusy(true); setError('')
     if (supabase && user) {
       const { error } = await supabase.from('letters').insert({ user_id: user.id, body: text.trim() })
@@ -157,6 +159,7 @@ function WriteLetterModal({ user, onClose }: { user: { id: string; sailor: strin
         </div>
         <div className="scroll-rod" style={{ margin: '0 -2px' }} />
       </div>
+      {showRules && <RulesModal onClose={() => setShowRules(false)} onAgree={async () => { await acceptRules(); setShowRules(false); submit() }} />}
     </div>
   )
 }

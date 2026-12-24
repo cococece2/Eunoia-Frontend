@@ -1,9 +1,8 @@
 import { useCallback, useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { Emo } from './icons'
 import { supabase } from './lib/supabase'
 import { useI18n } from './i18n'
-import { ABOUT, PRIVACY } from './about'
+import { ABOUT, PRIVACY, TERMS, RULES } from './about'
 import { Card } from './motion'
 
 /* ── A small banner from the admin "Announcements" tab ── */
@@ -35,74 +34,6 @@ export function AnnouncementBanner() {
       <button aria-label="Close" onClick={() => { setHidden(true); try { sessionStorage.setItem('eunora-ann', String(a.id)) } catch { /* ignore */ } }}
         style={{ border: 'none', background: 'rgba(44,74,92,.1)', color: 'inherit', width: 28, height: 28, borderRadius: '50%', cursor: 'pointer', flexShrink: 0 }}>✕</button>
     </div>, document.body)
-}
-
-/* ── Daily mood check-in (private) ── */
-const MOODS: { v: number; face: string; label: string }[] = [
-  { v: 1, face: '😞', label: 'Very low' }, { v: 2, face: '😕', label: 'Low' }, { v: 3, face: '😐', label: 'Okay' }, { v: 4, face: '🙂', label: 'Good' }, { v: 5, face: '😊', label: 'Great' },
-]
-const localDay = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
-
-export function MoodCheckin({ userId }: { userId: string }) {
-  const { t } = useI18n()
-  const day = localDay()
-  const key = `eunora-mood-${userId}`
-  const [mood, setMood] = useState<number | null>(null)
-  const [note, setNote] = useState('')
-  const [saved, setSaved] = useState(false)
-  const [err, setErr] = useState('')
-  const [week, setWeek] = useState<Record<string, number>>({})
-
-  const loadWeek = useCallback(async () => {
-    const sb = supabase
-    if (!sb) { try { setWeek(JSON.parse(localStorage.getItem(key) || '{}')) } catch { /* ignore */ } return }
-    const from = localDay(new Date(Date.now() - 6 * 86400000))
-    const { data } = await sb.from('mood_checkins').select('day,mood').gte('day', from)
-    const m: Record<string, number> = {}
-    ;(data as { day: string; mood: number }[] | null)?.forEach(r => { m[r.day] = r.mood })
-    setWeek(m)
-  }, [key])
-  useEffect(() => { loadWeek() }, [loadWeek])
-  useEffect(() => { if (week[day]) { setMood(week[day]); setSaved(true) } }, [week, day])
-
-  async function save() {
-    if (!mood) return
-    setErr('')
-    if (supabase) {
-      const { error } = await supabase.rpc('submit_mood', { p_mood: mood, p_note: note.trim() || null, p_day: day })
-      if (error) { setErr(error.message.includes('submit_mood') ? t("Mood check-ins are not set up yet.") : t("Could not save. Please try again.")); return }
-    } else {
-      try { const w = { ...week, [day]: mood }; localStorage.setItem(key, JSON.stringify(w)); setWeek(w) } catch { /* ignore */ }
-    }
-    setSaved(true); setWeek(w => ({ ...w, [day]: mood }))
-  }
-  const days = Array.from({ length: 7 }, (_, i) => localDay(new Date(Date.now() - (6 - i) * 86400000)))
-  return (
-    <div style={{ background: 'rgba(223,234,235,.6)', borderRadius: 18, padding: '16px 18px', marginBottom: 22 }}>
-      <div style={{ fontSize: 12, fontWeight: 700, color: '#5a7a82', textTransform: 'uppercase', letterSpacing: '.08em', marginBottom: 10 }}>{t('How are you feeling today?')}</div>
-      <div role="radiogroup" aria-label={t('How are you feeling today?')} style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-        {MOODS.map(m => (
-          <button key={m.v} role="radio" aria-checked={mood === m.v} aria-label={t(m.label)} onClick={() => { setMood(m.v); setSaved(false) }}
-            style={{ border: `2px solid ${mood === m.v ? '#7a9ab0' : 'rgba(154,179,202,.35)'}`, background: mood === m.v ? 'white' : 'rgba(255,255,255,.55)', borderRadius: 16, padding: '8px 12px', cursor: 'pointer', fontSize: 26, lineHeight: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4, fontFamily: 'inherit' }}>
-            <Emo>{m.face}</Emo><span style={{ fontSize: 11, color: '#5a7a82', fontWeight: 700 }}>{t(m.label)}</span>
-          </button>
-        ))}
-      </div>
-      {mood && !saved && (
-        <div style={{ marginTop: 12 }}>
-          <input value={note} onChange={e => setNote(e.target.value)} maxLength={280} placeholder={t('Add a private note (optional)')} aria-label={t('Add a private note (optional)')}
-            style={{ width: '100%', background: 'rgba(255,255,255,.8)', border: '1.5px solid rgba(154,179,202,.3)', borderRadius: 12, padding: '10px 14px', fontSize: 14, color: '#2c4a5c', outline: 'none', fontFamily: 'inherit' }} />
-          <button onClick={save} style={{ marginTop: 10, background: 'linear-gradient(135deg,#9AB3CA,#7a9ab0)', color: 'white', border: 'none', borderRadius: 50, padding: '9px 22px', fontSize: 13, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit' }}>{t('Save check-in')}</button>
-        </div>
-      )}
-      {saved && <div style={{ marginTop: 10, fontSize: 13, color: '#3e6a55' }}>{mood && mood <= 2 ? t('Thank you for being honest. Hard days count too. The Crew rooms and the Lighthouse are here if you want company.') : t('Thank you for checking in. See you tomorrow!')}</div>}
-      {err && <div role="alert" style={{ marginTop: 8, fontSize: 13, color: '#8a5a5a' }}>{err}</div>}
-      <div style={{ display: 'flex', gap: 6, marginTop: 12, alignItems: 'center' }} aria-label={t('Your last 7 days')}>
-        {days.map(d => <span key={d} title={d} style={{ width: 22, height: 22, borderRadius: '50%', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: 13, background: week[d] ? 'white' : 'rgba(154,179,202,.25)', border: week[d] ? '1.5px solid rgba(154,179,202,.5)' : 'none' }}>{week[d] ? <Emo>{MOODS[week[d] - 1].face}</Emo> : ''}</span>)}
-        <span style={{ fontSize: 11.5, color: '#8a9aaa', marginLeft: 6 }}>{t('Only you can see this.')}</span>
-      </div>
-    </div>
-  )
 }
 
 /* ── "This helped me" hearts on letters ── */
@@ -190,11 +121,55 @@ export function FamilyGuide() {
 }
 
 /* ── About and Privacy pages (open from the footer) ── */
-export const openInfo = (which: 'about' | 'privacy') => window.dispatchEvent(new CustomEvent('eunora-info', { detail: which }))
+export type InfoKind = 'about' | 'privacy' | 'terms' | 'rules'
+export const openInfo = (which: InfoKind) => window.dispatchEvent(new CustomEvent('eunora-info', { detail: which }))
+
+type DocData = { title: string; intro: string; items: [string, string][] }
+function Doc({ doc }: { doc: DocData }) {
+  const { t } = useI18n()
+  return <>
+    <h2 className="font-display" style={{ fontSize: 30, fontWeight: 400, color: '#2c4a5c', margin: '0 0 12px' }}>{t(doc.title)}</h2>
+    <p style={{ margin: '0 0 16px', fontSize: 15, lineHeight: 1.75, color: '#4a6a82' }}>{t(doc.intro)}</p>
+    {doc.items.map(([h, b]) => <div key={h} style={{ marginBottom: 14 }}><div style={{ fontWeight: 800, color: '#2c4a5c', marginBottom: 4 }}>{t(h)}</div><div style={{ fontSize: 14.5, lineHeight: 1.7, color: '#4a6a82' }}>{t(b)}</div></div>)}
+  </>
+}
+
+/* ── Crew rules: must be agreed once before the first chat message or letter ── */
+let rulesCache: boolean | null = null
+export async function rulesAccepted(): Promise<boolean> {
+  if (rulesCache) return true
+  try {
+    if (supabase) { const { data } = await supabase.auth.getUser(); if (data?.user?.user_metadata?.rules_ok) { rulesCache = true; return true } return false }
+    return localStorage.getItem('eunora-rules') === '1'
+  } catch { return false }
+}
+export async function acceptRules() {
+  rulesCache = true
+  try { localStorage.setItem('eunora-rules', '1') } catch { /* ignore */ }
+  try { await supabase?.auth.updateUser({ data: { rules_ok: true } }) } catch { /* ignore */ }
+}
+export function RulesModal({ onAgree, onClose }: { onAgree: () => void; onClose: () => void }) {
+  const { t } = useI18n()
+  const [ok, setOk] = useState(false)
+  return createPortal(
+    <div role="dialog" aria-modal="true" onClick={onClose} style={{ position: 'fixed', inset: 0, zIndex: 350, background: 'rgba(44,74,92,.6)', backdropFilter: 'blur(6px)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16 }}>
+      <div onClick={e => e.stopPropagation()} style={{ background: '#f8f3ee', borderRadius: 24, width: 'min(600px,100%)', maxHeight: '90vh', overflowY: 'auto', padding: '26px 28px' }}>
+        <Doc doc={RULES} />
+        <label style={{ display: 'flex', gap: 10, alignItems: 'flex-start', margin: '18px 0 14px', fontSize: 14, lineHeight: 1.55, color: '#3a5a6c', cursor: 'pointer' }}>
+          <input type="checkbox" checked={ok} onChange={e => setOk(e.target.checked)} style={{ marginTop: 3, width: 18, height: 18 }} />
+          <span>{t("I have read the crew rules and I agree to follow them. I also agree to the")} <button type="button" onClick={() => openInfo('terms')} style={{ border: 'none', background: 'none', padding: 0, color: '#3a6a8c', textDecoration: 'underline', cursor: 'pointer', font: 'inherit' }}>{t("Terms of use")}</button>.</span>
+        </label>
+        <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+          <button disabled={!ok} onClick={onAgree} style={{ border: 'none', borderRadius: 50, padding: '12px 26px', background: ok ? '#6a8a78' : '#c9d3d6', color: 'white', fontWeight: 700, cursor: ok ? 'pointer' : 'not-allowed' }}>{t("I agree")}</button>
+          <button onClick={onClose} style={{ border: 'none', borderRadius: 50, padding: '12px 22px', background: 'transparent', color: '#6a8a98', fontWeight: 700, cursor: 'pointer' }}>{t("Not now")}</button>
+        </div>
+      </div>
+    </div>, document.body)
+}
 
 export function InfoModals() {
   const { t } = useI18n()
-  const [which, setWhich] = useState<'about' | 'privacy' | null>(null)
+  const [which, setWhich] = useState<InfoKind | null>(null)
   useEffect(() => {
     const h = (e: Event) => setWhich((e as CustomEvent).detail)
     window.addEventListener('eunora-info', h)
@@ -211,11 +186,7 @@ export function InfoModals() {
         {which === 'about' ? <>
           <h2 className="font-display" style={{ fontSize: 30, fontWeight: 400, color: '#2c4a5c', margin: '0 0 16px' }}>{t(ABOUT.title)}</h2>
           {ABOUT.paragraphs.map(p)}{p(ABOUT.team)}{p(ABOUT.funding)}
-        </> : <>
-          <h2 className="font-display" style={{ fontSize: 30, fontWeight: 400, color: '#2c4a5c', margin: '0 0 12px' }}>{t(PRIVACY.title)}</h2>
-          {p(PRIVACY.intro)}
-          {PRIVACY.items.map(([h, b]) => <div key={h} style={{ marginBottom: 14 }}><div style={{ fontWeight: 800, color: '#2c4a5c', marginBottom: 4 }}>{t(h)}</div><div style={{ fontSize: 14.5, lineHeight: 1.7, color: '#4a6a82' }}>{t(b)}</div></div>)}
-        </>}
+        </> : <Doc doc={which === 'privacy' ? PRIVACY : which === 'terms' ? TERMS : RULES} />}
       </div>
     </div>, document.body)
 }

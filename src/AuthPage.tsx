@@ -4,6 +4,8 @@ import Anchor from './imports/Anchor.png'
 import type { AuthResult } from './useAuth'
 import { useI18n } from './i18n'
 import { NAME_OK } from './lib/loginName'
+import { BirthFields, UnderAgeNotice, isBlockedHere, markBlockedHere, isUnder13 } from './age'
+import { openInfo } from './Extras'
 
 const SAILOR_NAMES = ['CoralDrifter','TealHarbor','SeaSprite','SilverWave','MoonRipple','PearlTide','AquaLight','StormBreaker']
 const suggestName = () => `${SAILOR_NAMES[Math.floor(Math.random() * SAILOR_NAMES.length)]}${Math.floor(Math.random() * 90) + 10}`
@@ -35,6 +37,8 @@ export default function AuthPage({ enabled, onClose, signIn, signUp, resetPasswo
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
   const [busy, setBusy] = useState(false)
+  const [bMonth, setBMonth] = useState(''); const [bYear, setBYear] = useState(''); const [agree, setAgree] = useState(false)
+  const [blocked, setBlocked] = useState(isBlockedHere)
 
   useEffect(() => {
     const h = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose() }
@@ -47,6 +51,9 @@ export default function AuthPage({ enabled, onClose, signIn, signUp, resetPasswo
     setError(''); setNotice('')
     if (mode === 'join') {
       if (!NAME_OK.test(name.trim())) return setError(t("Use 3 to 20 letters, numbers or underscores for your sailor name."))
+      if (!bMonth || !bYear) return setError(t("Please choose your birth month and year."))
+      if (isUnder13(Number(bYear), Number(bMonth))) { markBlockedHere(); setBlocked(true); return }
+      if (!agree) return setError(t("Please tick the box to say you agree to the Terms of use and Privacy page."))
     }
     if (mode === 'join' || mode === 'reset') {
       if (password.length < 8) return setError(t("Your password needs at least 8 characters."))
@@ -99,7 +106,7 @@ export default function AuthPage({ enabled, onClose, signIn, signUp, resetPasswo
           </div>
         )}
 
-        <form onSubmit={submit} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+        {mode === 'join' && blocked ? <UnderAgeNotice /> : <form onSubmit={submit} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
           {mode === 'join' ? (
             <div>
               <label style={label} htmlFor="sailor">{t("Your sailor name")}</label>
@@ -139,6 +146,18 @@ export default function AuthPage({ enabled, onClose, signIn, signUp, resetPasswo
             </div>
           )}
 
+          {mode === 'join' && (<>
+            <div>
+              <label style={label}>{t("Your birth month and year")}</label>
+              <BirthFields month={bMonth} year={bYear} setMonth={setBMonth} setYear={setBYear} />
+              <div style={{ fontSize: 11.5, color: '#8a9aaa', marginTop: 6, lineHeight: 1.5 }}>{t("Eunora is for people aged 13 and older. We do not save your birth date.")}</div>
+            </div>
+            <label style={{ display: 'flex', gap: 10, alignItems: 'flex-start', fontSize: 13, color: '#4a6a7c', lineHeight: 1.55, cursor: 'pointer' }}>
+              <input type="checkbox" checked={agree} onChange={e => setAgree(e.target.checked)} style={{ marginTop: 3, width: 18, height: 18 }} />
+              <span>{t("I am 13 or older. I agree to the")} <button type="button" onClick={() => openInfo('terms')} style={{ border: 'none', background: 'none', padding: 0, color: '#3a6a8c', textDecoration: 'underline', cursor: 'pointer', font: 'inherit' }}>{t("Terms of use")}</button> {t("and the")} <button type="button" onClick={() => openInfo('privacy')} style={{ border: 'none', background: 'none', padding: 0, color: '#3a6a8c', textDecoration: 'underline', cursor: 'pointer', font: 'inherit' }}>{t("Privacy page")}</button>.</span>
+            </label>
+          </>)}
+
           {error && <div role="alert" style={{ fontSize: 13, color: '#8a5a5a', background: 'rgba(138,90,90,.08)', borderRadius: 12, padding: '9px 14px', lineHeight: 1.5 }}>{error}</div>}
           {notice && <div style={{ fontSize: 13, color: '#4a6a58', background: 'rgba(106,138,120,.12)', borderRadius: 12, padding: '9px 14px', lineHeight: 1.5 }}>{notice}</div>}
 
@@ -154,10 +173,10 @@ export default function AuthPage({ enabled, onClose, signIn, signUp, resetPasswo
             <button type="button" onClick={() => { setMode('login'); setError(''); setNotice('') }}
               style={{ background: 'none', border: 'none', color: '#5a7a92', fontSize: 13, textDecoration: 'underline', cursor: 'pointer', fontFamily: 'Quicksand,sans-serif' }}>{t("Back to log in")}</button>
           )}
-        </form>
+        </form>}
 
         <p style={{ fontSize: 11.5, color: '#8a9aaa', textAlign: 'center', lineHeight: 1.6, margin: '18px 0 0' }}>
-          {t("Safe peer support, not a substitute for professional help.")}
+          {t("Peer support run by volunteers, not a substitute for professional help.")}
         </p>
         <p style={{ fontSize: 12.5, textAlign: 'center', margin: '8px 0 0' }}>
           <a href="#lighthouse" onClick={onClose} style={{ color: '#8a5a2a', fontWeight: 700 }}>{t("In crisis? Get help now")}</a>

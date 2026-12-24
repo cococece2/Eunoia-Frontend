@@ -1,6 +1,5 @@
 import { useI18n } from './i18n'
 import { Odometer, NumText, mark } from './fx'
-import { MoodCheckin } from './Extras'
 
 type Props = {
   name: string        // the sailor's name
@@ -93,7 +92,6 @@ export default function WelcomeSection({ name, userId, rank, xp, nextXp, isTop, 
           )}
         </div>
 
-        {userId && <MoodCheckin userId={userId} />}
 
         <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
           <a href="#quests" style={{ ...linkBtn, background: 'linear-gradient(135deg,#9AB3CA,#7a9ab0)', color: 'white', border: 'none' }}>{t("Today's quests")}</a>

@@ -5,6 +5,7 @@ import { supabase } from './lib/supabase'
 import { useI18n } from './i18n'
 import { RISKY } from './safety'
 import { translateText } from './translate'
+import { rulesAccepted, acceptRules, RulesModal } from './Extras'
 
 export type ChatUser = { id: string; sailor: string }
 type Room = { id: string; name: string; description: string; emoji: string; members: number; pending?: boolean }
@@ -175,7 +176,7 @@ function NewCrewModal({ onClose, onDone }: { onClose: () => void; onDone: () => 
           <div style={{ textAlign: 'center', padding: '10px 0' }}>
             <div style={{ fontSize: 40 }}><Icon name={emoji} em={1.1} /></div>
             <h2 className="font-display" style={{ fontSize: 24, fontWeight: 400, color: '#2c4a5c', margin: '10px 0 8px' }}>{t('Thank you! Your crew is on its way.')}</h2>
-            <p style={{ fontSize: 14, color: '#6a8a98', lineHeight: 1.65, margin: '0 0 18px' }}>{t('We check every new crew to keep everyone safe. You will get a notification when it is approved.')}</p>
+            <p style={{ fontSize: 14, color: '#6a8a98', lineHeight: 1.65, margin: '0 0 18px' }}>{t('We check every new crew before it opens. You will get a notification when it is approved.')}</p>
             <button onClick={onClose} style={{ ...pillBtn(false), padding: '10px 28px', fontSize: 13 }}>{t('Done')}</button>
           </div>
         ) : (
@@ -200,7 +201,7 @@ function NewCrewModal({ onClose, onDone }: { onClose: () => void; onDone: () => 
               </div>
             </div>
             <div style={{ fontSize: 12.5, color: '#5a4020', background: 'rgba(196,154,66,.1)', border: '1px solid rgba(196,154,66,.28)', borderRadius: 12, padding: '9px 12px', lineHeight: 1.55 }}>
-              <Icon name="info" /> {t('Crews should be kind and safe. No numbers about weight, calories or sizes, and no diet tips.')}
+              <Icon name="info" /> {t('Crews should be kind. No numbers about weight, calories or sizes, and no diet tips.')}
             </div>
             {error && <div role="alert" style={{ fontSize: 13, color: '#8a5a5a', background: 'rgba(138,90,90,.08)', borderRadius: 12, padding: '9px 14px' }}>{error}</div>}
             <button type="submit" disabled={busy} style={{ ...pillBtn(false), padding: '12px 24px', fontSize: 14, opacity: busy ? 0.6 : 1 }}>{busy ? t('Sending…') : t('Send for approval')}</button>
@@ -372,6 +373,7 @@ export default function CrewRooms({ user, onLogin, decor, waves }: Props) {
     const text = input.trim()
     if (!text || !active) return
     if (!me) { onLogin(); return }
+    if (supabase && !(await rulesAccepted())) { setShowRules(true); return }
     if (Date.now() - lastSent.current < 2000) { setError(t("Easy there, sailor. Wait a moment between messages.")); return }
     lastSent.current = Date.now()
     setError(''); setInput('')
@@ -389,6 +391,7 @@ export default function CrewRooms({ user, onLogin, decor, waves }: Props) {
     setMsgs(m => (m.some(x => x.id === String((data as any).id)) ? m : [...m, toMsg(data)]))
   }
 
+  const [showRules, setShowRules] = useState(false)
   // Put "@Name " in the box so the sailor gets a tag notification.
   function tag(name: string) {
     setInput(v => {
@@ -550,9 +553,10 @@ export default function CrewRooms({ user, onLogin, decor, waves }: Props) {
           </div>
         )}
 
-        <p style={{ textAlign: 'center', fontSize: 12, color: '#8a9aaa', marginTop: 14, lineHeight: 1.6 }}>{!demo && t("Visitors without an account can read the 6 newest messages of a crew. Only your sailor name is shown, never anything else about you.")}<br /><Emo>{t("Safe, anonymous peer support, not a substitute for professional help. Be kind 💙")}</Emo></p>
+        <p style={{ textAlign: 'center', fontSize: 12, color: '#8a9aaa', marginTop: 14, lineHeight: 1.6 }}>{!demo && t("Visitors without an account can read the 6 newest messages of a crew. Only your sailor name is shown, never anything else about you.")}<br /><Emo>{t("Peer support run by volunteers, not a substitute for professional help. Be kind 💙")}</Emo></p>
       </div>
       {waves}
+      {showRules && <RulesModal onClose={() => setShowRules(false)} onAgree={async () => { await acceptRules(); setShowRules(false); send() }} />}
     </section>
   )
 }

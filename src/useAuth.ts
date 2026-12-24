@@ -143,7 +143,7 @@ export function useAuth() {
     const { data, error } = await supabase.auth.signUp({
       email: toLoginEmail(sailorName),
       password,
-      options: { data: { sailor_name: sailorName } },
+      options: { data: { sailor_name: sailorName, age_ok: true } },
     })
     if (error) return { error: friendly(error.message) }
     // With "Confirm email" switched on there is no session, and nobody can ever confirm a made-up address.

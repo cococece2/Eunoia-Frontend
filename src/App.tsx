@@ -66,9 +66,10 @@ import OldPhone from './imports/OldPhone.png'
 import Text from './imports/Text.png'
 import { useAuth, todayKey, type SailLook } from './useAuth'
 import { useUserLetters, WriteLetterButton } from './UserLetters'
-import { AnnouncementBanner, MoodCheckin, useHearts, HeartButton, FamilyGuide, InfoModals, openInfo, type Hearts } from './Extras'
+import { AnnouncementBanner, useHearts, HeartButton, FamilyGuide, InfoModals, openInfo, type Hearts } from './Extras'
 import { pickDaily, useDailyExtras, type Quest } from './dailyQuests'
 import AuthPage from './AuthPage'
+import { AgeConfirm } from './age'
 import AccountPanel from './AccountPanel'
 import Nav from './Nav'
 import RecoveryCodeModal from './RecoveryCodeModal'
@@ -1564,7 +1565,7 @@ function CrewChatSection({ myName, myColor }:{myName:string;myColor:string}) {
             <button onClick={send} disabled={!input.trim()} style={{background:input.trim()?'linear-gradient(135deg,#9AB3CA,#7a9ab0)':'rgba(154,179,202,.18)',color:input.trim()?'white':'#9aaab0',border:'none',borderRadius:50,padding:'10px 22px',fontSize:14,fontWeight:700,cursor:input.trim()?'pointer':'default',fontFamily:'Quicksand,sans-serif',transition:'all .2s'}}>Send <img src={Boat} alt="Boat Icon" style={{ width: '16px', height: '16px', verticalAlign: 'middle', marginLeft: '6px' }} /></button>
           </div>
         </div>
-        <p style={{textAlign:'center',fontSize:12,color:'#8a9aaa',marginTop:14,lineHeight:1.6}}><Emo>Safe, anonymous peer support, not a substitute for professional help. Be kind ♡</Emo></p>
+        <p style={{textAlign:'center',fontSize:12,color:'#8a9aaa',marginTop:14,lineHeight:1.6}}><Emo>Peer support run by volunteers, not a substitute for professional help. Be kind ♡</Emo></p>
       </Reveal>
       <Waves h={110} c1="#dfeaeb" c2="#C6DDED" c3="#9AB3CA"/>
     </section>
@@ -1858,6 +1859,8 @@ function Footer() {
       <div style={{display:'flex',justifyContent:'center',gap:20,flexWrap:'wrap',marginBottom:14}}>
         <button onClick={()=>openInfo('about')} className="nav-link nofx" style={{background:'none',border:'none',cursor:'pointer',fontFamily:'inherit',fontSize:'inherit'}}>{t('About Eunora')}</button>
         <button onClick={()=>openInfo('privacy')} className="nav-link nofx" style={{background:'none',border:'none',cursor:'pointer',fontFamily:'inherit',fontSize:'inherit'}}>{t('Privacy')}</button>
+        <button onClick={()=>openInfo('terms')} className="nav-link nofx" style={{background:'none',border:'none',cursor:'pointer',fontFamily:'inherit',fontSize:'inherit'}}>{t('Terms')}</button>
+        <button onClick={()=>openInfo('rules')} className="nav-link nofx" style={{background:'none',border:'none',cursor:'pointer',fontFamily:'inherit',fontSize:'inherit'}}>{t('Crew rules')}</button>
       </div>
       <div style={{fontSize:12,color:'#8a9aaa'}}><Emo>{t("Made with care for anyone navigating the storm. ❤︎")}</Emo></div>
     </footer>
@@ -1976,6 +1979,7 @@ function MainSite() {
           onNew={newJourney} onEnd={endJourney} onStay={closeArrival}/>
       )}
       {showAuth&&!auth.user&&<AuthPage enabled={auth.enabled} reason={authReason} onClose={()=>{setShowAuth(false);setAuthReason('')}} signIn={auth.signIn} signUp={auth.signUp} resetPassword={auth.resetPassword}/>}
+      {auth.user&&<AgeConfirm userId={auth.user.id} signOut={auth.signOut}/>}
       {showAccount&&auth.user&&<AccountPanel sailor={auth.user.sailor} onNewCode={auth.newRecoveryCode} onLogout={()=>{setShowAccount(false);auth.signOut()}} onClose={()=>setShowAccount(false)}/>}
       {auth.recoveryCode&&auth.user&&<RecoveryCodeModal code={auth.recoveryCode} sailor={auth.user.sailor} onDone={auth.clearRecoveryCode}/>}
       {journeyStarted&&(

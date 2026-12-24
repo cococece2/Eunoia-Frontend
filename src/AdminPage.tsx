@@ -279,7 +279,7 @@ function SectionTabs({ section, onChange, badge }: { section: Section; onChange:
       {label}{!!badge?.[id] && <span style={{ marginLeft: 6, background: '#c84040', color: 'white', borderRadius: 50, padding: '1px 7px', fontSize: 11, fontWeight: 800 }}>{badge[id]}</span>}
     </button>
   )
-  return <nav aria-label="Admin sections" style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 22 }}>{tab('alerts', 'Safety alerts')}{tab('visits', 'Visitors')}{tab('growth', 'Growth & mood')}{tab('letters', 'Letters')}{tab('flagged', 'Reported messages')}{tab('sailors', 'Mute / ban')}{tab('crews', 'Crew requests')}{tab('daily', 'Daily tasks')}{tab('bonus', 'Bonus challenges')}{tab('comments', 'Comment box')}{tab('announce', 'Announcements')}{tab('log', 'Moderation log')}{tab('export', 'Backup')}</nav>
+  return <nav aria-label="Admin sections" style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 22 }}>{tab('alerts', 'Safety alerts')}{tab('visits', 'Visitors')}{tab('growth', 'Growth')}{tab('letters', 'Letters')}{tab('flagged', 'Reported messages')}{tab('sailors', 'Mute / ban')}{tab('crews', 'Crew requests')}{tab('daily', 'Daily tasks')}{tab('bonus', 'Bonus challenges')}{tab('comments', 'Comment box')}{tab('announce', 'Announcements')}{tab('log', 'Moderation log')}{tab('export', 'Backup')}</nav>
 }
 
 function TranslationFields({ tr, setTr }: { tr: Record<string, string>; setTr: React.Dispatch<React.SetStateAction<Record<string, string>>> }) {
@@ -1137,6 +1137,14 @@ function SailorTools({ email, onSignOut, switcher }: { email?: string; onSignOut
     if (error) { setError(error.message); return }
     say(`${f.sailor_name}: done.`); setFound(fs => fs?.map(x => x.id === f.id ? { ...x, restricted: kind } : x) ?? null); loadList()
   }
+  async function remove(f: Found) {
+    if (!supabase) return
+    if (!window.confirm(`Delete ${f.sailor_name} for good? Their account, letters, chat messages and progress will all be erased. This cannot be undone.`)) return
+    if (window.prompt(`Type the sailor name (${f.sailor_name}) to confirm:`) !== f.sailor_name) { setError('The name did not match, so nothing was deleted.'); return }
+    const { error } = await supabase.rpc('admin_delete_sailor', { p_user: f.id })
+    if (error) { setError(error.message.includes('admin_delete_sailor') ? 'Run 19-delete-and-cleanup.sql in Supabase first.' : error.message); return }
+    say(`${f.sailor_name} was deleted.`); setFound(fs => fs?.filter(x => x.id !== f.id) ?? null); loadList()
+  }
   async function lift(id: string, name: string) {
     if (!supabase) return
     const { error } = await supabase.rpc('admin_lift_restriction', { p_user: id })
@@ -1149,7 +1157,7 @@ function SailorTools({ email, onSignOut, switcher }: { email?: string; onSignOut
       {switcher}
       <h1 className="font-display" style={{ fontSize: 30, fontWeight: 400, margin: '0 0 8px' }}>Mute / ban</h1>
       <p style={{ margin: '0 0 16px', fontSize: 14, color: '#6a8a98', lineHeight: 1.6 }}>
-        A muted or banned sailor can still read and use quests, but cannot post chat messages or letters. Mutes end by themselves, bans stay until you lift them. Everything you do here is written in the moderation log.
+        "Delete sailor" erases a person's account and everything they wrote for good (use it for under-13s or deletion requests). A muted or banned sailor can still read and use quests, but cannot post chat messages or letters. Mutes end by themselves, bans stay until you lift them. Everything you do here is written in the moderation log.
       </p>
       {flash && <div role="status" style={{ marginBottom: 14, fontSize: 13.5, color: '#3e6a55', background: 'rgba(106,138,120,.16)', borderRadius: 12, padding: '10px 14px' }}>{flash}</div>}
       {error && <div role="alert" style={{ marginBottom: 14, fontSize: 13.5, color: '#8a5a5a', background: 'rgba(138,90,90,.08)', borderRadius: 12, padding: '10px 14px' }}>{error}</div>}
@@ -1166,6 +1174,7 @@ function SailorTools({ email, onSignOut, switcher }: { email?: string; onSignOut
             {f.restricted
               ? <><span style={{ fontSize: 12, fontWeight: 700, color: '#8a5a5a' }}>{f.restricted === 'ban' ? 'Banned' : 'Muted'}</span><button onClick={() => lift(f.id, f.sailor_name)} style={btn(GOOD)}>Lift</button></>
               : <><button onClick={() => restrict(f, 'mute', 24)} style={btn(SOFT, '#8a5a5a')}>Mute 24 h</button><button onClick={() => restrict(f, 'mute', 168)} style={btn(SOFT, '#8a5a5a')}>Mute 7 days</button><button onClick={() => restrict(f, 'ban', 0)} style={btn(BAD)}>Ban</button></>}
+            <button onClick={() => remove(f)} style={btn('rgba(138,60,60,.12)', '#8a3a3a')}>Delete sailor</button>
           </div>
         ))}
       </div>
@@ -1219,15 +1228,13 @@ function ModLog({ email, onSignOut, switcher }: { email?: string; onSignOut: () 
   )
 }
 
-// ── Growth & mood ─────────────────────────────────────────────────────────────
+// ── Growth ─────────────────────────────────────────────────────────────
 type Growth = {
   total_users: number; new_today: number; new_7: number; new_30: number; active_today: number; active_7: number
   week_eligible: number; week_returned: number; tasks_today: number; doers_today: number
   letters: { total: number; pending: number; approved: number; rejected: number }
   signups: { day: string; n: number }[]; messages: { day: string; n: number }[]
 }
-type MoodDay = { day: string; checkins: number; avg_mood: number; m1: number; m2: number; m3: number; m4: number; m5: number }
-
 function Bars({ data, color }: { data: { day: string; n: number }[]; color: string }) {
   const max = Math.max(1, ...data.map(d => d.n))
   return (
@@ -1246,14 +1253,13 @@ function Bars({ data, color }: { data: { day: string; n: number }[]; color: stri
 
 function GrowthStats({ email, onSignOut, switcher }: { email?: string; onSignOut: () => void; switcher: React.ReactNode }) {
   const [g, setG] = useState<Growth | null>(null)
-  const [mood, setMood] = useState<MoodDay[] | null>(null)
   const [error, setError] = useState('')
   const load = useCallback(async () => {
     if (!supabase) return
     setError('')
-    const [a, b] = await Promise.all([supabase.rpc('admin_growth_stats', { p_days: 30 }), supabase.rpc('admin_mood_summary', { p_days: 30 })])
+    const [a] = await Promise.all([supabase.rpc('admin_growth_stats', { p_days: 30 })])
     if (a.error) { setError(a.error.message.includes('admin_growth_stats') ? 'The stats tools are missing. Run 18-safety-tools.sql in Supabase first.' : a.error.message); return }
-    setG(a.data as Growth); setMood((b.data ?? []) as MoodDay[])
+    setG(a.data as Growth)
   }, [])
   useEffect(() => { load() }, [load])
   const tile = (label: string, n: number | string | undefined, sub?: string) => (
@@ -1269,17 +1275,14 @@ function GrowthStats({ email, onSignOut, switcher }: { email?: string; onSignOut
     </div>
   )
   const retention = g && g.week_eligible > 0 ? `${Math.round((g.week_returned / g.week_eligible) * 100)}%` : '–'
-  const moodTotals = (mood ?? []).reduce((s, d) => [s[0] + d.m1, s[1] + d.m2, s[2] + d.m3, s[3] + d.m4, s[4] + d.m5], [0, 0, 0, 0, 0])
-  const moodAll = moodTotals.reduce((x, y) => x + y, 0)
-  const FACES = ['Very low', 'Low', 'Okay', 'Good', 'Great']
   return (
     <Shell email={email} onSignOut={onSignOut}>
       {switcher}
       <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 8 }}>
-        <h1 className="font-display" style={{ fontSize: 30, fontWeight: 400, margin: 0 }}>Growth & mood</h1>
+        <h1 className="font-display" style={{ fontSize: 30, fontWeight: 400, margin: 0 }}>Growth</h1>
         <button onClick={load} style={{ ...btn(SOFT, '#3a5a72'), marginLeft: 'auto' }}>↻ Refresh</button>
       </div>
-      <p style={{ margin: '0 0 16px', fontSize: 14, color: '#6a8a98', lineHeight: 1.6 }}>Whether the site is helping people stay. Days are counted in Japan time. Mood numbers are anonymous totals: you never see who said what, and notes are never shown.</p>
+      <p style={{ margin: '0 0 16px', fontSize: 14, color: '#6a8a98', lineHeight: 1.6 }}>Whether the site is helping people stay. Days are counted in Japan time.</p>
       {error && <div role="alert" style={{ marginBottom: 14, fontSize: 13.5, color: '#8a5a5a', background: 'rgba(138,90,90,.08)', borderRadius: 12, padding: '10px 14px' }}>{error}</div>}
       {!g && !error && <p>Loading…</p>}
       {g && <>
@@ -1295,14 +1298,6 @@ function GrowthStats({ email, onSignOut, switcher }: { email?: string; onSignOut
         {panel('Letters', <div style={{ display: 'flex', gap: 22, flexWrap: 'wrap', fontSize: 14 }}>
           <span>Written: <b>{g.letters.total}</b></span><span>Shared: <b>{g.letters.approved}</b></span><span>Waiting: <b>{g.letters.pending}</b></span><span>Not shared: <b>{g.letters.rejected}</b></span>
           <span style={{ color: '#7a8a98' }}>{g.letters.total ? `${Math.round((g.letters.approved / g.letters.total) * 100)}% shared` : ''}</span></div>)}
-        {panel('How sailors said they feel (last 30 days)', moodAll === 0 ? <span style={{ color: '#7a8a98', fontSize: 14 }}>No check-ins yet.</span> : (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>{moodTotals.map((n, i) => (
-            <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 13.5 }}>
-              <span style={{ flex: '0 0 74px' }}>{FACES[i]}</span>
-              <div style={{ flex: 1, height: 12, background: 'rgba(154,179,202,.25)', borderRadius: 8, overflow: 'hidden' }}><div style={{ width: `${(n / moodAll) * 100}%`, height: '100%', background: 'linear-gradient(90deg,#9AB3CA,#c49a42)' }} /></div>
-              <span style={{ flex: '0 0 40px', textAlign: 'right', color: '#5a7a82' }}>{n}</span>
-            </div>))}<div style={{ fontSize: 12, color: '#7a8a98' }}>{moodAll} check-ins in total</div></div>
-        ))}
       </>}
     </Shell>
   )
@@ -1387,7 +1382,6 @@ function Backup({ email, onSignOut, switcher }: { email?: string; onSignOut: () 
     { name: 'letters', text: 'Every letter, with its status, review note, translations and writer name', go: () => run('letters', () => sb.from('letters').select('id,body,status,review_note,reviewed_at,created_at,translations,profiles(sailor_name)').order('created_at', { ascending: false }).limit(5000)) },
     { name: 'comments', text: 'The anonymous comment box', go: () => run('comments', () => sb.from('comment_box').select('id,body,seen,created_at').order('created_at', { ascending: false }).limit(5000)) },
     { name: 'moderation-log', text: 'The moderation log', go: () => run('moderation-log', () => sb.rpc('admin_mod_log', { p_limit: 500 })) },
-    { name: 'mood-totals', text: 'Anonymous daily mood totals (no names, no notes)', go: () => run('mood-totals', () => sb.rpc('admin_mood_summary', { p_days: 365 })) },
   ] : []
   return (
     <Shell email={email} onSignOut={onSignOut}>
