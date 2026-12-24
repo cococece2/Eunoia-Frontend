@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Icon, Emo } from './icons'
 import { supabase } from './lib/supabase'
 import { useI18n } from './i18n'
+import { LETTER_PROMPTS } from './Extras'
 
 // Same shape as the built-in LETTERS in App.tsx, so the existing bottles and scroll can show them.
 export type UserLetter = { id: number; name: string; preview: string; glassColor: string; delay: string; text: string; translations?: Record<string, string> | null; previewTr?: Record<string, string> }
@@ -120,6 +121,15 @@ function WriteLetterModal({ user, onClose }: { user: { id: string; sailor: strin
                 {tr("Write to someone who is struggling right now: how it felt, what helped, what you wish you'd known. Please <b>leave out numbers</b> (weights, calories, sizes), <b>methods or tips</b>, and <b>real names</b>. Letters that don't follow this can't be shared.")}
               </div>
 
+              <div style={{ marginBottom: 10 }}>
+                <div style={{ fontSize: 11.5, color: '#9a8060', letterSpacing: '.06em', textTransform: 'uppercase', marginBottom: 6 }}>{t("Need a place to start?")}</div>
+                <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                  {LETTER_PROMPTS.map(p => (
+                    <button key={p} type="button" onClick={() => setText(x => (x.trim() ? x.replace(/\s*$/, '\n\n') : '') + t(p) + ' ')}
+                      style={{ background: 'rgba(255,255,255,.5)', border: '1px solid rgba(154,128,80,.3)', borderRadius: 50, padding: '5px 12px', fontSize: 12, color: '#5a4020', cursor: 'pointer', fontFamily: 'inherit' }}>{t(p)}</button>
+                  ))}
+                </div>
+              </div>
               <textarea value={text} onChange={e => setText(e.target.value)} rows={9} maxLength={MAX} placeholder={t("Dear sailor…")}
                 style={{ width: '100%', resize: 'vertical', background: 'rgba(255,255,255,.45)', border: '1.5px solid rgba(154,128,80,.25)', borderRadius: 12, padding: '12px 14px', fontFamily: "'Playfair Display',Georgia,serif", fontSize: 14.5, lineHeight: '26px', color: '#3a2a1a', outline: 'none' }} />
               <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 11.5, color: len < MIN ? '#9a8060' : '#6a8a78', margin: '6px 2px 12px' }}>

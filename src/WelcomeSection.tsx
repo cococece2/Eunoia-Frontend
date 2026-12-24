@@ -1,8 +1,10 @@
 import { useI18n } from './i18n'
 import { Odometer, NumText, mark } from './fx'
+import { MoodCheckin } from './Extras'
 
 type Props = {
   name: string        // the sailor's name
+  userId?: string     // for the private mood check-in
   rank: string        // English rank name, e.g. "Deckhand" (translated here)
   xp: number          // lifetime XP
   nextXp: number      // XP needed for the next rank
@@ -37,7 +39,7 @@ const linkBtn: React.CSSProperties = {
 }
 
 /** A personal welcome for people who are logged in. Shows their rank, progress and today's quests. */
-export default function WelcomeSection({ name, rank, xp, nextXp, isTop, done, total, streak }: Props) {
+export default function WelcomeSection({ name, userId, rank, xp, nextXp, isTop, done, total, streak }: Props) {
   const { t } = useI18n()
   const dayIndex = Math.floor(new Date().getTime() / 86_400_000)
   const thought = THOUGHTS[dayIndex % THOUGHTS.length]
@@ -90,6 +92,8 @@ export default function WelcomeSection({ name, rank, xp, nextXp, isTop, done, to
             </div>
           )}
         </div>
+
+        {userId && <MoodCheckin userId={userId} />}
 
         <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
           <a href="#quests" style={{ ...linkBtn, background: 'linear-gradient(135deg,#9AB3CA,#7a9ab0)', color: 'white', border: 'none' }}>{t("Today's quests")}</a>

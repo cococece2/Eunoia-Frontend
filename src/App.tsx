@@ -66,6 +66,7 @@ import OldPhone from './imports/OldPhone.png'
 import Text from './imports/Text.png'
 import { useAuth, todayKey, type SailLook } from './useAuth'
 import { useUserLetters, WriteLetterButton } from './UserLetters'
+import { AnnouncementBanner, MoodCheckin, useHearts, HeartButton, FamilyGuide, InfoModals, openInfo, type Hearts } from './Extras'
 import { pickDaily, useDailyExtras, type Quest } from './dailyQuests'
 import AuthPage from './AuthPage'
 import AccountPanel from './AccountPanel'
@@ -457,7 +458,7 @@ function BottleCard({ letter, onClick }: { letter:typeof LETTERS[0] & { translat
   )
 }
 
-function ScrollModal({ letter, onClose }: { letter:typeof LETTERS[0] & { translations?:Record<string,string>|null }; onClose:()=>void }) {
+function ScrollModal({ letter, onClose, hearts }: { letter:typeof LETTERS[0] & { translations?:Record<string,string>|null }; onClose:()=>void; hearts?:Hearts }) {
   const { t, lang } = useI18n()
   const [phase, setPhase] = useState<'appearing'|'unfurling'|'open'>('appearing')
   useEffect(() => {
@@ -486,6 +487,7 @@ function ScrollModal({ letter, onClose }: { letter:typeof LETTERS[0] & { transla
           <svg viewBox="0 0 480 12" style={{width:'100%',marginBottom:18,opacity:.4}}><path d="M0,6 C60,0 120,12 180,6 C240,0 300,12 360,6 C420,0 480,12 480,6" stroke="#9a8060" strokeWidth="1.5" fill="none"/></svg>
           {phase==='open' && <div className="scroll-text-reveal" style={{color:'#3a2a1a',lineHeight:1.95,fontSize:14.5,whiteSpace:'pre-line',maxHeight:'52vh',overflowY:'auto',fontFamily:"'Playfair Display',Georgia,serif"}}>{(letter.translations?.[lang] || t(letter.text))}</div>}
           {phase!=='open' && <div style={{height:200}}/>}
+          {phase==='open' && hearts && <div style={{marginTop:16,textAlign:'center'}} onClick={e=>e.stopPropagation()}><HeartButton id={letter.id} hearts={hearts}/></div>}
           {phase==='open' && <div style={{marginTop:22,paddingTop:16,borderTop:'1px dashed rgba(154,128,80,.3)',fontSize:13,color:'#9a8060',fontStyle:'italic',textAlign:'center'}}>{t("You are never sailing alone.")} <img src={AnchorImage} alt="Anchor Icon" style={{ width: '16px', height: '16px', verticalAlign: 'middle' }} /></div>}
         </div>
         <div className="scroll-rod" style={{margin:'0 -2px'}}/>
@@ -1465,6 +1467,7 @@ function BottlesSection({ user, onLogin }:{user:{id:string;sailor:string}|null;o
   const [openLetter, setOpenLetter] = useState<typeof LETTERS[0]|null>(null)
   const [poppingId, setPoppingId] = useState<number|null>(null)
   const [shelf, setShelf] = useState(false)
+  const hearts = useHearts(!!user, onLogin)
   const all = useMemo(()=>[...LETTERS,...userLetters],[userLetters])
   // The floating bottles: the newest two community letters first, then a fresh random mix each visit
   const featured = useMemo(()=>{
@@ -1490,7 +1493,7 @@ function BottlesSection({ user, onLogin }:{user:{id:string;sailor:string}|null;o
         </div>
       </FloatingGallery>
       <SeabedDecor/>
-      {openLetter&&<ScrollModal letter={openLetter} onClose={()=>setOpenLetter(null)}/>}
+      {openLetter&&<ScrollModal letter={openLetter} hearts={hearts} onClose={()=>setOpenLetter(null)}/>}
       {shelf&&<LetterShelf letters={all} onClose={()=>setShelf(false)} onOpen={l=>{setShelf(false);handleBottleClick(l)}}/>}
       <Waves h={100} c1="#9AB3CA" c2="#7a9ab0" c3="#5a7a92"/>
     </section>
@@ -1572,7 +1575,7 @@ function CrewChatSection({ myName, myColor }:{myName:string;myColor:string}) {
 
 function LighthouseSection() {
   const { t, lang } = useI18n()
-  const [tab, setTab] = useState<'helplines'|'learn'|'quiz'|'resources'>('helplines')
+  const [tab, setTab] = useState<'helplines'|'learn'|'quiz'|'resources'|'family'>('helplines')
   const [expanded, setExpanded] = useState<string|null>(null)
   const [activeRes, setActiveRes] = useState<number|null>(null)
   // Quiz state
@@ -1581,11 +1584,12 @@ function LighthouseSection() {
   const quizScore = Object.values(answers).reduce((a,b)=>a+b,0)
   const allAnswered = Object.keys(answers).length === QUIZ_QUESTIONS.length
 
-  const tabs: {id:'helplines'|'learn'|'quiz'|'resources'; label:string; icon:React.ReactNode}[] = [
+  const tabs: {id:'helplines'|'learn'|'quiz'|'resources'|'family'; label:string; icon:React.ReactNode}[] = [
     {id:'helplines', label:t('Get Help Now'), icon: <TrimImg src={SOS} alt="SOS" h={18}/>},
     {id:'learn',     label:t('Learn'),        icon: <TrimImg src={BookStack} alt='Book Stack' h={18}/>},
     {id:'quiz',      label:t('Self-Check'),   icon: <TrimImg src={Thought} alt='Thought Bubble' h={18}/>},
     {id:'resources', label:t('Resources'),    icon: <TrimImg src={Flashlight} alt='Flashlight' h={18}/>},
+    {id:'family',    label:t('For family & friends'), icon: <Emo>🫂</Emo>},
   ]
 
   function quizResult() {
@@ -1779,6 +1783,8 @@ function LighthouseSection() {
         )}
 
         {/* ── RESOURCES tab ── */}
+        {tab==='family'&&<FamilyGuide/>}
+
         {tab==='resources'&&(
           <div>
             <div style={{display:'flex',flexDirection:'column',gap:12,maxWidth:760}}>
@@ -1848,6 +1854,10 @@ function Footer() {
         {[['#hero','Home'],['#destination','Destination'],['#quests','Quests'],['#letters','Letters'],['#sailor','My Sailor'],['#chat','Crew'],['#lighthouse','Lighthouse']].map(([href,label])=>(
           <a key={href} href={href} className="nav-link">{t(label)}</a>
         ))}
+      </div>
+      <div style={{display:'flex',justifyContent:'center',gap:20,flexWrap:'wrap',marginBottom:14}}>
+        <button onClick={()=>openInfo('about')} className="nav-link nofx" style={{background:'none',border:'none',cursor:'pointer',fontFamily:'inherit',fontSize:'inherit'}}>{t('About Eunora')}</button>
+        <button onClick={()=>openInfo('privacy')} className="nav-link nofx" style={{background:'none',border:'none',cursor:'pointer',fontFamily:'inherit',fontSize:'inherit'}}>{t('Privacy')}</button>
       </div>
       <div style={{fontSize:12,color:'#8a9aaa'}}><Emo>{t("Made with care for anyone navigating the storm. ❤︎")}</Emo></div>
     </footer>
@@ -1958,6 +1968,8 @@ function MainSite() {
     <div style={{fontFamily:'Quicksand,sans-serif'}}>
             <Nav active={activeSection} destChip={destination&&DESTINATIONS.find(d=>d.id===destination)?<><span>→</span><SmallFlag flag={DESTINATIONS.find(d=>d.id===destination)!.flag} size={28}/><span>{t(DESTINATIONS.find(d=>d.id===destination)!.label)}</span></>:null} user={auth.user} onLogin={()=>setShowAuth(true)} onAccount={()=>setShowAccount(true)} onLogout={auth.signOut}/>
             <ScrollBoat/>
+            <AnnouncementBanner/>
+            <InfoModals/>
             <Intro/>
       {arrived&&!arriveDismissed&&destInfo&&route&&(
         <Arrival place={t(destInfo.label)} tagline={destInfo.tagline} accent={destInfo.accent} nm={route.total} days={daysAtSteadyPace(route)}
@@ -1974,7 +1986,7 @@ function MainSite() {
         </div>
       )}
       <HeroSection onEnter={()=>{setJourneyStarted(true);document.getElementById('destination')?.scrollIntoView({behavior:'smooth'})}} destination={destination}/>
-      {auth.user&&<WelcomeSection name={auth.user.sailor} rank={xpLevel(totalXP).rank} xp={totalXP} nextXp={xpLevel(totalXP).next} isTop={xpLevel(totalXP).rank==='Captain'} streak={auth.streak} done={doneToday} total={QUEST_CATS.reduce((n,c)=>n+c.quests.length,0)}/>}
+      {auth.user&&<WelcomeSection name={auth.user.sailor} userId={auth.user.id} rank={xpLevel(totalXP).rank} xp={totalXP} nextXp={xpLevel(totalXP).next} isTop={xpLevel(totalXP).rank==='Captain'} streak={auth.streak} done={doneToday} total={QUEST_CATS.reduce((n,c)=>n+c.quests.length,0)}/>}
       <DestinationSection selected={destination} onSelect={chooseDestination} progressXp={Math.max(0,totalXP-voyageStart)} loggedIn={!!auth.user} locked={visitor} onLocked={()=>askLogin(t('Create a free account to choose your destination and set sail.'))}/>
             <QuestSection totalXP={totalXP} onXP={xp=>setTotalXP(t=>t+xp)} savedCompleted={savedCompleted} onCompletedChange={saveQuests} userId={auth.user?.id} locked={visitor} onLocked={()=>askLogin(t('Create a free account to tick off tasks, earn XP and save your progress.'))}/>
       <StormSection/>

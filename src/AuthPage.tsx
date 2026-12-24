@@ -159,6 +159,9 @@ export default function AuthPage({ enabled, onClose, signIn, signUp, resetPasswo
         <p style={{ fontSize: 11.5, color: '#8a9aaa', textAlign: 'center', lineHeight: 1.6, margin: '18px 0 0' }}>
           {t("Safe peer support, not a substitute for professional help.")}
         </p>
+        <p style={{ fontSize: 12.5, textAlign: 'center', margin: '8px 0 0' }}>
+          <a href="#lighthouse" onClick={onClose} style={{ color: '#8a5a2a', fontWeight: 700 }}>{t("In crisis? Get help now")}</a>
+        </p>
       </div>
     </div>
   )
